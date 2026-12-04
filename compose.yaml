@@ -1,0 +1,21 @@
+services:
+  radar:
+    build: .
+    image: airplane-radar:local
+    init: true
+    ports:
+      - "8000:8000"
+    environment:
+      RADAR_HOST: 0.0.0.0
+      RADAR_PORT: "8000"
+    restart: unless-stopped
+    read_only: true
+    volumes:
+      - radar-cache:/tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  radar-cache:

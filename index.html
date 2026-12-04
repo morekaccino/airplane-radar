@@ -1,0 +1,1729 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A live ADS-B radar in the browser, served by a small Python proxy.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Airplane Radar</title>
+<style>
+  :root {
+    --green: #00ff66;
+    --dim: rgba(0, 255, 102, 0.6);
+    --text: #7dffb0;
+    --bg: #000;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; background: var(--bg); overflow: hidden;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    color: var(--text);
+    cursor: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAxYjBiIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJzcXVhcmUiPjxwYXRoIGQ9Ik0xNiAxdjEwTTE2IDIxdjEwTTEgMTZoMTBNMjEgMTZoMTAiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSI5IiBzdHJva2UtZGFzaGFycmF5PSIyIDMiIG9wYWNpdHk9Ii41Ii8+PC9nPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwZmY2NiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJzcXVhcmUiPjxwYXRoIGQ9Ik0xNiAxdjEwTTE2IDIxdjEwTTEgMTZoMTBNMjEgMTZoMTAiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSI5IiBzdHJva2UtZGFzaGFycmF5PSIyIDMiIG9wYWNpdHk9Ii4zNSIvPjwvZz48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSIyLjgiIGZpbGw9IiMwMDFiMGIiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSIxLjUiIGZpbGw9IiMwMGZmNjYiLz48L3N2Zz4=") 16 16, crosshair;
+  }
+  canvas { display: block; width: 100vw; height: 100vh; cursor: inherit; }
+  .hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; font-size: 13px; letter-spacing: .08em; }
+  .tl { position: absolute; top: 18px; left: 20px; line-height: 1.7; }
+  .tr { position: absolute; top: 18px; right: 20px; text-align: right; line-height: 1.7; }
+  .bl { position: absolute; bottom: 18px; left: 20px; line-height: 1.8; }
+  .br { position: absolute; bottom: 18px; right: 20px; text-align: right; line-height: 1.7; }
+  .title { color: var(--green); font-size: 14px; letter-spacing: .18em; max-width: 60vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .faint { color: var(--dim); }
+  .val { color: var(--green); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); vertical-align: 0; margin-right: 6px; }
+  .dot.live { box-shadow: 0 0 8px var(--green); animation: blink 2s infinite; }
+  .dot.dead { background: #ff3b3b; box-shadow: 0 0 8px #ff3b3b; }
+  @keyframes blink { 50% { opacity: .35; } }
+  .row { display: flex; gap: 14px; }
+  .row .c { width: 68px; color: var(--green); }
+  .row .d { width: 74px; }
+  .row .a { width: 76px; text-align: right; }
+  .banner {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    z-index: 12; border: 1px solid var(--dim); padding: 18px 42px 18px 22px;
+    width: min(460px, calc(100vw - 32px));
+    background: rgba(0, 20, 8, .92); line-height: 1.7; font-size: 12px;
+    display: none;
+  }
+  .banner b { color: var(--green); font-weight: 600; }
+  .banner code { color: var(--green); }
+  .banner-x {
+    position: absolute; top: 4px; right: 4px; width: 30px; height: 30px;
+    background: none; border: 0; color: var(--green); font: inherit;
+    font-size: 18px; line-height: 1; cursor: pointer;
+  }
+  .banner-x:hover { background: rgba(0, 255, 102, 0.12); }
+
+  #coords, .link {
+    display: block;
+    pointer-events: auto;
+    cursor: pointer;
+    text-decoration: underline dotted rgba(0, 255, 102, 0.45);
+    text-underline-offset: 4px;
+    background: none;
+    border: 0;
+    padding: 3px 0;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: inherit;
+    color: inherit;
+  }
+  #coords { display: inline-block; padding: 0; color: var(--dim); }
+  #coords:hover, .link:hover {
+    color: var(--green);
+    text-decoration-color: var(--green);
+    text-shadow: 0 0 8px rgba(0, 255, 102, 0.5);
+  }
+  #coords:focus-visible, .link:focus-visible {
+    outline: 1px solid var(--green);
+    outline-offset: 3px;
+  }
+  .hud a {
+    color: inherit;
+    pointer-events: auto;
+    text-decoration: underline dotted rgba(0, 255, 102, 0.45);
+    text-underline-offset: 3px;
+  }
+  .hud a:hover { color: var(--green); }
+  .selection {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(0, 255, 102, 0.2);
+    line-height: 1.6;
+  }
+
+  .dialog {
+    position: fixed;
+    left: 20px;
+    top: 72px;
+    width: 264px;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100vh - 24px);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    background: rgba(0, 12, 5, 0.98);
+    border: 1px solid rgba(0, 255, 102, 0.45);
+    box-shadow: 0 0 26px rgba(0, 255, 102, 0.16), inset 0 0 30px rgba(0, 255, 102, 0.04);
+    color: var(--text);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+  .dialog[hidden] { display: none; }
+  .dialog-head {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(0, 255, 102, 0.22);
+    color: var(--green);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  .dialog-head:active { cursor: grabbing; }
+  .dialog-head .x {
+    background: none;
+    border: 0;
+    color: var(--green);
+    font: inherit;
+    font-size: 16px;
+    line-height: 1;
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0 3px;
+    cursor: pointer;
+  }
+  .dialog-head .x:hover { background: rgba(0, 255, 102, 0.12); }
+  .dialog-body {
+    display: grid;
+    flex: 1 1 auto;
+    gap: 10px;
+    padding: 12px;
+    min-height: 0;
+    max-height: calc(100vh - 230px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 255, 102, 0.35) transparent;
+  }
+  .dialog-body::-webkit-scrollbar { width: 8px; height: 0; }
+  .dialog-body::-webkit-scrollbar-thumb { background: rgba(0, 255, 102, 0.3); }
+  .dialog-foot {
+    flex: 0 0 auto;
+    display: grid;
+    gap: 8px;
+    padding: 10px 12px 12px;
+    border-top: 1px solid rgba(0, 255, 102, 0.22);
+    background: rgba(0, 12, 5, 0.98);
+  }
+  .dialog .group {
+    display: grid;
+    gap: 10px;
+  }
+  .dialog .group[hidden] { display: none; }
+  .dialog .section {
+    margin-top: 2px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(0, 255, 102, 0.16);
+    color: rgba(0, 255, 102, 0.65);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+  }
+  .dialog .row2 {
+    display: grid;
+    grid-template-columns: 1fr 86px;
+    gap: 8px;
+  }
+  .dialog .row2 > * { width: 100%; min-width: 0; }
+  .dialog select {
+    background: #000;
+    border: 1px solid rgba(0, 255, 102, 0.3);
+    color: var(--green);
+    font: inherit;
+    letter-spacing: 0.08em;
+    padding: 6px 6px;
+    outline: none;
+    cursor: pointer;
+  }
+  .dialog select:focus { border-color: var(--green); }
+  .dialog .wide { width: 100%; }
+  .dialog .hint {
+    min-height: 14px;
+    font-size: 11px;
+    color: rgba(0, 255, 102, 0.6);
+  }
+  .dialog label {
+    display: grid;
+    gap: 4px;
+    font-size: 11px;
+    color: rgba(0, 255, 102, 0.7);
+  }
+  .dialog input {
+    background: #000;
+    border: 1px solid rgba(0, 255, 102, 0.3);
+    color: var(--green);
+    font: inherit;
+    letter-spacing: 0.08em;
+    padding: 7px 8px;
+    outline: none;
+    cursor: text;
+  }
+  .dialog input:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 10px rgba(0, 255, 102, 0.22);
+  }
+  .dialog .err {
+    min-height: 14px;
+    color: #ff6262;
+    font-size: 11px;
+  }
+  .dialog .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .dialog button {
+    background: transparent;
+    border: 1px solid rgba(0, 255, 102, 0.4);
+    color: var(--green);
+    font: inherit;
+    letter-spacing: 0.12em;
+    min-height: 32px;
+    padding: 7px 12px;
+    cursor: pointer;
+  }
+  .dialog button:hover {
+    background: rgba(0, 255, 102, 0.12);
+    border-color: var(--green);
+  }
+  .dialog button:focus-visible, .dialog select:focus-visible {
+    outline: 1px solid var(--green);
+    outline-offset: 2px;
+  }
+
+  .cursor-info {
+    position: fixed;
+    left: 50%;
+    bottom: 54px;
+    z-index: 15;
+    pointer-events: none;
+    padding: 5px 10px;
+    border: 1px solid rgba(0, 255, 102, 0.18);
+    background: rgba(0, 10, 4, 0.72);
+    color: var(--green);
+    font-size: 10px;
+    line-height: 1.55;
+    letter-spacing: 0.06em;
+    text-align: center;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(-50%) translateY(4px);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+  .cursor-info.show {
+    opacity: 1;
+    pointer-events: auto;
+    cursor: pointer;
+    transform: translateX(-50%) translateY(0);
+  }
+  .cursor-info .faint { color: rgba(0, 255, 102, 0.6); }
+  html.cursor-hidden, html.cursor-hidden * { cursor: none !important; }
+  .dialog .check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+    font-size: 12px;
+  }
+  .dialog input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #00ff66;
+    cursor: pointer;
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.16) 2px 4px);
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 100%);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dot.live { animation: none; }
+  }
+  @media (max-width: 620px) {
+    .hud { font-size: 12px; }
+    .tl { top: 12px; left: 12px; max-width: 58vw; }
+    .tr { top: 12px; right: 12px; }
+    .bl { bottom: 12px; left: 12px; max-width: 54vw; line-height: 1.6; }
+    .br { bottom: 12px; right: 12px; max-width: 44vw; line-height: 1.6; }
+    .title { font-size: 12px; letter-spacing: .12em; max-width: 54vw; }
+    .dialog { left: 8px; top: 56px; width: calc(100vw - 16px); max-width: 340px; }
+    .dialog-body { max-height: calc(100vh - 220px); }
+  }
+</style>
+</head>
+<body>
+<main aria-label="Aircraft radar">
+  <canvas id="scope" role="img" aria-label="Radar scope showing aircraft around the selected location">Radar scope. Aircraft positions are shown graphically.</canvas>
+</main>
+
+<div class="hud">
+  <div class="tl">
+    <div class="title">AIRPLANE RADAR</div>
+    <div class="faint" id="placeName" hidden></div>
+    <button class="faint" id="coords" type="button" aria-haspopup="dialog" aria-controls="settingsDialog">40.6413&deg;N 73.7781&deg;W</button>
+    <div class="faint">RANGE <span class="val" id="rangeLabel">25 NM</span></div>
+    <div class="selection" id="selection" hidden>
+      <div class="faint">SELECTED</div>
+      <div class="val" id="selFlight"></div>
+      <div class="faint" id="selMeta"></div>
+    </div>
+  </div>
+  <div class="tr">
+    <div><span id="dot" class="dot"></span><span id="status" aria-live="polite">ACQUIRING</span></div>
+    <div class="faint">TRACKS <span id="count" class="val">0</span></div>
+    <div class="faint" id="clock">--:--:--</div>
+    <div class="faint" id="updated">NO FIX YET</div>
+  </div>
+  <div class="bl">
+    <div class="faint">NEAREST</div>
+    <div id="nearest" class="val"><span id="nearestMain">NO CONTACT</span><span id="nearestRest"></span></div>
+  </div>
+  <div class="br">
+    <button class="link" id="settingsOpen" type="button" aria-haspopup="dialog" aria-controls="settingsDialog">SETTINGS</button>
+    <button class="link" id="displayOpen" type="button" aria-haspopup="dialog" aria-controls="settingsDialog">SWEEP 10 RPM &middot; POLL 10 S</button>
+    <div class="faint">DATA <a href="https://opendata.adsb.fi" target="_blank" rel="noopener">ADSB.FI</a> &middot; <a href="https://opensky-network.org" target="_blank" rel="noopener">OPENSKY</a></div>
+    <div class="faint">PLACE &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OPENSTREETMAP CONTRIBUTORS</a></div>
+    <div class="faint" id="airportState" aria-live="polite" hidden></div>
+  </div>
+</div>
+
+<div class="banner" id="banner" role="alert">
+  <button class="banner-x" id="bannerClose" type="button" aria-label="Dismiss">&times;</button>
+  <div id="bannerBody"></div>
+</div>
+
+<div class="dialog" id="settingsDialog" role="dialog" aria-modal="true" aria-labelledby="panelTitle" hidden>
+  <div class="dialog-head" id="settingsHead">
+    <span id="panelTitle">SETTINGS</span>
+    <button class="x" id="settingsClose" type="button" aria-label="Close">&times;</button>
+  </div>
+  <div class="dialog-body">
+    <div class="group" id="locGroup">
+      <div class="section">LOCATION</div>
+      <label>LATITUDE<input id="latInput" type="number" inputmode="decimal" min="-89.9" max="89.9" step="any" autocomplete="off" spellcheck="false"></label>
+      <label>LONGITUDE<input id="lonInput" type="number" inputmode="decimal" min="-180" max="180" step="any" autocomplete="off" spellcheck="false"></label>
+      <button class="wide" id="geoBtn" type="button">USE MY LOCATION</button>
+      <div class="hint" id="geoMsg"></div>
+    </div>
+
+    <div class="group" id="rangeGroup">
+      <div class="section">RANGE</div>
+      <div class="row2">
+        <input id="rangeInput" type="number" min="1" step="any">
+        <select id="unitSelect">
+          <option value="NM">NM</option>
+          <option value="KM">KM</option>
+          <option value="MI">MI</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="group" id="displayGroup">
+      <div class="section">DISPLAY</div>
+      <label>SWEEP RPM<input id="rpmInput" type="number" min="1" max="30" step="1"></label>
+      <label>POLL SECONDS<input id="pollInput" type="number" min="5" max="60" step="1"></label>
+      <label class="check"><input type="checkbox" id="showGround"> GROUND TRAFFIC</label>
+      <label class="check"><input type="checkbox" id="showAirports"> AIRPORTS</label>
+    </div>
+
+    <div class="group" id="cursorGroup">
+      <div class="section">CURSOR INFO</div>
+      <label class="check"><input type="checkbox" id="showCoords"> COORDINATES</label>
+      <label class="check"><input type="checkbox" id="showBearing"> BEARING</label>
+      <label class="check"><input type="checkbox" id="showDistance"> DISTANCE</label>
+    </div>
+  </div>
+  <div class="dialog-foot">
+    <div class="err" id="settingsErr" role="alert"></div>
+    <div class="actions">
+      <button id="settingsCancel" type="button">CANCEL</button>
+      <button id="settingsApply" type="button">APPLY</button>
+    </div>
+  </div>
+</div>
+
+<div class="cursor-info" id="cursorInfo" aria-hidden="true">
+  <div id="cursorCoords">--</div>
+  <div class="faint" id="cursorRange">--</div>
+</div>
+
+<script src="tz.js"></script>
+<script>
+(() => {
+  "use strict";
+
+  // Default view: John F. Kennedy International Airport (KJFK).
+  const params = new URLSearchParams(location.search);
+  const qLatRaw = params.get("lat");
+  const qLonRaw = params.get("lon");
+  const qLat = qLatRaw == null ? NaN : Number(qLatRaw);
+  const qLon = qLonRaw == null ? NaN : Number(qLonRaw);
+  const qValid =
+    qLatRaw != null && qLonRaw != null &&
+    Number.isFinite(qLat) && Number.isFinite(qLon) &&
+    qLat > -89.9 && qLat < 89.9 && qLon >= -180 && qLon <= 180;
+  let HOME = {
+    lat: qValid ? qLat : 40.6413,
+    lon: qValid ? qLon : -73.7781,
+  };
+  const UNIT_PER_NM = { NM: 1, KM: 1.852, MI: 1.15078 };
+  let unit = "NM";
+  let rangeNm = 25;
+  let POLL_MS = 10000;
+  let SWEEP_SEC = 6;            // one revolution, derived from RPM
+  let showCursorCoords = true;
+  let showCursorBearing = true;
+  let showCursorDistance = true;
+  let showGround = false;
+  let showAirports = true;
+  let lastDataAt = 0;
+  const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let reducedMotion = motionQuery.matches;
+  if (motionQuery.addEventListener) {
+    motionQuery.addEventListener("change", e => { reducedMotion = e.matches; });
+  }
+  const dropMs = () => Math.max(25000, POLL_MS + 10000);
+  const deadReckonCapMs = () => Math.max(30000, POLL_MS + 10000);
+
+  const canvas = document.getElementById("scope");
+  const ctx = canvas.getContext("2d");
+  const el = {
+    count: document.getElementById("count"),
+    status: document.getElementById("status"),
+    dot: document.getElementById("dot"),
+    nearest: document.getElementById("nearest"),
+    nearestMain: document.getElementById("nearestMain"),
+    nearestRest: document.getElementById("nearestRest"),
+    clock: document.getElementById("clock"),
+    updated: document.getElementById("updated"),
+    banner: document.getElementById("banner"),
+    bannerBody: document.getElementById("bannerBody"),
+    bannerClose: document.getElementById("bannerClose"),
+    coords: document.getElementById("coords"),
+    placeName: document.getElementById("placeName"),
+    rangeLabel: document.getElementById("rangeLabel"),
+    selection: document.getElementById("selection"),
+    selFlight: document.getElementById("selFlight"),
+    selMeta: document.getElementById("selMeta"),
+    airportState: document.getElementById("airportState"),
+    hud: document.querySelector(".hud"),
+    settingsOpen: document.getElementById("settingsOpen"),
+    displayOpen: document.getElementById("displayOpen"),
+    settingsDialog: document.getElementById("settingsDialog"),
+    settingsHead: document.getElementById("settingsHead"),
+    panelTitle: document.getElementById("panelTitle"),
+    locGroup: document.getElementById("locGroup"),
+    rangeGroup: document.getElementById("rangeGroup"),
+    displayGroup: document.getElementById("displayGroup"),
+    settingsClose: document.getElementById("settingsClose"),
+    settingsCancel: document.getElementById("settingsCancel"),
+    settingsApply: document.getElementById("settingsApply"),
+    settingsErr: document.getElementById("settingsErr"),
+    geoBtn: document.getElementById("geoBtn"),
+    geoMsg: document.getElementById("geoMsg"),
+    latInput: document.getElementById("latInput"),
+    lonInput: document.getElementById("lonInput"),
+    rangeInput: document.getElementById("rangeInput"),
+    unitSelect: document.getElementById("unitSelect"),
+    rpmInput: document.getElementById("rpmInput"),
+    pollInput: document.getElementById("pollInput"),
+    cursorGroup: document.getElementById("cursorGroup"),
+    showCoords: document.getElementById("showCoords"),
+    showBearing: document.getElementById("showBearing"),
+    showDistance: document.getElementById("showDistance"),
+    showGround: document.getElementById("showGround"),
+    showAirports: document.getElementById("showAirports"),
+    cursorInfo: document.getElementById("cursorInfo"),
+    cursorCoords: document.getElementById("cursorCoords"),
+    cursorRange: document.getElementById("cursorRange"),
+  };
+  const coordText = () =>
+    `${Math.abs(HOME.lat).toFixed(4)}\u00b0${HOME.lat >= 0 ? "N" : "S"} ` +
+    `${Math.abs(HOME.lon).toFixed(4)}\u00b0${HOME.lon >= 0 ? "E" : "W"}`;
+  const fmtNum = v => (v >= 10 ? Math.round(v).toString() : (Math.round(v * 10) / 10).toString());
+  const fmtInput = v => (Math.round(v * 1000) / 1000).toString();
+  const fmtDist = nm => `${(nm * UNIT_PER_NM[unit]).toFixed(1)} ${unit}`;
+  const fmtRpm = v => (Number.isInteger(v) ? String(v) : v.toFixed(1));
+  const setText = (node, text) => {
+    if (node && node.textContent !== text) node.textContent = text;
+  };
+
+  function updateLabels() {
+    el.rangeLabel.textContent = `${fmtNum(rangeNm * UNIT_PER_NM[unit])} ${unit}`;
+    el.displayOpen.textContent =
+      `SWEEP ${fmtRpm(60 / SWEEP_SEC)} RPM \u00b7 POLL ${Math.round(POLL_MS / 1000)} S`;
+  }
+
+  let timeZone = "America/New_York";
+  function setTimeZone() {
+    if (typeof tzlookup !== "function") return;
+    try {
+      timeZone = tzlookup(HOME.lat, HOME.lon) || timeZone;
+    } catch (e) { /* keep the previous zone */ }
+  }
+
+  const SETTINGS_KEY = "airplane-radar-settings";
+  function loadSettings() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
+      if (!saved) return;
+      if (saved.unit && UNIT_PER_NM[saved.unit]) unit = saved.unit;
+      if (Number.isFinite(saved.rangeNm)) rangeNm = Math.min(150, Math.max(1, saved.rangeNm));
+      if (Number.isFinite(saved.rpm)) SWEEP_SEC = 60 / Math.min(30, Math.max(1, saved.rpm));
+      if (Number.isFinite(saved.pollSec)) POLL_MS = Math.round(Math.min(60, Math.max(5, saved.pollSec)) * 1000);
+      if (saved.cursor) {
+        showCursorCoords = saved.cursor.coords !== false;
+        showCursorBearing = saved.cursor.bearing !== false;
+        showCursorDistance = saved.cursor.distance !== false;
+      }
+      if (saved.display) {
+        showGround = saved.display.ground === true;
+        showAirports = saved.display.airports !== false;
+      }
+    } catch (e) { /* ignore a corrupt or blocked store */ }
+  }
+  function saveSettings() {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+        unit,
+        rangeNm,
+        rpm: 60 / SWEEP_SEC,
+        pollSec: POLL_MS / 1000,
+        cursor: {
+          coords: showCursorCoords,
+          bearing: showCursorBearing,
+          distance: showCursorDistance,
+        },
+        display: {
+          ground: showGround,
+          airports: showAirports,
+        },
+      }));
+    } catch (e) { /* ignore a blocked store */ }
+  }
+
+  loadSettings();
+  el.coords.textContent = coordText();
+  updateLabels();
+  setTimeZone();
+
+  const contacts = new Map();
+  const trackCache = new Map();    // hex -> { at, points }
+  const trackLoading = new Set();
+  let airports = [];
+  let selected = null;             // hex of the clicked track
+  let sweepTotal = -Math.PI / 2;   // radians, monotonically increasing
+  let prevSweep = sweepTotal;
+  let w = 0, h = 0, dpr = 1;
+
+  const D2R = Math.PI / 180;
+  const norm2pi = a => ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  // blip brightness: full at paint, near zero by the next revolution
+  const fade = (paintedAt, now) => {
+    const f = (now - paintedAt) / (SWEEP_SEC * 1000);
+    return f >= 1 ? 0 : (1 - f) ** 2.2;
+  };
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = canvas.clientWidth;
+    h = canvas.clientHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!el.settingsDialog.hidden) clampDialog();
+  }
+  window.addEventListener("resize", resize);
+
+  function geom() {
+    const cx = w / 2;
+    const cy = h / 2;
+    const R = Math.max(40, Math.min(w, h) / 2 - 26);
+    return { cx, cy, R };
+  }
+
+  function haversineNm(lat1, lon1, lat2, lon2) {
+    const R = 3440.065; // nautical miles
+    const p1 = lat1 * D2R, p2 = lat2 * D2R;
+    const dp = (lat2 - lat1) * D2R, dl = (lon2 - lon1) * D2R;
+    const a = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+  }
+
+  function bearingDeg(lat1, lon1, lat2, lon2) {
+    const p1 = lat1 * D2R, p2 = lat2 * D2R;
+    const dl = (lon2 - lon1) * D2R;
+    const y = Math.sin(dl) * Math.cos(p2);
+    const x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+    return (Math.atan2(y, x) / D2R + 360) % 360;
+  }
+
+  function compass(deg) {
+    const names = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+    return names[Math.round(deg / 22.5) % 16];
+  }
+
+  function deadReckon(c, now) {
+    const dtH = Math.min((now - c.fixAt) / 3.6e6, deadReckonCapMs() / 3.6e6);
+    if (!c.gs || c.track == null) return { lat: c.lat, lon: c.lon };
+    const nm = c.gs * dtH;
+    const br = c.track * D2R;
+    const cosLat = Math.max(0.01, Math.abs(Math.cos(c.lat * D2R)));
+    return {
+      lat: c.lat + (nm * Math.cos(br)) / 60,
+      lon: c.lon + (nm * Math.sin(br)) / (60 * cosLat),
+    };
+  }
+
+  function project(lat, lon, cx, cy, R) {
+    const d = haversineNm(HOME.lat, HOME.lon, lat, lon);
+    const br = bearingDeg(HOME.lat, HOME.lon, lat, lon) * D2R;
+    return {
+      x: cx + Math.cos(br - Math.PI / 2) * (R * d) / rangeNm,
+      y: cy + Math.sin(br - Math.PI / 2) * (R * d) / rangeNm,
+    };
+  }
+
+  function inHudZone(x1, y1, x2, y2) {
+    const zones = [
+      [0, 0, Math.min(340, w * 0.55), 200],
+      [w - Math.min(240, w * 0.45), 0, w, 120],
+      [0, h - 110, Math.min(360, w * 0.55), h],
+      [w - Math.min(340, w * 0.5), h - 150, w, h],
+    ];
+    return zones.some(z => x2 > z[0] && x1 < z[2] && y2 > z[1] && y1 < z[3]);
+  }
+
+  function drawAirports(cx, cy, R) {
+    if (!showAirports) return;
+    ctx.save();
+    ctx.lineCap = "butt";
+    ctx.font = "10px ui-monospace, Menlo, Consolas, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (const ap of airports.slice(0, 24)) {
+      const p = project(ap.lat, ap.lon, cx, cy, R);
+      if (p.x < -60 || p.x > w + 60 || p.y < -60 || p.y > h + 60) continue;
+
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const rw of ap.runways) {
+        const a = project(rw.le[0], rw.le[1], cx, cy, R);
+        const b = project(rw.he[0], rw.he[1], cx, cy, R);
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const len = Math.hypot(dx, dy);
+        if (len < 4) continue;
+        minX = Math.min(minX, a.x, b.x);
+        maxX = Math.max(maxX, a.x, b.x);
+        minY = Math.min(minY, a.y, b.y);
+        maxY = Math.max(maxY, a.y, b.y);
+
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = "rgba(0,255,102,0.10)";
+        ctx.lineWidth = 5;
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(0,255,102,0.42)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        const nx = (-dy / len) * 3.5;
+        const ny = (dx / len) * 3.5;
+        ctx.beginPath();
+        ctx.moveTo(a.x - nx, a.y - ny);
+        ctx.lineTo(a.x + nx, a.y + ny);
+        ctx.moveTo(b.x - nx, b.y - ny);
+        ctx.lineTo(b.x + nx, b.y + ny);
+        ctx.strokeStyle = "rgba(0,255,102,0.30)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      const labelX = isFinite(minX) ? (minX + maxX) / 2 : p.x;
+      let labelY = isFinite(minY) ? minY - 9 : p.y - 9;
+      if (labelY < 14) labelY = isFinite(maxY) ? maxY + 13 : p.y + 13;
+      if (!inHudZone(labelX - 24, labelY - 7, labelX + 24, labelY + 7)) {
+        ctx.fillStyle = "rgba(0,255,102,0.6)";
+        ctx.fillText(ap.code, labelX, labelY);
+      }
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(0,255,102,0.6)";
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function recordPath(c, pos, now) {
+    if (!c.path) c.path = [];
+    const last = c.path[c.path.length - 1];
+    if (last && now - last.t < 2000) return;
+    c.path.push({ lat: pos.lat, lon: pos.lon, t: now });
+    if (c.path.length > 120) c.path.shift();
+  }
+
+  function drawPath(c, now, cx, cy, R) {
+    const observed = c.path || [];
+    let points = observed;
+    if (c.prev && c.prev.length) {
+      const cutoff = observed.length ? observed[0].t : Infinity;
+      points = c.prev.filter(p => p.t < cutoff).concat(observed);
+    }
+    if (points.length < 2) return;
+    if (points.length > 320) points = points.slice(-320);
+    const reveal = reducedMotion || !c.animStart ? 1 : Math.min(1, (now - c.animStart) / 470);
+
+    const pts = points.map(p => {
+      const d = haversineNm(HOME.lat, HOME.lon, p.lat, p.lon);
+      const br = bearingDeg(HOME.lat, HOME.lon, p.lat, p.lon);
+      return {
+        x: cx + Math.cos(br * D2R - Math.PI / 2) * (R * d) / rangeNm,
+        y: cy + Math.sin(br * D2R - Math.PI / 2) * (R * d) / rangeNm,
+      };
+    });
+    ctx.save();
+    ctx.setLineDash([2, 5]);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "rgba(0,255,102,0.3)";
+    ctx.shadowColor = "rgba(0,255,102,0.8)";
+    ctx.shadowBlur = 4;
+    const n = pts.length;
+    const shown = Math.max(2, Math.ceil(n * reveal));
+    const from = n - shown;
+    ctx.beginPath();
+    ctx.moveTo(pts[from].x, pts[from].y);
+    for (let i = from + 1; i < n; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    for (let i = from; i < n; i++) {
+      ctx.globalAlpha = 0.06 + 0.5 * (i / (n - 1)) ** 0.9;
+      ctx.beginPath();
+      ctx.arc(pts[i].x, pts[i].y, 1.6, 0, Math.PI * 2);
+      ctx.fillStyle = "#00ff66";
+      ctx.fill();
+    }
+    if (reveal < 1) {
+      const head = pts[from];
+      ctx.globalAlpha = 0.9;
+      ctx.beginPath();
+      ctx.arc(head.x, head.y, 2.4, 0, Math.PI * 2);
+      ctx.fillStyle = "#b6ffd0";
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function parseTrack(j) {
+    if (!j || !Array.isArray(j.path)) return [];
+    const cutoff = Date.now() - 20 * 60 * 1000;
+    return j.path
+      .filter(p => Array.isArray(p) && p[1] != null && p[2] != null && p[0] * 1000 >= cutoff)
+      .map(p => ({ lat: p[1], lon: p[2], t: p[0] * 1000 }));
+  }
+
+  function fetchTrack(hex) {
+    return fetch(`track/${hex}`)
+      .then(r => (r.ok ? r.json() : null))
+      .then(j => parseTrack(j))
+      .catch(() => []);
+  }
+
+  function loadHistory(c) {
+    const cached = trackCache.get(c.hex);
+    if (cached && Date.now() - cached.at < 120000) {
+      c.prev = cached.points;
+      c.animStart = Date.now();
+      return;
+    }
+    if (trackLoading.has(c.hex)) return;
+    trackLoading.add(c.hex);
+    fetchTrack(c.hex).then(points => {
+      trackCache.set(c.hex, { at: Date.now(), points });
+      if (selected === c.hex) {
+        c.prev = points;
+        c.animStart = Date.now();
+      }
+    }).finally(() => trackLoading.delete(c.hex));
+  }
+
+  function clearTrack(c) {
+    if (c.path && c.path.length) c.path = [];
+    if (c.prev) c.prev = null;
+    trackCache.delete(c.hex);
+    trackLoading.delete(c.hex);
+    if (selected === c.hex) selected = null;
+  }
+
+  function iconKind(ac) {
+    const cat = ac.category || "";
+    if (cat === "A7") return "heli";
+    if (cat === "B1" || cat === "B4") return "glider";
+    if (cat === "B2") return "balloon";
+    if (cat === "B3") return "chute";
+    if (cat === "B6") return "drone";
+    return "plane";
+  }
+
+  function altText(c) {
+    if (c.ground) return "GND";
+    return c.alt != null ? `${Math.round(c.alt / 100) * 100} FT` : "ALT N/A";
+  }
+
+  // retro silhouettes, nose up, in local units
+  const ICONS = {
+    plane(ctx) {
+      ctx.beginPath();
+      ctx.moveTo(0, -10);
+      ctx.lineTo(1.4, -6);
+      ctx.lineTo(1.4, -1.2);
+      ctx.lineTo(9, 2.8);
+      ctx.lineTo(9, 4.2);
+      ctx.lineTo(1.4, 1.6);
+      ctx.lineTo(1.4, 5.4);
+      ctx.lineTo(4, 7.4);
+      ctx.lineTo(4, 8.6);
+      ctx.lineTo(0, 7.6);
+      ctx.lineTo(-4, 8.6);
+      ctx.lineTo(-4, 7.4);
+      ctx.lineTo(-1.4, 5.4);
+      ctx.lineTo(-1.4, 1.6);
+      ctx.lineTo(-9, 4.2);
+      ctx.lineTo(-9, 2.8);
+      ctx.lineTo(-1.4, -1.2);
+      ctx.lineTo(-1.4, -6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    },
+    heli(ctx) {
+      ctx.save();
+      ctx.globalAlpha *= 0.55;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-9, 0);
+      ctx.lineTo(9, 0);
+      ctx.stroke();
+      ctx.restore();
+      ctx.beginPath();
+      ctx.moveTo(-2.6, -1.5);
+      ctx.lineTo(-2.6, 4.5);
+      ctx.moveTo(2.6, -1.5);
+      ctx.lineTo(2.6, 4.5);
+      ctx.moveTo(-2.6, 1.6);
+      ctx.lineTo(-1.8, 1);
+      ctx.moveTo(2.6, 1.6);
+      ctx.lineTo(1.8, 1);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0.7, 3);
+      ctx.lineTo(0.45, 9);
+      ctx.lineTo(-0.45, 9);
+      ctx.lineTo(-0.7, 3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-2, 9);
+      ctx.lineTo(2, 9);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(0, -0.5, 2.5, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, -0.3, 1.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    },
+    glider(ctx) {
+      ctx.beginPath();
+      ctx.moveTo(0, -9.5);
+      ctx.lineTo(0.9, -6);
+      ctx.lineTo(0.9, -2.5);
+      ctx.lineTo(8.5, -1.2);
+      ctx.lineTo(8.5, -0.4);
+      ctx.lineTo(0.9, 0.6);
+      ctx.lineTo(0.9, 4.8);
+      ctx.lineTo(3, 6.2);
+      ctx.lineTo(3, 7);
+      ctx.lineTo(0, 6.4);
+      ctx.lineTo(-3, 7);
+      ctx.lineTo(-3, 6.2);
+      ctx.lineTo(-0.9, 4.8);
+      ctx.lineTo(-0.9, 0.6);
+      ctx.lineTo(-8.5, -0.4);
+      ctx.lineTo(-8.5, -1.2);
+      ctx.lineTo(-0.9, -2.5);
+      ctx.lineTo(-0.9, -6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    },
+    balloon(ctx) {
+      ctx.beginPath();
+      ctx.ellipse(0, -3, 4.6, 5.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-3.2, 1.6);
+      ctx.lineTo(-1.2, 6.4);
+      ctx.moveTo(3.2, 1.6);
+      ctx.lineTo(1.2, 6.4);
+      ctx.moveTo(0, 2.4);
+      ctx.lineTo(0, 6.4);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.rect(-1.4, 6.4, 2.8, 2.4);
+      ctx.fill();
+      ctx.stroke();
+    },
+    drone(ctx) {
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-5.5, -5.5);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(5.5, -5.5);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-5.5, 5.5);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(5.5, 5.5);
+      ctx.stroke();
+      for (const [x, y] of [[-5.5, -5.5], [5.5, -5.5], [-5.5, 5.5], [5.5, 5.5]]) {
+        ctx.beginPath();
+        ctx.arc(x, y, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    },
+    chute(ctx) {
+      ctx.beginPath();
+      ctx.arc(0, 2, 6, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-5.5, 2.2);
+      ctx.lineTo(-1.2, 7.8);
+      ctx.moveTo(-2.2, 0);
+      ctx.lineTo(-0.6, 7.8);
+      ctx.moveTo(2.2, 0);
+      ctx.lineTo(0.6, 7.8);
+      ctx.moveTo(5.5, 2.2);
+      ctx.lineTo(1.2, 7.8);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 8.8, 1.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    },
+  };
+  const SPIN = new Set(["plane", "heli", "glider", "drone"]);
+
+  function ingest(list) {
+    const now = Date.now();
+    for (const ac of list) {
+      if (ac.lat == null || ac.lon == null) continue;
+      const hex = String(ac.hex || "").toLowerCase();
+      if (!/^[0-9a-f]{6}$/.test(hex)) continue;
+      const ground = ac.alt_baro === "ground";
+      if (ground && !showGround) continue;
+      const seenPos = Number(ac.seen_pos);
+      const ageMs = Number.isFinite(seenPos) ? Math.max(0, Math.min(120, seenPos)) * 1000 : 0;
+      const old = contacts.get(hex);
+      const c = old || { hex, paintedAt: -1e9 };
+      c.lat = ac.lat;
+      c.lon = ac.lon;
+      c.fixAt = now - ageMs;
+      c.seenAt = now;
+      c.ground = ground;
+      c.flight = (ac.flight || "").trim() || hex.toUpperCase();
+      c.alt = typeof ac.alt_baro === "number" ? ac.alt_baro : null;
+      c.gs = Number.isFinite(Number(ac.gs)) ? Number(ac.gs) : null;
+      c.track = ac.track ?? ac.true_heading ?? null;
+      c.reg = ac.r || "";
+      c.type = ac.t || "";
+      c.kind = iconKind(ac);
+      contacts.set(hex, c);
+    }
+  }
+
+  function expireContacts(now = Date.now()) {
+    const cutoff = now - dropMs();
+    for (const [hex, c] of contacts) {
+      if (c.seenAt > cutoff) continue;
+      contacts.delete(hex);
+      trackCache.delete(hex);
+      trackLoading.delete(hex);
+      if (selected === hex) selected = null;
+    }
+  }
+
+  function setStatus(live, msg) {
+    el.dot.className = "dot " + (live ? "live" : "dead");
+    setText(el.status, msg || (live ? "LIVE" : "NO SIGNAL"));
+  }
+
+  function showServeBanner() {
+    el.bannerBody.innerHTML =
+      "<b>Serve this page.</b><br><br>" +
+      "Browsers block direct calls to the ADS-B API.<br>" +
+      "Run <code>python serve.py</code> in this folder,<br>" +
+      "then open <code>http://127.0.0.1:8000</code>.";
+    el.banner.style.display = "block";
+  }
+
+  function showFileHint() {
+    if (location.protocol !== "file:" || el.banner.dataset.shown) return;
+    el.banner.dataset.shown = "1";
+    showServeBanner();
+  }
+
+  let pollTimer = null;
+  let pollSeq = 0;
+
+  async function poll() {
+    const seq = ++pollSeq;
+    let delay = POLL_MS;
+    try {
+      const url = `api/lat/${HOME.lat}/lon/${HOME.lon}/dist/${rangeNm}`;
+      const r = await fetch(url, { cache: "no-store" });
+      if (seq !== pollSeq) return;
+      if (r.status === 429) {
+        const retry = Number(r.headers.get("Retry-After"));
+        delay = Number.isFinite(retry) && retry > 0 ? Math.min(300, retry) * 1000 : 20000;
+        setStatus(false, "RATE LIMITED");
+      } else {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const data = await r.json();
+        ingest(data.aircraft || []);
+        lastDataAt = Date.now();
+        setStatus(true, "LIVE");
+      }
+    } catch (e) {
+      if (seq !== pollSeq) return;
+      setStatus(false, "NO SIGNAL");
+      showFileHint();
+    }
+    pollTimer = setTimeout(poll, delay);
+  }
+
+  let placeSeq = 0;
+  function loadPlace() {
+    const seq = ++placeSeq;
+    fetch(`place?lat=${HOME.lat}&lon=${HOME.lon}`)
+      .then(r => (r.ok ? r.json() : null))
+      .then(j => {
+        if (seq !== placeSeq || !j || !j.name) return;
+        setText(el.placeName, j.name.toUpperCase());
+        el.placeName.hidden = false;
+      })
+      .catch(() => {});
+  }
+
+  let airportSeq = 0;
+  function loadAirports() {
+    const seq = ++airportSeq;
+    const radius = Math.min(150, Math.max(10, rangeNm * 1.2));
+    el.airportState.hidden = false;
+    setText(el.airportState, "AIRPORTS LOADING");
+    fetch(`airports?lat=${HOME.lat}&lon=${HOME.lon}&radius=${radius}`)
+      .then(r => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then(list => {
+        if (seq !== airportSeq) return;
+        airports = Array.isArray(list) ? list : [];
+        el.airportState.hidden = true;
+      })
+      .catch(() => {
+        if (seq !== airportSeq) return;
+        airports = [];
+        el.airportState.hidden = false;
+        setText(el.airportState, "AIRPORTS OFFLINE");
+      });
+  }
+
+  function setHome(lat, lon, persist = true) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+    if (lat <= -90 || lat >= 90 || lon < -180 || lon > 180) return;
+    HOME = { lat, lon };
+    el.coords.textContent = coordText();
+    el.placeName.hidden = true;
+    setTimeZone();
+    updateLabels();
+    contacts.clear();
+    selected = null;
+    trackCache.clear();
+    trackLoading.clear();
+    airports = [];
+    lastDataAt = 0;
+    setText(el.updated, "NO FIX YET");
+    loadPlace();
+    loadAirports();
+    clearTimeout(pollTimer);
+    poll();
+    if (persist) {
+      try {
+        const url = new URL(location.href);
+        url.searchParams.set("lat", lat.toFixed(5));
+        url.searchParams.set("lon", lon.toFixed(5));
+        history.replaceState(null, "", url);
+      } catch (e) { /* file:// or blocked history */ }
+    }
+  }
+
+  function drawScope(now) {
+    const { cx, cy, R } = geom();
+    ctx.clearRect(0, 0, w, h);
+
+    // rings
+    ctx.lineWidth = 1;
+    ctx.font = "11px ui-monospace, Menlo, Consolas, monospace";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    for (let i = 1; i <= 5; i++) {
+      const r = (R * i) / 5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(0,255,102,0.13)";
+      ctx.stroke();
+      const above = cy - r - 4;
+      const labelY = above > 14 ? above : cy - r + 14;
+      ctx.fillStyle = "rgba(0,255,102,0.45)";
+      ctx.fillText(fmtNum((i * rangeNm * UNIT_PER_NM[unit]) / 5), cx + 16, labelY);
+    }
+
+    // spokes
+    for (let deg = 0; deg < 360; deg += 10) {
+      const a = deg * D2R - Math.PI / 2;
+      const major = deg % 30 === 0;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+      ctx.strokeStyle = major ? "rgba(0,255,102,0.09)" : "rgba(0,255,102,0.04)";
+      ctx.stroke();
+    }
+
+    // cardinal labels pinned to the page edges
+    ctx.fillStyle = "rgba(0,255,102,0.45)";
+    ctx.font = "12px ui-monospace, Menlo, Consolas, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("N", cx, 20);
+    ctx.fillText("S", cx, h - 20);
+    ctx.fillText("E", w - 20, cy);
+    ctx.fillText("W", 20, cy);
+
+    if (!reducedMotion) {
+      // sweep trail: a lit wedge behind the beam, like CRT afterglow
+      const tail = 0.85; // radians
+      if (ctx.createConicGradient) {
+        const span = tail / (Math.PI * 2); // gradient stops are fractions of a full turn
+        const g = ctx.createConicGradient(sweepTotal - tail, cx, cy);
+        g.addColorStop(0, "rgba(0,255,102,0)");
+        g.addColorStop(span * 0.3, "rgba(0,255,102,0.04)");
+        g.addColorStop(span * 0.65, "rgba(0,255,102,0.16)");
+        g.addColorStop(span * 0.88, "rgba(0,255,102,0.40)");
+        g.addColorStop(span, "rgba(0,255,102,0.58)");
+        g.addColorStop(1, "rgba(0,255,102,0.58)");
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, R, sweepTotal - tail, sweepTotal);
+        ctx.closePath();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.globalCompositeOperation = "source-over";
+      }
+
+      // sweep line
+      const sx = cx + Math.cos(sweepTotal) * R;
+      const sy = cy + Math.sin(sweepTotal) * R;
+      const grad = ctx.createLinearGradient(cx, cy, sx, sy);
+      grad.addColorStop(0, "rgba(0,255,102,0.15)");
+      grad.addColorStop(1, "rgba(0,255,102,0.95)");
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(sx, sy);
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.5;
+      ctx.shadowColor = "rgba(0,255,102,0.8)";
+      ctx.shadowBlur = 8;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = 1;
+    }
+
+    // center mark
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(0,255,102,0.9)";
+    ctx.fill();
+
+    drawAirports(cx, cy, R);
+
+    // contact geometry
+    let nearest = null;
+    let inRange = 0;
+    for (const c of contacts.values()) {
+      const pos = deadReckon(c, now);
+      c.distNm = haversineNm(HOME.lat, HOME.lon, pos.lat, pos.lon);
+      c.bearing = bearingDeg(HOME.lat, HOME.lon, pos.lat, pos.lon);
+      const b = c.bearing * D2R;
+      c.sx = cx + Math.cos(b - Math.PI / 2) * (R * c.distNm) / rangeNm;
+      c.sy = cy + Math.sin(b - Math.PI / 2) * (R * c.distNm) / rangeNm;
+      c.onScreen =
+        c.distNm <= rangeNm &&
+        c.sx >= -30 && c.sx <= w + 30 && c.sy >= -30 && c.sy <= h + 30;
+      if (c.onScreen) {
+        recordPath(c, pos, now);
+      } else {
+        clearTrack(c);
+      }
+      if (c.distNm > rangeNm) continue;
+      inRange++;
+      if (!nearest || c.distNm < nearest.distNm) nearest = c;
+    }
+
+    // nearest track marker (under the icon)
+    if (nearest && (reducedMotion || fade(nearest.paintedAt, now) > 0.05)) {
+      const b = nearest.bearing * D2R;
+      const px = cx + Math.cos(b - Math.PI / 2) * (R * nearest.distNm) / rangeNm;
+      const py = cy + Math.sin(b - Math.PI / 2) * (R * nearest.distNm) / rangeNm;
+      ctx.beginPath();
+      ctx.arc(px, py, 17, 0, Math.PI * 2);
+      ctx.setLineDash([3, 4]);
+      ctx.strokeStyle = "rgba(0,255,102,0.55)";
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // selected track history and details
+    const sel = selected ? contacts.get(selected) : null;
+    if (sel) {
+      drawPath(sel, now, cx, cy, R);
+      el.selection.hidden = false;
+      setText(el.selFlight, sel.flight);
+      const meta = [`${compass(sel.bearing)} ${fmtDist(sel.distNm)}`];
+      if (sel.ground) meta.push("GND");
+      else if (sel.alt != null) meta.push(`${Math.round(sel.alt / 100) * 100} FT`);
+      if (sel.gs != null) meta.push(`${Math.round(sel.gs)} KT`);
+      setText(el.selMeta, meta.join(" \u00b7 "));
+    } else {
+      el.selection.hidden = true;
+    }
+
+    // painted contacts
+    for (const c of contacts.values()) {
+      if (c.distNm == null || c.distNm > rangeNm) continue;
+      const alpha = selected === c.hex || reducedMotion ? 1 : fade(c.paintedAt, now);
+      if (alpha < 0.01) continue;
+
+      const px = c.sx;
+      const py = c.sy;
+      if (px < -20 || px > w + 20 || py < -20 || py > h + 20) continue;
+
+      const kind = c.kind || "plane";
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = "#00ff66";
+      ctx.fillStyle = "rgba(0,255,102,0.16)";
+      ctx.lineWidth = 1;
+      ctx.shadowColor = "rgba(0,255,102,0.7)";
+      ctx.shadowBlur = 5;
+      if (SPIN.has(kind) && c.track != null) ctx.rotate(c.track * D2R);
+      ctx.scale(0.8, 0.8);
+      ICONS[kind](ctx);
+      ctx.restore();
+
+      if (selected === c.hex) {
+        ctx.beginPath();
+        ctx.arc(px, py, 20, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(0,255,102,0.75)";
+        ctx.lineWidth = 1.2;
+        ctx.shadowColor = "rgba(0,255,102,0.8)";
+        ctx.shadowBlur = 6;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.lineWidth = 1;
+      }
+
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = selected === c.hex ? "#c8ffdd" : "rgba(140,255,180,0.9)";
+      ctx.font = "11px ui-monospace, Menlo, Consolas, monospace";
+      ctx.textBaseline = "middle";
+      const tw = ctx.measureText(c.flight).width;
+      let lx = px + 13;
+      let align = "left";
+      if (lx + tw > w - 8) {
+        lx = px - 13;
+        align = "right";
+      }
+      const left = align === "left" ? lx : lx - tw;
+      if (!inHudZone(left - 2, py - 8, left + tw + 2, py + 8)) {
+        ctx.textAlign = align;
+        ctx.fillText(c.flight, lx, py + 1);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // nearest track readout
+    if (nearest) {
+      setText(el.nearestMain, `${compass(nearest.bearing)} ${fmtDist(nearest.distNm)}`);
+      setText(el.nearestRest, `\u00a0\u00b7 ${nearest.flight} \u00b7 ${altText(nearest)}`);
+    } else {
+      setText(el.nearestMain, "NO CONTACT");
+      setText(el.nearestRest, "");
+    }
+
+    setText(el.count, String(inRange));
+  }
+
+  function frame(t) {
+    const wall = Date.now();
+    if (reducedMotion) {
+      sweepTotal = -Math.PI / 2;
+      prevSweep = sweepTotal;
+    } else {
+      sweepTotal = -Math.PI / 2 + (t / 1000) * ((Math.PI * 2) / SWEEP_SEC);
+
+      // paint blips only after the beam has cleared the whole icon
+      const a0 = norm2pi(prevSweep);
+      const a1 = norm2pi(sweepTotal);
+      const ccx = w / 2;
+      const ccy = h / 2;
+      for (const c of contacts.values()) {
+        if (c.bearing == null) continue;
+        const rpx = c.sx == null ? 0 : Math.hypot(c.sx - ccx, c.sy - ccy);
+        const half = rpx > 1 ? Math.atan2(11, Math.max(10, rpx)) : 0;
+        const target = norm2pi(c.bearing * D2R - Math.PI / 2 + half);
+        const hit = a1 >= a0 ? (target >= a0 && target < a1) : (target >= a0 || target < a1);
+        if (hit) c.paintedAt = wall;
+      }
+      prevSweep = sweepTotal;
+    }
+
+    drawScope(wall);
+    requestAnimationFrame(frame);
+  }
+
+  setInterval(expireContacts, 1000);
+  setInterval(() => {
+    setText(el.clock, new Date().toLocaleTimeString("en-CA", {
+      timeZone,
+      hour12: false,
+      timeZoneName: "short",
+    }));
+    if (lastDataAt) {
+      const age = Math.max(0, Math.round((Date.now() - lastDataAt) / 1000));
+      setText(el.updated, `FIX ${age} S AGO`);
+    } else {
+      setText(el.updated, "NO FIX YET");
+    }
+  }, 500);
+
+  canvas.addEventListener("click", e => {
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const now = Date.now();
+    let hit = null;
+    let best = 22;
+    for (const c of contacts.values()) {
+      if (c.sx == null) continue;
+      if (selected !== c.hex && !reducedMotion && fade(c.paintedAt, now) < 0.01) continue;
+      if (c.sx < -20 || c.sx > w + 20 || c.sy < -20 || c.sy > h + 20) continue;
+      const d = Math.hypot(c.sx - x, c.sy - y);
+      if (d < best) {
+        best = d;
+        hit = c;
+      }
+    }
+    selected = hit ? hit.hex : null;
+    if (hit) {
+      hit.animStart = Date.now();
+      loadHistory(hit);
+    }
+  });
+
+  let dragOffset = null;
+  let lastUnit = unit;
+  let lastFocus = null;
+
+  let panelMode = "master";
+
+  function clampDialog() {
+    if (el.settingsDialog.hidden) return;
+    if (innerWidth < 620) {
+      el.settingsDialog.style.left = "";
+      el.settingsDialog.style.top = "";
+      return;
+    }
+    const rect = el.settingsDialog.getBoundingClientRect();
+    const x = Math.max(0, Math.min(innerWidth - el.settingsDialog.offsetWidth, rect.left));
+    const y = Math.max(0, Math.min(innerHeight - el.settingsDialog.offsetHeight, rect.top));
+    el.settingsDialog.style.left = `${x}px`;
+    el.settingsDialog.style.top = `${y}px`;
+  }
+
+  function openDialog() {
+    if (!el.settingsDialog.hidden) return;
+    lastFocus = document.activeElement;
+    el.hud.inert = true;
+    el.settingsDialog.hidden = false;
+  }
+
+  function closeDialog() {
+    if (el.settingsDialog.hidden) return;
+    el.settingsDialog.hidden = true;
+    el.hud.inert = false;
+    dragOffset = null;
+    hideCursorInfo();
+    const focus = lastFocus;
+    lastFocus = null;
+    if (focus && focus.focus) focus.focus();
+  }
+
+  function openPanel(mode) {
+    panelMode = mode;
+    hideCursorInfo();
+    el.panelTitle.textContent =
+      mode === "location" ? "LOCATION"
+        : mode === "display" ? "DISPLAY"
+          : mode === "cursor" ? "CURSOR"
+            : "SETTINGS";
+    el.locGroup.hidden = mode === "display" || mode === "cursor";
+    el.rangeGroup.hidden = mode === "display" || mode === "cursor";
+    el.displayGroup.hidden = mode === "location" || mode === "cursor";
+    el.cursorGroup.hidden = mode === "location" || mode === "display";
+
+    el.latInput.value = String(Number(HOME.lat.toFixed(6)));
+    el.lonInput.value = String(Number(HOME.lon.toFixed(6)));
+    el.unitSelect.value = unit;
+    lastUnit = unit;
+    el.rangeInput.value = fmtInput(rangeNm * UNIT_PER_NM[unit]);
+    el.rpmInput.value = fmtRpm(60 / SWEEP_SEC);
+    el.pollInput.value = String(Math.round(POLL_MS / 1000));
+    el.showCoords.checked = showCursorCoords;
+    el.showBearing.checked = showCursorBearing;
+    el.showDistance.checked = showCursorDistance;
+    el.showGround.checked = showGround;
+    el.showAirports.checked = showAirports;
+    el.geoMsg.textContent = "";
+    el.settingsErr.textContent = "";
+    openDialog();
+    clampDialog();
+    const focusEl = mode === "display" ? el.rpmInput : mode === "cursor" ? el.showCoords : el.latInput;
+    focusEl.focus();
+    if (focusEl.select && focusEl.type !== "checkbox") focusEl.select();
+  }
+
+  function locateMe(cb) {
+    if (!navigator.geolocation) {
+      cb("GEOLOCATION UNAVAILABLE");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      pos => cb(null, pos.coords.latitude, pos.coords.longitude),
+      () => cb("LOCATION UNAVAILABLE OR DENIED"),
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
+    );
+  }
+
+  function applySettings() {
+    const mode = panelMode;
+    const fail = msg => { el.settingsErr.textContent = msg; };
+    let lat = HOME.lat;
+    let lon = HOME.lon;
+    let newUnit = unit;
+    let newRangeNm = rangeNm;
+    let newRpm = 60 / SWEEP_SEC;
+    let newPollSec = POLL_MS / 1000;
+    let newShowGround = showGround;
+    let newShowAirports = showAirports;
+    let locChanged = false;
+    let rangeChanged = false;
+    let pollChanged = false;
+    let groundChanged = false;
+    const applyLocation = mode === "location" || mode === "master";
+    const applyDisplay = mode === "display" || mode === "master";
+    const applyCursor = mode === "cursor" || mode === "master";
+
+    if (applyLocation) {
+      const latRaw = el.latInput.value.trim();
+      const lonRaw = el.lonInput.value.trim();
+      const rangeRaw = el.rangeInput.value.trim();
+      lat = Number(latRaw);
+      lon = Number(lonRaw);
+      const rangeValue = Number(rangeRaw);
+      if (!latRaw || !lonRaw || !Number.isFinite(lat) || !Number.isFinite(lon)) return fail("ENTER DECIMAL DEGREES");
+      if (lat <= -89.9 || lat >= 89.9 || lon < -180 || lon > 180) return fail("LAT -89.9..89.9, LON -180..180");
+      if (!rangeRaw || !Number.isFinite(rangeValue) || rangeValue <= 0) return fail("RANGE MUST BE POSITIVE");
+      newUnit = el.unitSelect.value;
+      if (!UNIT_PER_NM[newUnit]) return fail("INVALID UNIT");
+      newRangeNm = rangeValue / UNIT_PER_NM[newUnit];
+      if (!Number.isFinite(newRangeNm) || newRangeNm < 1 || newRangeNm > 150) return fail("RANGE 1..150 NM");
+      locChanged = Math.abs(lat - HOME.lat) > 1e-6 || Math.abs(lon - HOME.lon) > 1e-6;
+      rangeChanged = Math.abs(newRangeNm - rangeNm) > 0.01;
+    }
+
+    if (applyDisplay) {
+      const rpmRaw = el.rpmInput.value.trim();
+      const pollRaw = el.pollInput.value.trim();
+      newRpm = Number(rpmRaw);
+      newPollSec = Number(pollRaw);
+      if (!rpmRaw || !Number.isFinite(newRpm) || newRpm < 1 || newRpm > 30) return fail("RPM 1..30");
+      if (!pollRaw || !Number.isFinite(newPollSec) || newPollSec < 5 || newPollSec > 60) return fail("POLL 5..60 S");
+      pollChanged = Math.round(newPollSec * 1000) !== POLL_MS;
+      newShowGround = el.showGround.checked;
+      newShowAirports = el.showAirports.checked;
+      groundChanged = newShowGround !== showGround;
+    }
+
+    if (applyLocation) {
+      unit = newUnit;
+      rangeNm = newRangeNm;
+    }
+    if (applyDisplay) {
+      SWEEP_SEC = 60 / newRpm;
+      POLL_MS = Math.round(newPollSec * 1000);
+      showGround = newShowGround;
+      showAirports = newShowAirports;
+      if (!showGround) {
+        for (const [hex, c] of contacts) {
+          if (!c.ground) continue;
+          contacts.delete(hex);
+          trackCache.delete(hex);
+          trackLoading.delete(hex);
+          if (selected === hex) selected = null;
+        }
+      }
+    }
+    if (applyCursor) {
+      showCursorCoords = el.showCoords.checked;
+      showCursorBearing = el.showBearing.checked;
+      showCursorDistance = el.showDistance.checked;
+    }
+    saveSettings();
+    updateLabels();
+    closeDialog();
+
+    if (applyLocation && locChanged) {
+      setHome(lat, lon);
+      return;
+    }
+    if (applyLocation && rangeChanged) loadAirports();
+    if ((applyLocation && rangeChanged) || (applyDisplay && (pollChanged || groundChanged))) {
+      clearTimeout(pollTimer);
+      poll();
+    }
+  }
+
+  el.coords.addEventListener("click", () => openPanel("location"));
+  el.settingsOpen.addEventListener("click", () => openPanel("master"));
+  el.displayOpen.addEventListener("click", () => openPanel("display"));
+  el.settingsApply.addEventListener("click", applySettings);
+  el.settingsCancel.addEventListener("click", closeDialog);
+  el.settingsClose.addEventListener("click", closeDialog);
+  el.bannerClose.addEventListener("click", () => { el.banner.style.display = "none"; });
+  el.settingsDialog.addEventListener("keydown", e => {
+    if (e.key !== "Tab") return;
+    const focusable = Array.from(el.settingsDialog.querySelectorAll(
+      'button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href]'
+    )).filter(node => node.offsetParent !== null);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
+  for (const input of [el.latInput, el.lonInput, el.rangeInput, el.rpmInput, el.pollInput]) {
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") applySettings();
+    });
+  }
+  el.unitSelect.addEventListener("change", () => {
+    const value = Number(el.rangeInput.value);
+    if (Number.isFinite(value) && value > 0) {
+      const nm = value / UNIT_PER_NM[lastUnit];
+      el.rangeInput.value = fmtInput(nm * UNIT_PER_NM[el.unitSelect.value]);
+    }
+    lastUnit = el.unitSelect.value;
+  });
+  el.geoBtn.addEventListener("click", () => {
+    el.geoMsg.textContent = "LOCATING...";
+    locateMe((err, lat, lon) => {
+      if (err) {
+        el.geoMsg.textContent = err;
+        return;
+      }
+      el.latInput.value = lat.toFixed(6);
+      el.lonInput.value = lon.toFixed(6);
+      el.geoMsg.textContent = "COORDINATES SET \u00b7 PRESS APPLY";
+    });
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (!el.settingsDialog.hidden) closeDialog();
+    else if (selected) selected = null;
+  });
+
+  el.settingsHead.addEventListener("pointerdown", e => {
+    if (e.target.closest("button")) return;
+    const rect = el.settingsDialog.getBoundingClientRect();
+    dragOffset = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    el.settingsHead.setPointerCapture(e.pointerId);
+  });
+  el.settingsHead.addEventListener("pointermove", e => {
+    if (!dragOffset) return;
+    const x = Math.max(0, Math.min(innerWidth - el.settingsDialog.offsetWidth, e.clientX - dragOffset.x));
+    const y = Math.max(0, Math.min(innerHeight - el.settingsDialog.offsetHeight, e.clientY - dragOffset.y));
+    el.settingsDialog.style.left = `${x}px`;
+    el.settingsDialog.style.top = `${y}px`;
+  });
+  el.settingsHead.addEventListener("pointerup", e => {
+    dragOffset = null;
+    if (el.settingsHead.hasPointerCapture(e.pointerId)) el.settingsHead.releasePointerCapture(e.pointerId);
+  });
+  el.settingsHead.addEventListener("pointercancel", () => { dragOffset = null; });
+  el.settingsHead.addEventListener("lostpointercapture", () => { dragOffset = null; });
+
+  let cursorIdleTimer = null;
+  const fmtCoord = (v, axis) =>
+    `${Math.abs(v).toFixed(4)}\u00b0${axis === "lat" ? (v >= 0 ? "N" : "S") : (v >= 0 ? "E" : "W")}`;
+
+  function hideCursorInfo() {
+    el.cursorInfo.classList.remove("show");
+    el.cursorInfo.setAttribute("aria-hidden", "true");
+  }
+
+  function idleCursor() {
+    document.documentElement.classList.add("cursor-hidden");
+    hideCursorInfo();
+  }
+
+  function updateCursorInfo(e) {
+    document.documentElement.classList.remove("cursor-hidden");
+    clearTimeout(cursorIdleTimer);
+    cursorIdleTimer = setTimeout(idleCursor, 5000);
+
+    if (e.target instanceof Element && e.target.closest(".dialog")) {
+      hideCursorInfo();
+      return;
+    }
+    if (!showCursorCoords && !showCursorBearing && !showCursorDistance) {
+      hideCursorInfo();
+      return;
+    }
+
+    const { cx, cy, R } = geom();
+    const dx = e.clientX - cx;
+    const dy = e.clientY - cy;
+    const rpx = Math.hypot(dx, dy);
+    const nm = (rpx * rangeNm) / R;
+    const br = Math.atan2(dy, dx) + Math.PI / 2;
+    const lat = HOME.lat + (nm * Math.cos(br)) / 60;
+    const cosLat = Math.max(0.01, Math.abs(Math.cos(HOME.lat * D2R)));
+    const lon = HOME.lon + (nm * Math.sin(br)) / (60 * cosLat);
+    const bearing = ((br / D2R) + 360) % 360;
+
+    const parts = [];
+    if (showCursorBearing) parts.push(compass(bearing));
+    if (showCursorDistance) parts.push(`${fmtDist(nm)} FROM BASE`);
+    el.cursorCoords.style.display = showCursorCoords ? "" : "none";
+    el.cursorRange.style.display = parts.length ? "" : "none";
+    if (showCursorCoords) {
+      el.cursorCoords.textContent = `${fmtCoord(lat, "lat")} ${fmtCoord(lon, "lon")}`;
+    }
+    if (parts.length) el.cursorRange.textContent = parts.join(" ");
+
+    el.cursorInfo.classList.add("show");
+    el.cursorInfo.setAttribute("aria-hidden", "false");
+  }
+
+  el.cursorInfo.addEventListener("click", () => openPanel("cursor"));
+  document.addEventListener("pointermove", updateCursorInfo);
+  document.addEventListener("mouseleave", () => {
+    clearTimeout(cursorIdleTimer);
+    hideCursorInfo();
+    document.documentElement.classList.remove("cursor-hidden");
+  });
+  cursorIdleTimer = setTimeout(idleCursor, 5000);
+
+  loadPlace();
+  loadAirports();
+
+  resize();
+  if (location.protocol === "file:") {
+    el.banner.dataset.shown = "1";
+    showServeBanner();
+  }
+  poll();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

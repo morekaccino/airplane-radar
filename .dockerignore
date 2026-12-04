@@ -1,0 +1,13 @@
+.git
+.github
+docs
+__pycache__
+*.pyc
+desktop.ini
+README.md
+LICENSE
+Makefile
+compose.yaml
+.editorconfig
+.gitattributes
+.gitignore
