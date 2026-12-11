@@ -118,6 +118,10 @@ python serve.py
 
 Edit `index.html`, `data.js`, `serve.py`, or `tz.js`, then reload. The Docker build runs in CI on every push and pull request.
 
+## Design system
+
+Read [`AGENTS.md`](AGENTS.md) before changing the interface. The full specification, including color tokens, responsive tiers, motion, data sources, accessibility, and the QA matrix, lives in [`docs/DESIGN.md`](docs/DESIGN.md).
+
 ## Data
 
 Aircraft positions come from [adsb.fi](https://opendata.adsb.fi). Track history comes from the [OpenSky Network](https://opensky-network.org). Airport and runway data comes from [OurAirports](https://ourairports.com/data/). Place names come from [OpenStreetMap](https://www.openstreetmap.org/copyright) through Nominatim.
