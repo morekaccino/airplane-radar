@@ -86,7 +86,7 @@ These are product requirements, not suggestions.
 - A bearing compass is useful only when it shows bearing and track context.
 - An altitude profile is useful because it is built from the app's own samples.
 - A refresh ring counts down to the next automatic update and doubles as a
-  one-aircraft refresh button.
+  manual refresh button.
 - Category, wake, and emergency chips are compact and meaningful.
 - A mini scope belongs in settings because it previews range and sweep changes.
 - Decorative widgets are forbidden. If it does not show data, it does not ship.
@@ -382,13 +382,13 @@ Behavior:
   a 13 px refresh icon. The ring remains visible.
 - The ring fills over the current poll delay. It reaches full and holds while
   the next feed request runs. The next response restarts it from empty.
-- Clicking fetches the selected aircraft by hex once, updates the card, and
-  keeps the next automatic refresh schedule unchanged.
+- Clicking polls the feed immediately with a cache bypass, restarts the
+  countdown, and updates the selected card.
 - Busy spins the refresh icon for one full 600 ms turn. A longer request
   repeats the turn without a snap. The current turn always finishes before the
   icon hides.
-- Results appear briefly in the meta line: UPDATED, NO NEW DATA, ON GROUND,
-  LIMITED, REFRESH FAILED.
+- Results appear briefly in the meta line: UPDATED, NO NEW DATA, LIMITED,
+  REFRESH FAILED.
 - A scheduled refresh more than 5 seconds late uses the warning color.
 - The FIX statistic still shows position age. Color is not the only signal.
 - Reduced motion removes the ring fill animation and the icon spin.

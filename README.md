@@ -62,7 +62,7 @@ http://127.0.0.1:8000/?lat=40.64130&lon=-73.77810&hex=abb007&r=25
 ```text
 Browser (canvas + HUD + traffic console)
         |
-        | /api /aircraft /track /airports /place
+        | /api /track /airports /place
         v
 serve.py (standard library)
         |
@@ -95,7 +95,7 @@ A landscape phone (height 500 px or less) uses `phone-land`: the HUD moves into 
 
 On touch screens, primary controls are at least 44 px tall. A tap selects a contact within 40 px. The nearest-contact console and the full traffic list give every aircraft a DOM row, keyboard access, and a reliable tap target. Row order freezes while a row has focus, and the focused row pauses its own live values. Phone labels are limited to the nearest and selected tracks. Hover cursor data is hidden. Settings open full screen on phones, as a compact sheet with horizontal section tabs on tablets, and with a left section sidebar on laptops and desktops. Full-screen settings include a section jump bar; the RANGE sheet is compact at every size.
 
-The large-screen settings pane includes a live mini scope with range, sweep, track count, and status. The selected-aircraft card adds an altitude profile, a refresh countdown ring, category chips, and a bearing/engine dossier. The refresh button sits beside the close button and updates that aircraft immediately.
+The large-screen settings pane includes a live mini scope with range, sweep, track count, and status. The selected-aircraft card adds an altitude profile, a refresh countdown ring, category chips, and a bearing/engine dossier. The refresh button sits beside the close button, polls the feed immediately, and restarts the countdown.
 
 Text and line height use rem units, so the HUD and dialogs respond to the browser text size. At 200% text, the meta row wraps, contact stats use two columns, and the phone and tablet side rails drop out when the remaining gutter cannot hold them. Dialogs scroll rather than clip. `prefers-reduced-motion` stops sweep and path animation.
 

@@ -164,13 +164,24 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if self.path == "/health":
             return self.reply(200, b'{"ok":true}')
         if self.path.startswith("/api/"):
-            return self.relay(UPSTREAM + self.path[len("/api"):], self.path, CACHE_TTL)
-        if self.path.startswith("/aircraft/"):
-            hex_id = self.path[len("/aircraft/"):].split("?")[0].strip().lower()
-            if not HEX_RE.fullmatch(hex_id):
-                self.send_error(400, "bad hex")
-                return
-            return self.relay(f"{UPSTREAM}/hex/{hex_id}")
+            target_path = self.path[len("/api"):]
+            parsed = urllib.parse.urlsplit(target_path)
+            query = urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)
+            fresh = any(key == "fresh" for key, _ in query)
+            if fresh:
+                query = [(key, value) for key, value in query if key != "fresh"]
+                target_path = urllib.parse.urlunsplit((
+                    parsed.scheme,
+                    parsed.netloc,
+                    parsed.path,
+                    urllib.parse.urlencode(query),
+                    parsed.fragment,
+                ))
+            return self.relay(
+                UPSTREAM + target_path,
+                None if fresh else self.path,
+                0.0 if fresh else CACHE_TTL,
+            )
         if self.path.startswith("/track/"):
             hex_id = self.path[len("/track/"):].split("?")[0].strip().lower()
             if not HEX_RE.fullmatch(hex_id):
@@ -306,10 +317,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         headers = {"Retry-After": retry_after} if retry_after else None
         self.reply(status, body, headers)
 
+    def end_headers(self):
+        if not getattr(self, "_cache_control_sent", False):
+            self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
     def reply(self, status, body, headers=None):
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Cache-Control", "no-store")
+        self._cache_control_sent = True
         for name, value in (headers or {}).items():
             self.send_header(name, value)
         self.end_headers()
@@ -325,6 +342,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    # Windows SO_REUSEADDR lets a second process steal a live port. Keep one server.
+    if os.name == "nt":
+        http.server.ThreadingHTTPServer.allow_reuse_address = False
     with http.server.ThreadingHTTPServer((HOST, PORT), Handler) as httpd:
         display_host = "127.0.0.1" if HOST in ("0.0.0.0", "") else HOST
         print(f"Radar on http://{display_host}:{PORT}  (Ctrl+C to stop)")
