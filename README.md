@@ -28,24 +28,39 @@ python serve.py
 
 Python 3.10 or newer. No packages to install.
 
-The default view is JFK. Click SETTINGS to use the browser location, enter coordinates, change range, units, sweep speed, or poll interval. You can also pass coordinates in the URL:
+The default view is JFK. Click SETTINGS to use the browser location, enter coordinates, change range, units, sweep speed, or poll interval. Click the place name to jump to station settings, or click RANGE to open the range sheet. You can also pass coordinates in the URL:
 
 ```text
 http://127.0.0.1:8000/?lat=51.4700&lon=-0.4543
 ```
 
+A selected aircraft is written to the URL with its station and range, so the link reopens the same contact:
+
+```text
+http://127.0.0.1:8000/?lat=40.64130&lon=-73.77810&hex=abb007&r=25
+```
+
 ## What it does
 
 - Draws aircraft in range, with a fading sweep trail and labels.
-- Click a track to see callsign, distance, altitude, and ground speed.
+- Select a track from the scope, the nearest-contact console, or the full traffic list.
+- Search traffic by flight, type, registration, or hex. Filter by air or ground and by altitude band.
+- Laptops and desktops get a wide traffic table with a live preview pane and bearing rose.
+- Selected aircraft show a dossier: model, operator, country, wake category, engine count, fix age, and an altitude profile.
+- Static airline, type, and registration data ships with the app. No extra API, key, or request.
+- Dialog, row, card, and canvas motion use short WAAPI and CSS transitions. Reduced motion is respected.
+- Shows distance, altitude, ground speed, vertical rate, squawk, and first-seen time.
 - Shows runway layouts for nearby airports and optional ground traffic.
+- Sets label density to AUTO, ALL, or OFF. Phones keep the nearest and selected labels.
+- Pinch the scope or use the RANGE sheet to zoom. Each screen class remembers its own range.
+- Caches the static scope layer and caps the canvas backing store near 8.3 megapixels.
 - Caches API responses for four seconds and airport data for seven days.
 - Serves a `/health` endpoint for container checks.
 
 ## How it fits together
 
 ```text
-Browser (canvas + HUD)
+Browser (canvas + HUD + traffic console)
         |
         | /api /track /airports /place
         v
@@ -58,6 +73,33 @@ serve.py (standard library)
 ```
 
 The server exists because the data sources do not allow direct browser calls. It also keeps upstream rate limits and CORS out of the front end.
+
+## Screen sizes
+
+The interface has ten width classes plus a landscape variant. Each class sets its own HUD density, spacing, type scale, and canvas detail.
+
+| Class | Width | Layout |
+| --- | --- | --- |
+| `micro` | under 300 px | top and bottom bars, three rings, nearest card only |
+| `tiny` | 300–339 px | bars, three rings, one-row traffic console |
+| `small` | 340–374 px | bars, four rings, one-row traffic console, clock hidden |
+| `phone` | 375–429 px | bars, four rings, three-row traffic console, clock shown |
+| `large` | 430–599 px | bars, four rings, three-row traffic console, roomiest phone spacing |
+| `tablet` | 600–899 px | top corners, bottom traffic console, five rings, airport codes |
+| `tablet-land` | 900–1199 px | right traffic rail, five rings |
+| `laptop` | 1200–1599 px | four corners, wide traffic table, sidebar settings |
+| `desktop` | 1600–2199 px | four corners, wider table and preview, right traffic rail, sidebar settings |
+| `wide` | 2200 px and up | four corners, widest table and settings, larger type and icons |
+
+A landscape phone (height 500 px or less) uses `phone-land`: the HUD moves into two side rails, the scope takes the full height, the traffic console sits in the right rail, and settings use horizontal section tabs with a two-column form.
+
+On touch screens, primary controls are at least 44 px tall. A tap selects a contact within 40 px. The nearest-contact console and the full traffic list give every aircraft a DOM row, keyboard access, and a reliable tap target. Row order freezes while a row has focus, and the focused row pauses its own live values. Phone labels are limited to the nearest and selected tracks. Hover cursor data is hidden. Settings open full screen on phones, as a compact sheet with horizontal section tabs on tablets, and with a left section sidebar on laptops and desktops. Full-screen settings include a section jump bar; the RANGE sheet is compact at every size.
+
+The large-screen settings pane includes a live mini scope with range, sweep, track count, and status. The selected-aircraft card adds an altitude profile, a fix-age ring, category chips, and a bearing/engine dossier.
+
+Text and line height use rem units, so the HUD and dialogs respond to the browser text size. At 200% text, the meta row wraps, contact stats use two columns, and the phone and tablet side rails drop out when the remaining gutter cannot hold them. Dialogs scroll rather than clip. `prefers-reduced-motion` stops sweep and path animation.
+
+The chrome uses a green-tinted neutral palette. Saturated green marks only live state, selection, and interaction; the scope keeps the full CRT treatment. The nearest card, traffic console, and error states use text and shape, not color alone.
 
 ## Configuration
 
@@ -74,11 +116,13 @@ The container runs as a non-root user with a read-only filesystem. `/tmp` is a n
 python serve.py
 ```
 
-Edit `index.html`, `serve.py`, or `tz.js`, then reload. The Docker build runs in CI on every push and pull request.
+Edit `index.html`, `data.js`, `serve.py`, or `tz.js`, then reload. The Docker build runs in CI on every push and pull request.
 
 ## Data
 
 Aircraft positions come from [adsb.fi](https://opendata.adsb.fi). Track history comes from the [OpenSky Network](https://opensky-network.org). Airport and runway data comes from [OurAirports](https://ourairports.com/data/). Place names come from [OpenStreetMap](https://www.openstreetmap.org/copyright) through Nominatim.
+
+Airline names are derived from [OpenFlights airlines.dat](https://openflights.org/data.php) under the ODbL. Type, wake, and engine data are derived from the FAA Aircraft Characteristics Database and FAA Order JO 7360.1K, both public domain. Registration prefixes are derived from the CC0 [aircraft-registration-prefixes](https://github.com/AviationShop/aircraft-registration-prefixes) dataset. These tables ship in `data.js`; the app never calls another service for them.
 
 ADS-B coverage is best effort. Do not use this for navigation.
 
