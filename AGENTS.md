@@ -155,7 +155,7 @@ The selected card is a dossier, not a tooltip:
 - Aircraft model, engine count/type, hex, first seen, history state.
 - Fit the card to the available rail or bottom space. Scroll internally when
   needed. Never clip the close button.
-- On the 130 px tablet-land rail, hide the profile, chips, and fix ring, and
+- On the 130 px tablet-land rail, hide the profile, chips, and refresh ring, and
   keep a single-column details list.
 
 ### Settings

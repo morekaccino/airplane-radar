@@ -429,19 +429,69 @@
     letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
   }
   .contact-badge.alert { color: var(--alert); border-color: rgba(255, 122, 122, .45); }
+  .contact-actions { flex: none; display: flex; align-items: center; gap: 4px; }
   .contact-fix {
-    flex: none; display: flex; align-items: center; gap: 5px;
-    font-family: var(--font-data); font-size: 0.625rem; line-height: 1rem; color: var(--text-3);
+    position: relative; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: min(2.75rem, 56px); height: min(2.75rem, 56px); padding: 0;
+    border: 1px solid transparent; background: transparent;
+    color: var(--text-2);
   }
-  .contact-fix svg { width: 22px; height: 22px; transform: rotate(-90deg); }
-  .fix-track { fill: none; stroke: var(--border); stroke-width: 2; }
+  .contact-fix:hover, .contact-fix:active {
+    background: var(--surface-3); border-color: var(--border); color: var(--text-1);
+  }
+  .contact-fix[aria-busy="true"] { cursor: progress; }
+  .contact-head .contact-close {
+    width: min(2.75rem, 56px); height: min(2.75rem, 56px);
+    min-width: min(2.75rem, 56px); min-height: min(2.75rem, 56px);
+  }
+  .fix-ring-svg {
+    position: absolute; inset: 0; margin: auto;
+    width: min(1.5rem, 32px); height: min(1.5rem, 32px);
+    transform: rotate(-90deg);
+  }
+  .fix-track {
+    fill: none; stroke: var(--border); stroke-width: 1.25;
+    transition: stroke 120ms var(--ease-out);
+  }
   .fix-ring {
-    fill: none; stroke: var(--signal); stroke-width: 2;
-    stroke-dasharray: 56.55; stroke-dashoffset: 0;
-    transition: stroke-dashoffset .2s linear, stroke .2s linear;
+    fill: none; stroke: var(--text-3); stroke-width: 1.25;
+    stroke-dasharray: 67.54; stroke-dashoffset: 67.54;
+    transition: stroke 120ms var(--ease-out);
   }
-  .contact-fix.warn .fix-ring { stroke: var(--warn); }
-  .contact-fix.stale .fix-ring { stroke: var(--alert); }
+  .contact-fix:hover .fix-track { stroke: var(--border-strong); }
+  .contact-fix:hover .fix-ring { stroke: var(--signal); }
+  .contact-fix.due .fix-ring { stroke: var(--warn); }
+  .fix-count {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-data); font-size: 0.5625rem; line-height: 1; letter-spacing: -.02em;
+    color: var(--text-2); pointer-events: none;
+    transition: opacity 120ms var(--ease-out), color 120ms var(--ease-out);
+  }
+  .contact-fix.due .fix-count { color: var(--warn); }
+  .fix-icon {
+    position: absolute; inset: 0; margin: auto;
+    width: min(0.8125rem, 16px); height: min(0.8125rem, 16px);
+    fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round;
+    opacity: 0; pointer-events: none; transform-origin: 50% 50%;
+    transition: opacity 120ms var(--ease-out);
+  }
+  .contact-fix:hover .fix-count,
+  .contact-fix:focus-visible .fix-count,
+  .contact-fix:active .fix-count,
+  .contact-fix[aria-busy="true"] .fix-count,
+  .contact-fix.spinning .fix-count { opacity: 0; }
+  .contact-fix:hover .fix-icon,
+  .contact-fix:focus-visible .fix-icon,
+  .contact-fix:active .fix-icon,
+  .contact-fix[aria-busy="true"] .fix-icon,
+  .contact-fix.spinning .fix-icon { opacity: 1; }
+  .contact-fix.spinning .fix-icon { animation: fix-spin .6s linear; }
+  @keyframes fix-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .contact-fix.spinning .fix-icon { animation: none; }
+  }
   .contact-profile { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
   .profile-head {
     display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px;
@@ -1424,16 +1474,23 @@
         <div class="contact-type" id="selType"></div>
         <div class="contact-badges" id="selBadges"></div>
       </div>
-      <div class="contact-fix" id="selFixWrap">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle class="fix-track" cx="12" cy="12" r="9"/>
-          <circle class="fix-ring" id="selFixRing" cx="12" cy="12" r="9"/>
-        </svg>
-        <span id="selFix">--</span>
+      <div class="contact-actions">
+        <button class="contact-fix" id="selFixWrap" type="button" aria-label="Refresh aircraft data" title="Refresh aircraft data">
+          <svg class="fix-ring-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <circle class="fix-track" cx="12" cy="12" r="10.75"/>
+            <circle class="fix-ring" id="selFixRing" cx="12" cy="12" r="10.75"/>
+          </svg>
+          <span class="fix-count" id="selFix">--</span>
+          <svg class="fix-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"/>
+            <polyline points="1 20 1 14 7 14"/>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+          </svg>
+        </button>
+        <button class="icon-btn contact-close" id="selClose" type="button" aria-label="Clear selected aircraft">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
       </div>
-      <button class="icon-btn contact-close" id="selClose" type="button" aria-label="Clear selected aircraft">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
     </div>
     <div class="contact-grid">
       <div class="contact-stat"><span class="meta-label">DIST</span><span id="selDist">--</span></div>
@@ -3040,7 +3097,14 @@
     }).catch(() => {});
   }
 
-  const FIX_CIRCUMFERENCE = 2 * Math.PI * 9;
+  const FIX_CIRCUMFERENCE = 2 * Math.PI * 10.75;
+  let refreshHex = null;
+  let refreshNote = "";
+  let refreshNoteHex = "";
+  let refreshNoteUntil = 0;
+  let fixRingAnim = null;
+  let fixRingKey = "";
+  let spinActive = false;
 
   function renderAltitudeProfile(c) {
     const samples = Array.isArray(c.samples) ? c.samples : [];
@@ -3115,12 +3179,43 @@
     setText(el.selSquawk, c.squawk || "\u2014");
     setText(el.selTrack, c.track != null ? `${String(Math.round(c.track)).padStart(3, "0")}\u00b0` : "\u2014");
     setText(el.selAge, `${ageS}s`);
-    const fixFrac = Math.min(1, ageS / 30);
-    el.selFixRing.style.strokeDashoffset = String(FIX_CIRCUMFERENCE * fixFrac);
-    el.selFixWrap.classList.toggle("warn", ageS >= 15 && ageS < 30);
-    el.selFixWrap.classList.toggle("stale", ageS >= 30);
-    setText(el.selFix, `${ageS}s`);
-    el.selFixWrap.setAttribute("aria-label", `Position fix ${ageS} seconds old`);
+    const now = Date.now();
+    const scheduled = nextPollAt > 0;
+    const remainMs = scheduled ? Math.max(0, nextPollAt - now) : 0;
+    const cycleElapsed = scheduled ? Math.min(pollDelayMs, Math.max(0, pollDelayMs - remainMs)) : 0;
+    const cycleFrac = scheduled ? cycleElapsed / pollDelayMs : 0;
+    const remainS = Math.ceil(remainMs / 1000);
+    const offset = String(FIX_CIRCUMFERENCE * (1 - cycleFrac));
+    const ringKey = `${scheduled ? nextPollAt : "idle"}:${pollDelayMs}:${reducedMotion ? "r" : "m"}`;
+    if (ringKey !== fixRingKey) {
+      fixRingKey = ringKey;
+      if (fixRingAnim) fixRingAnim.cancel();
+      fixRingAnim = null;
+      el.selFixRing.style.strokeDashoffset = offset;
+      if (scheduled && !reducedMotion) {
+        fixRingAnim = el.selFixRing.animate(
+          [{ strokeDashoffset: `${FIX_CIRCUMFERENCE}px` }, { strokeDashoffset: "0px" }],
+          {
+            duration: pollDelayMs,
+            delay: -cycleElapsed,
+            easing: "linear",
+            fill: "both",
+          }
+        );
+      }
+    } else if (reducedMotion) {
+      el.selFixRing.style.strokeDashoffset = offset;
+    }
+    el.selFixWrap.classList.toggle("due", scheduled && remainMs <= 0 && now - nextPollAt > 5000);
+    const busy = refreshHex === c.hex;
+    const note = busy || refreshNoteHex !== c.hex || now >= refreshNoteUntil ? "" : refreshNote;
+    setText(el.selFix, scheduled ? String(remainS) : "--");
+    syncRefreshSpin(busy);
+    el.selFixWrap.setAttribute("aria-busy", busy ? "true" : "false");
+    el.selFixWrap.setAttribute("aria-label", busy ? `Refreshing ${c.flight}` : `Refresh data for ${c.flight}`);
+    el.selFixWrap.title = busy
+      ? `Refreshing ${c.flight}\u2026`
+      : `${c.flight} \u00b7 click to refresh \u00b7 next auto refresh ${scheduled ? (remainMs > 0 ? `in ${remainS}s` : "due") : "pending"}`;
     const info = typeFor(c);
     const model = typeModel(c) || "\u2014";
     const operator = operatorFor(c) || "\u2014";
@@ -3140,10 +3235,87 @@
       : "\u2014";
     const history = c.history === "none" ? "NO HISTORY \u00b7 "
       : c.history === "loading" ? "HISTORY LOADING \u00b7 " : "";
-    setText(el.selMeta, `${history}HEX ${c.hex.toUpperCase()} \u00b7 FIRST SEEN ${first}`);
+    const noteText = note === "OK" ? "UPDATED"
+      : note === "N/A" ? "NO NEW DATA"
+      : note === "GND" ? "ON GROUND"
+      : note === "LTD" ? "LIMITED"
+      : note === "ERR" ? "REFRESH FAILED" : "";
+    setText(el.selMeta, `${noteText ? `${noteText} \u00b7 ` : history}HEX ${c.hex.toUpperCase()} \u00b7 FIRST SEEN ${first}`);
     el.contactCard.setAttribute("aria-label",
       `${c.flight}, ${typeModel(c) || contactType(c)}, ${compass(c.bearing)} ${fmtDist(c.distNm)}, ${altText(c)}`);
   }
+
+  function syncRefreshSpin(busy) {
+    if (reducedMotion) {
+      if (spinActive) {
+        el.selFixWrap.classList.remove("spinning");
+        spinActive = false;
+      }
+      return;
+    }
+    if (!busy || spinActive) return;
+    spinActive = true;
+    el.selFixWrap.classList.add("spinning");
+  }
+  el.selFixWrap.addEventListener("animationend", e => {
+    if (e.animationName !== "fix-spin") return;
+    if (el.selFixWrap.getAttribute("aria-busy") === "true") {
+      el.selFixWrap.classList.remove("spinning");
+      void el.selFixWrap.offsetWidth;
+      el.selFixWrap.classList.add("spinning");
+    } else {
+      el.selFixWrap.classList.remove("spinning");
+      spinActive = false;
+    }
+  });
+
+  async function refreshSelectedContact() {
+    const c = selected ? contacts.get(selected) : null;
+    if (!c || refreshHex) return;
+    refreshHex = c.hex;
+    refreshNote = "";
+    renderContactCard(c);
+    let note = "ERR";
+    let announce = `Refresh failed for ${c.flight}. Check the connection.`;
+    const controller = new AbortController();
+    const abortTimer = setTimeout(() => controller.abort(), 8000);
+    try {
+      const r = await fetch(`aircraft/${c.hex}`, { cache: "no-store", signal: controller.signal });
+      if (r.status === 429) {
+        note = "LTD";
+        announce = "Upstream is limited. Try again shortly.";
+        setStatus("limited", "LIMITED");
+      } else {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const data = await r.json();
+        const list = Array.isArray(data.ac) ? data.ac
+          : Array.isArray(data.aircraft) ? data.aircraft : [];
+        const ac = list.find(item => String(item.hex || "").toLowerCase() === c.hex);
+        const seenBefore = c.seenAt;
+        if (ac) ingest([ac]);
+        if (ac && c.seenAt > seenBefore) {
+          note = "OK";
+          announce = `${c.flight} updated.`;
+        } else if (ac && ac.alt_baro === "ground" && !showGround) {
+          note = "GND";
+          announce = `${c.flight} is on the ground. Enable ground traffic to track it.`;
+        } else {
+          note = "N/A";
+          announce = `No new data for ${c.flight}.`;
+        }
+      }
+    } catch {
+      // Keep the failure note.
+    }
+    clearTimeout(abortTimer);
+    refreshHex = null;
+    refreshNote = note;
+    refreshNoteHex = c.hex;
+    refreshNoteUntil = Date.now() + (note === "OK" ? 1200 : 2600);
+    setText(el.selectionAnnounce, announce);
+    renderTraffic(true);
+  }
+  el.selFixWrap.addEventListener("click", refreshSelectedContact);
 
   let consoleSig = "";
   let sheetSig = "";
@@ -3421,6 +3593,8 @@
 
   let pollTimer = null;
   let pollSeq = 0;
+  let nextPollAt = 0;
+  let pollDelayMs = POLL_MS;
 
   async function poll() {
     const seq = ++pollSeq;
@@ -3457,6 +3631,8 @@
       setStatus("dead", "NO SIGNAL");
       showFileHint();
     }
+    pollDelayMs = delay;
+    nextPollAt = Date.now() + delay;
     pollTimer = setTimeout(poll, delay);
   }
 

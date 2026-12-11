@@ -165,6 +165,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.reply(200, b'{"ok":true}')
         if self.path.startswith("/api/"):
             return self.relay(UPSTREAM + self.path[len("/api"):], self.path, CACHE_TTL)
+        if self.path.startswith("/aircraft/"):
+            hex_id = self.path[len("/aircraft/"):].split("?")[0].strip().lower()
+            if not HEX_RE.fullmatch(hex_id):
+                self.send_error(400, "bad hex")
+                return
+            return self.relay(f"{UPSTREAM}/hex/{hex_id}")
         if self.path.startswith("/track/"):
             hex_id = self.path[len("/track/"):].split("?")[0].strip().lower()
             if not HEX_RE.fullmatch(hex_id):

@@ -85,7 +85,8 @@ These are product requirements, not suggestions.
 
 - A bearing compass is useful only when it shows bearing and track context.
 - An altitude profile is useful because it is built from the app's own samples.
-- A fix-age ring turns data freshness into a compact, glanceable signal.
+- A refresh ring counts down to the next automatic update and doubles as a
+  one-aircraft refresh button.
 - Category, wake, and emergency chips are compact and meaningful.
 - A mini scope belongs in settings because it previews range and sweep changes.
 - Decorative widgets are forbidden. If it does not show data, it does not ship.
@@ -290,7 +291,7 @@ Responsive behavior:
 - Tablet: max `min(50dvh, 420px)`.
 - Laptop no-console: max `min(64dvh, 520px)`.
 - Rail: max height from viewport, internal scroll.
-- Tablet-land 130 px rail: hide profile, chips, and fix ring. Use one-column
+- Tablet-land 130 px rail: hide profile, chips, and refresh ring. Use one-column
   details. Keep close button and core stats visible.
 - Entrance: 200 ms fade and 8 px rise. Respect reduced motion.
 
@@ -371,12 +372,28 @@ Behavior:
 - Accessible label includes sample count and altitude range.
 - Samples are local to the session. No request is made.
 
-### 6.3 Fix-age ring
+### 6.3 Refresh ring
 
-- 22 px SVG ring, circumference 56.55.
-- Full ring at 0 seconds; empties over 30 seconds.
-- Signal under 15 s, warning 15-29 s, alert 30 s or more.
-- Text age is always present. Color is not the only indicator.
+- The refresh control is a 44 px icon button beside the close button. Both use
+  the same 1 px border, hover surface, focus outline, and box size. The gap is
+  4 px.
+- A 24 px, 1.25 px progress ring sits inside the button with the countdown
+  seconds centered in 9 px mono. Hover or keyboard focus swaps the number for
+  a 13 px refresh icon. The ring remains visible.
+- The ring fills over the current poll delay. It reaches full and holds while
+  the next feed request runs. The next response restarts it from empty.
+- Clicking fetches the selected aircraft by hex once, updates the card, and
+  keeps the next automatic refresh schedule unchanged.
+- Busy spins the refresh icon for one full 600 ms turn. A longer request
+  repeats the turn without a snap. The current turn always finishes before the
+  icon hides.
+- Results appear briefly in the meta line: UPDATED, NO NEW DATA, ON GROUND,
+  LIMITED, REFRESH FAILED.
+- A scheduled refresh more than 5 seconds late uses the warning color.
+- The FIX statistic still shows position age. Color is not the only signal.
+- Reduced motion removes the ring fill animation and the icon spin.
+- At 200% text both header buttons cap at 56 px, the ring caps at 32 px, and
+  the countdown uses the scaled type size.
 
 ### 6.4 Chips
 
@@ -438,7 +455,7 @@ Rules:
 - Lists: roving tabindex, Arrow keys, Home/End, Enter/Space, Escape.
 - `aria-current` on active settings section.
 - `aria-live` for selection, status changes, and loading. Never per frame.
-- `aria-label` on icon controls, preview, profile, and fix ring.
+- `aria-label` on icon controls, preview, profile, and refresh ring.
 - Reduced motion honored in CSS and canvas.
 - 200% text: meta wraps, settings aside hides, settings groups become one
   column, field pairs stack. Dialogs scroll. Nothing clips.
@@ -471,7 +488,8 @@ Derivation:
 5. Engines: engine code such as `L2J` means landplane, 2 engines, jet.
 6. Emergency: 7500, 7600, 7700 squawks.
 7. Altitude profile: local samples, cap 36.
-8. Fix age: `Date.now() - fixAt`, cap at 30 seconds for the ring.
+8. Fix age: `Date.now() - fixAt` for the FIX statistic. The refresh ring
+   follows the scheduled poll, not fix age.
 
 Licenses:
 
