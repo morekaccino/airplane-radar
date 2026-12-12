@@ -130,6 +130,8 @@ Airline names are derived from [OpenFlights airlines.dat](https://openflights.or
 
 Country flags come from [Twemoji](https://github.com/twitter/twemoji) under CC-BY 4.0. They ship in `flags.js` and render in a two-tone green filter, so no flag request is made per aircraft.
 
+Airline icons come from [AirlineIcons](https://github.com/jack-jw/AirlineIcons). Additional airline marks come from [static-airlines](https://github.com/milzer-tech/static-airlines) and the [airline-logos dataset](https://github.com/sexym0nk3y/airline-logos) for Iran Air. They ship in `operator-logos.js`, which loads asynchronously and tints every mark to the app's green palette. Carriers with no square mark use a three-letter monogram. Airline names and marks remain trademarks of their owners and are used for identification only. The icon sources state no license; treat the marks as trademarks and get permission before commercial redistribution.
+
 ADS-B coverage is best effort. Do not use this for navigation.
 
 ## License

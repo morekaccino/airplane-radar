@@ -280,6 +280,10 @@ Contents:
 
 - Flight and type/registration.
 - Operator, country, wake, category, emergency chips.
+- The operator value carries a 16.5 px airline mark with no background tile.
+  Marks use the same two green tones as the flag. Carriers with no square mark
+  use a three-letter monogram. Missing marks hide and leave the operator name.
+  The mark table loads asynchronously, so the card never waits for it.
 - 8 statistics: distance, altitude, GS, VS, bearing, squawk, track, fix age.
 - Altitude profile from local samples.
 - Aircraft model, operator, country, wake, engines, hex.
@@ -504,6 +508,10 @@ Licenses:
 - FAA ACD and FAA Order JO 7360.1K, US public domain.
 - AviationShop registration prefixes, CC0 1.0.
 - Twemoji country flags, CC-BY 4.0.
+- AirlineIcons airline marks, trademarks of their owners, used for
+  identification only.
+- static-airlines marks and the airline-logos dataset Iran Air mark,
+  trademarks of their owners. The icon sources state no license.
 - OpenStreetMap place data, ODbL.
 - OurAirports, public domain.
 
