@@ -158,6 +158,7 @@
       cursor: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAxYjBiIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJzcXVhcmUiPjxwYXRoIGQ9Ik0xNiAxdjEwTTE2IDIxdjEwTTEgMTZoMTBNMjEgMTZoMTAiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSI5IiBzdHJva2UtZGFzaGFycmF5PSIyIDMiIG9wYWNpdHk9Ii41Ii8+PC9nPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwZmY2NiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJzcXVhcmUiPjxwYXRoIGQ9Ik0xNiAxdjEwTTE2IDIxdjEwTTEgMTZoMTBNMjEgMTZoMTAiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSI5IiBzdHJva2UtZGFzaGFycmF5PSIyIDMiIG9wYWNpdHk9Ii4zNSIvPjwvZz48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSIyLjgiIGZpbGw9IiMwMDFiMGIiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSIxLjUiIGZpbGw9IiMwMGZmNjYiLz48L3N2Zz4=") 16 16, crosshair;
     }
   }
+  .svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
   button, a, input, select { font: inherit; touch-action: manipulation; }
   button { cursor: pointer; }
   button, .traffic-row, .meta-btn, .check {
@@ -515,6 +516,15 @@
     font-family: var(--font-data); font-size: 0.6875rem; line-height: 1rem;
     color: var(--text-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
+  .country-value { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .country-value #selCountry { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .country-flag {
+    flex: none; width: 1.25em; height: 1.25em;
+    background-position: center; background-repeat: no-repeat; background-size: contain;
+    filter: grayscale(1) sepia(1) hue-rotate(65deg) saturate(2.2);
+    filter: url(#flagGreen);
+  }
+  .country-flag[hidden] { display: none; }
   .contact-card { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
   .contact-kicker { font-family: var(--font-ui); font-size: var(--label-fs); line-height: var(--label-lh); letter-spacing: .06em; color: var(--text-3); text-transform: uppercase; }
   .contact-flight { font-family: var(--font-data); font-size: var(--title-fs); line-height: var(--title-lh); font-weight: 600; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1513,7 +1523,7 @@
     <div class="contact-details">
       <div><span class="meta-label">AIRCRAFT</span><span id="selModel">--</span></div>
       <div><span class="meta-label">OPERATOR</span><span id="selOperator">--</span></div>
-      <div><span class="meta-label">COUNTRY</span><span id="selCountry">--</span></div>
+      <div><span class="meta-label">COUNTRY</span><span class="country-value"><span class="country-flag" id="selFlag" aria-hidden="true" hidden></span><span id="selCountry">--</span></span></div>
       <div><span class="meta-label">WAKE</span><span id="selWake">--</span></div>
       <div><span class="meta-label">ENGINES</span><span id="selEngines">--</span></div>
       <div><span class="meta-label">HEX</span><span id="selHex">--</span></div>
@@ -1791,8 +1801,19 @@
 </div>
 
 
+<svg class="svg-defs" aria-hidden="true" focusable="false">
+  <filter id="flagGreen" color-interpolation-filters="sRGB">
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer>
+      <feFuncR type="discrete" tableValues="0.06 0.44"/>
+      <feFuncG type="discrete" tableValues="0.24 0.88"/>
+      <feFuncB type="discrete" tableValues="0.13 0.55"/>
+    </feComponentTransfer>
+  </filter>
+</svg>
 <script src="tz.js"></script>
 <script src="data.js"></script>
+<script src="flags.js"></script>
 <script>
 (() => {
   "use strict";
@@ -1871,6 +1892,7 @@
     selModel: document.getElementById("selModel"),
     selOperator: document.getElementById("selOperator"),
     selCountry: document.getElementById("selCountry"),
+    selFlag: document.getElementById("selFlag"),
     selWake: document.getElementById("selWake"),
     selEngines: document.getElementById("selEngines"),
     selHex: document.getElementById("selHex"),
@@ -2807,6 +2829,7 @@
   const REF_COUNTRIES = REF.COUNTRIES || {};
   const REF_PREFIXES = REF.REG_PREFIXES || [];
   const REF_CATEGORIES = REF.CATEGORIES || {};
+  const REF_FLAGS = window.RADAR_FLAGS || {};
   const ENGINE_KIND = { J: "JET", T: "TURBOPROP", P: "PISTON", E: "ELECTRIC" };
 
   function airlineFor(c) {
@@ -2824,13 +2847,18 @@
     return info ? info[0] : (c.desc || "");
   }
 
-  function countryFor(c) {
+  function countryIsoFor(c) {
     const reg = (c.reg || "").toUpperCase();
     if (!reg) return "";
     for (const [prefix, iso] of REF_PREFIXES) {
-      if (reg.startsWith(prefix)) return REF_COUNTRIES[iso] || iso;
+      if (reg.startsWith(prefix)) return iso;
     }
     return "";
+  }
+
+  function countryFor(c) {
+    const iso = countryIsoFor(c);
+    return iso ? REF_COUNTRIES[iso] || iso : "";
   }
 
   function engineLabel(c) {
@@ -3166,6 +3194,20 @@
     el.selBadges.replaceChildren(frag);
   }
 
+  let countryFlagIso = "";
+  function renderCountryFlag(iso) {
+    if (iso === countryFlagIso) return;
+    countryFlagIso = iso;
+    const svg = iso ? REF_FLAGS[iso] : "";
+    if (!svg) {
+      el.selFlag.hidden = true;
+      el.selFlag.style.backgroundImage = "";
+      return;
+    }
+    el.selFlag.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    el.selFlag.hidden = false;
+  }
+
   function renderContactCard(c) {
     setText(el.selFlight, c.flight);
     setText(el.selType, contactType(c));
@@ -3220,9 +3262,11 @@
     const model = typeModel(c) || "\u2014";
     const operator = operatorFor(c) || "\u2014";
     const country = countryFor(c) || "\u2014";
+    const countryIso = countryIsoFor(c);
     setText(el.selModel, model);
     setText(el.selOperator, operator);
     setText(el.selCountry, country);
+    renderCountryFlag(countryIso);
     setText(el.selWake, info && info[1] ? info[1] : "\u2014");
     setText(el.selEngines, engineLabel(c) || "\u2014");
     setText(el.selHex, c.hex.toUpperCase());

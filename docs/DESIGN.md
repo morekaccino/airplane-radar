@@ -283,6 +283,8 @@ Contents:
 - 8 statistics: distance, altitude, GS, VS, bearing, squawk, track, fix age.
 - Altitude profile from local samples.
 - Aircraft model, operator, country, wake, engines, hex.
+- The country value carries a 14 px local SVG flag, tinted to two green
+  shades. The flag is decorative; the country name carries the meaning.
 - First seen and history state.
 
 Responsive behavior:
@@ -496,6 +498,7 @@ Licenses:
 - OpenFlights airlines.dat, ODbL 1.0.
 - FAA ACD and FAA Order JO 7360.1K, US public domain.
 - AviationShop registration prefixes, CC0 1.0.
+- Twemoji country flags, CC-BY 4.0.
 - OpenStreetMap place data, ODbL.
 - OurAirports, public domain.
 

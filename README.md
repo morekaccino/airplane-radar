@@ -128,6 +128,8 @@ Aircraft positions come from [adsb.fi](https://opendata.adsb.fi). Track history 
 
 Airline names are derived from [OpenFlights airlines.dat](https://openflights.org/data.php) under the ODbL. Type, wake, and engine data are derived from the FAA Aircraft Characteristics Database and FAA Order JO 7360.1K, both public domain. Registration prefixes are derived from the CC0 [aircraft-registration-prefixes](https://github.com/AviationShop/aircraft-registration-prefixes) dataset. These tables ship in `data.js`; the app never calls another service for them.
 
+Country flags come from [Twemoji](https://github.com/twitter/twemoji) under CC-BY 4.0. They ship in `flags.js` and render in a two-tone green filter, so no flag request is made per aircraft.
+
 ADS-B coverage is best effort. Do not use this for navigation.
 
 ## License
