@@ -279,6 +279,7 @@ the rail.
 Contents:
 
 - Flight and type/registration.
+- Airframe class and top-down silhouette, nose up.
 - Operator, country, wake, category, emergency chips.
 - The operator value carries a 16.5 px airline mark with no background tile.
   Marks use the same two green tones as the flag. Carriers with no square mark
@@ -302,8 +303,20 @@ Responsive behavior:
 - Laptop no-console: max `min(64dvh, 520px)`.
 - Rail: max height from viewport, internal scroll.
 - Tablet-land 130 px rail: hide profile, chips, and refresh ring. Use one-column
-  details. Keep close button and core stats visible.
+  details. Keep a 46 px silhouette, close button, and core stats visible.
+- Phone-land rail: hide the airframe label, chips, and profile. Keep a 40 px
+  silhouette and the core stats visible.
+- Desktop and wide rail: use a 96 px silhouette. The traffic preview uses 112 px
+  on desktop and 120 px on wide screens. The extra size reveals the gradient
+  body and structural engine detail.
 - Entrance: 200 ms fade and 8 px rise. Respect reduced motion.
+
+The silhouette is a vector path from `icons/aircraft-shapes.js`. The body is an
+opaque three-stop green gradient with a signal outline. Structural detail
+(engine fans, rotors, struts) appears above 30 px. Cabin windows, doors, and
+panel lines are omitted. Propellers use a compact spinner cone. The class label
+uses `--font-data` at 11 px. On a short rail, the silhouette remains but its
+label hides so the statistics stay above the scroll line.
 
 ### 5.6 Settings dialog
 
@@ -488,6 +501,19 @@ Rules:
 - `REG_PREFIXES`: longest-match registration prefix to ISO.
 - `CATEGORIES`: ADS-B emitter category to label.
 
+### Static silhouettes
+
+- `icons/aircraft-shapes.js`: 30 original top-down vector paths on a 64 x 64
+  grid. Each class has an opaque gradient body and an optional structural
+  detail path.
+- `aircraft-icons.js`: classifier, canvas renderer, SVG markup, Path2D cache.
+- `icons/*.svg`, `icons/manifest.json`, `icons/index.html`: generated library,
+  metadata, and contact sheet. Regenerate with `node tools/build-icons.cjs`.
+  Validate with `node tools/check-icons.cjs`.
+- The classifier order is float equipment, non-fixed-wing category, type
+  family, model text, remaining category, engine/wake data, generic fallback.
+  See [`AIRFRAMES.md`](AIRFRAMES.md) for the full class table.
+
 Derivation:
 
 1. Airline: first three callsign characters, uppercase.
@@ -514,6 +540,7 @@ Licenses:
   trademarks of their owners. The icon sources state no license.
 - OpenStreetMap place data, ODbL.
 - OurAirports, public domain.
+- Airframe silhouettes, original vector work for this project.
 
 ### State
 

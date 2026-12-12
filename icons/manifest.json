@@ -1,0 +1,275 @@
+{
+  "viewBox": 64,
+  "icons": [
+    {
+      "id": "heavy-quad",
+      "label": "WIDEBODY QUADJET",
+      "file": "icons/heavy-quad.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 1,
+      "spin": true,
+      "samples": "A388 / B744 / A346"
+    },
+    {
+      "id": "heavy-twin",
+      "label": "WIDEBODY TWINJET",
+      "file": "icons/heavy-twin.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 1,
+      "spin": true,
+      "samples": "B77W / B789 / A359"
+    },
+    {
+      "id": "heavy-trijet",
+      "label": "WIDEBODY TRIJET",
+      "file": "icons/heavy-trijet.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.99,
+      "spin": true,
+      "samples": "MD11 / DC10 / L101"
+    },
+    {
+      "id": "narrow-twin",
+      "label": "NARROWBODY TWINJET",
+      "file": "icons/narrow-twin.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.94,
+      "spin": true,
+      "samples": "B738 / A20N / BCS3"
+    },
+    {
+      "id": "narrow-quad",
+      "label": "NARROWBODY QUADJET",
+      "file": "icons/narrow-quad.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.9,
+      "spin": true,
+      "samples": "B461 / RJ85"
+    },
+    {
+      "id": "regional-rear",
+      "label": "REGIONAL JET",
+      "file": "icons/regional-rear.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.89,
+      "spin": true,
+      "samples": "CRJ9 / E145 / F100"
+    },
+    {
+      "id": "narrow-rear",
+      "label": "REAR-ENGINE JET",
+      "file": "icons/narrow-rear.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.91,
+      "spin": true,
+      "samples": "MD82 / B712 / DC9"
+    },
+    {
+      "id": "narrow-trijet",
+      "label": "TRIJET",
+      "file": "icons/narrow-trijet.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.91,
+      "spin": true,
+      "samples": "B722 / T154 / YK42"
+    },
+    {
+      "id": "regional-wing",
+      "label": "REGIONAL JET",
+      "file": "icons/regional-wing.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.9,
+      "spin": true,
+      "samples": "E75L / E195 / SU95"
+    },
+    {
+      "id": "turboprop-high",
+      "label": "TURBOPROP",
+      "file": "icons/turboprop-high.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.92,
+      "spin": true,
+      "samples": "AT76 / DH8D / D328"
+    },
+    {
+      "id": "turboprop-low",
+      "label": "TURBOPROP",
+      "file": "icons/turboprop-low.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.9,
+      "spin": true,
+      "samples": "SF34 / B350 / J41"
+    },
+    {
+      "id": "turboprop-single",
+      "label": "SINGLE TURBOPROP",
+      "file": "icons/turboprop-single.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.91,
+      "spin": true,
+      "samples": "C208 / PC12 / TBM9"
+    },
+    {
+      "id": "bizjet",
+      "label": "BUSINESS JET",
+      "file": "icons/bizjet.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.87,
+      "spin": true,
+      "samples": "C68A / GLF6 / CL35"
+    },
+    {
+      "id": "bizjet-trijet",
+      "label": "BUSINESS TRIJET",
+      "file": "icons/bizjet-trijet.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.87,
+      "spin": true,
+      "samples": "FA7X / F900"
+    },
+    {
+      "id": "light-single",
+      "label": "LIGHT SINGLE",
+      "file": "icons/light-single.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.9,
+      "spin": true,
+      "samples": "C172 / SR22 / P28A"
+    },
+    {
+      "id": "light-twin",
+      "label": "LIGHT TWIN",
+      "file": "icons/light-twin.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.9,
+      "spin": true,
+      "samples": "BE58 / DA42 / PA34"
+    },
+    {
+      "id": "seaplane",
+      "label": "SEAPLANE",
+      "file": "icons/seaplane.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.9,
+      "spin": true,
+      "samples": "DHC2 / PC6 / C185"
+    },
+    {
+      "id": "fighter",
+      "label": "FIGHTER",
+      "file": "icons/fighter.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.87,
+      "spin": true,
+      "samples": "F16 / F35 / EF20"
+    },
+    {
+      "id": "bomber",
+      "label": "BOMBER",
+      "file": "icons/bomber.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.95,
+      "spin": true,
+      "samples": "B52 / B1B / TU95"
+    },
+    {
+      "id": "flying-wing",
+      "label": "FLYING WING",
+      "file": "icons/flying-wing.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.98,
+      "spin": true,
+      "samples": "B2 / B21"
+    },
+    {
+      "id": "heli",
+      "label": "ROTORCRAFT",
+      "file": "icons/heli.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.93,
+      "spin": true,
+      "samples": "R44 / B407 / H145"
+    },
+    {
+      "id": "gyro",
+      "label": "GYROCOPTER",
+      "file": "icons/gyro.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.9,
+      "spin": true,
+      "samples": "MTO3 / CA22"
+    },
+    {
+      "id": "drone-quad",
+      "label": "MULTIROTOR",
+      "file": "icons/drone-quad.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.78,
+      "spin": true,
+      "samples": "B6 / DJI / MAVIC"
+    },
+    {
+      "id": "drone-fixed",
+      "label": "FIXED-WING UAV",
+      "file": "icons/drone-fixed.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.93,
+      "spin": true,
+      "samples": "MQ9 / RQ4 / TB2"
+    },
+    {
+      "id": "glider",
+      "label": "GLIDER",
+      "file": "icons/glider.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.95,
+      "spin": true,
+      "samples": "DG / ASW / LS8"
+    },
+    {
+      "id": "balloon",
+      "label": "BALLOON",
+      "file": "icons/balloon.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.86,
+      "spin": false,
+      "samples": "B2 / BAL"
+    },
+    {
+      "id": "chute",
+      "label": "PARACHUTE",
+      "file": "icons/chute.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.8,
+      "spin": false,
+      "samples": "B3"
+    },
+    {
+      "id": "ultralight",
+      "label": "ULTRALIGHT",
+      "file": "icons/ultralight.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.88,
+      "spin": true,
+      "samples": "B4 / P92 / CTLS"
+    },
+    {
+      "id": "space",
+      "label": "SPACE VEHICLE",
+      "file": "icons/space.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.94,
+      "spin": true,
+      "samples": "B7 / SHUT"
+    },
+    {
+      "id": "ground",
+      "label": "SURFACE VEHICLE",
+      "file": "icons/ground.svg",
+      "viewBox": "0 0 64 64",
+      "scale": 0.72,
+      "spin": true,
+      "samples": "C1-C6"
+    }
+  ]
+}
