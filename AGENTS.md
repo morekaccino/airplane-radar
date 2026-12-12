@@ -145,35 +145,38 @@ The tier function is `window.radarTierFor(w, h)` in `index.html`.
 
 ### Selected aircraft
 
-The selected card is a dossier, not a tooltip. Reading order: identity,
-airframe, context, telemetry, route, altitude, details, data, footer.
+The selected card is a flight strip, not a dashboard. One scan should answer
+identity, phase, trend, proximity, and the three primary numbers. Everything
+else is a drawer.
+
+Reading order: header, primary vitals, secondary line, status rail, route,
+drawers, footer.
 
 - Header: LIVE, STALE, or ALERT state; hex; flight, type, registration; state
-  chips only (emergency, alert, ident, ground, military, cargo, private,
-  limited); refresh and close.
-- Airframe class, model, and top-down silhouette.
-- Context strip: phase, closing/opening trend, ETA or closest approach, nearest
-  airport with runway alignment.
-- Distance, altitude with trend arrow, ground speed, vertical rate, bearing,
-  squawk, track, position age.
+  chips only; refresh and close.
+- Status rail, three columns: phase, closing/opening trend, nearest airport
+  with runway alignment and overhead or CPA when relevant.
+- Three large vitals: distance, altitude with trend arrow, ground speed. Units
+  live in the labels, never in the numbers.
+- Secondary line: bearing, track, vertical rate, squawk. No boxes.
 - Callsign route from adsbdb: origin, destination, airline, great-circle
   distance. Hide it when unavailable. Label it as context, not a clearance.
-- Altitude profile from the OpenSky track when available, local samples
-  otherwise. Show min/max, time, selected altitude, and source.
-- Operator, country, wake, engines, build year and age, category.
-- Data summary: source, accuracy, signal, message age. Expand for NIC, RC,
-  NACp, NACv, SIL, SDA, GVA, QNH, MCP altitude, geometric altitude, selected
-  heading, and route source.
+- Three drawers, closed by default: ALTITUDE, AIRFRAME, DATA.
+  - ALTITUDE: OpenSky track when available, local samples otherwise. Chart,
+    source, span, points, selected altitude, max altitude, and distance.
+  - AIRFRAME: silhouette, model, class, operator, country, wake, engines,
+    build year and age, category.
+  - DATA: grouped source, accuracy, and assigned fields. Route source caveat.
 - Footer: tracked time, track source, copy summary, copy link.
-- Fit the card to the rail or bottom space. Scroll internally. Never clip the
-  close button. Reset card scroll and the data disclosure when the contact
-  changes.
+- Drawers open 220 ms and close 140 ms with grid-row and opacity motion.
+  Chevron 160 ms. `aria-expanded`, `aria-controls`, and `inert` on closed
+  panels. Opening one closes the others. Reduced motion removes the animation.
+- Reset card scroll and close every drawer when the contact changes.
+- Never clip the close button.
 - Tablet-land and phone-land use a 320 px overlay rather than the 130 px rail.
-  Phone-land hides the airframe and profile and uses a 4x1 context strip.
 - Desktop rail 360 px, wide rail 380 px, laptop no-console 350 px. Tablet 520 px.
-- At 200% text, widen the card where space allows, collapse context and stats
-  to two columns, hide profile and route, and use one column for details and
-  data.
+- At 200% text, widen the card where space allows, stack the status rail, keep
+  three vitals, hide drawer summaries, and use one column for drawer details.
 
 ### Settings
 
@@ -202,7 +205,8 @@ The settings panel follows operating-system settings patterns:
 - Label budget by tier: tablet 8, tablet-land 10, laptop 12, desktop 14,
   wide 16. Phones show nearest and selected only.
 - Label density setting: AUTO, ALL, OFF.
-- Selected and nearest labels survive the sweep.
+- Labels follow their contact's paint. Selected and nearest labels reappear
+  when the sweep clears the icon.
 - Airport labels are capped separately: tablet 5, tablet-land 6, laptop 8,
   desktop 10, wide 12.
 - Label placement must avoid HUD zones, airport codes, and other labels.
@@ -230,8 +234,10 @@ Behavior:
 - Row entrance: 180 ms, 16 ms stagger, cap 6 delays and 24 animated rows.
 - Card reveal: 200 ms fade and 8 px rise.
 - Hover: background, border, color. Press: scale .985, 80 ms.
-- Aircraft entry: 620 ms scale pop with a short ping. Limit concurrent pings
-  to 3.
+- Sweep paint: a contact stays hidden until the beam clears its whole icon
+  footprint. It then fades in over 80 ms and decays until the next sweep.
+- Aircraft entry: 620 ms scale pop with a short ping at the first paint. Limit
+  concurrent pings to 3.
 - Beam hit: 120 ms brightness emphasis.
 - Selected and nearest markers pulse slowly and subtly.
 - Settings mini scope rotates once per sweep period.
@@ -274,6 +280,8 @@ Static metadata is in `data.js`:
 - Registration prefixes derived from AviationShop aircraft-registration-prefixes,
   CC0 1.0.
 - ICAO emitter categories are a static map.
+- Card icons from Tabler Icons 3.57.0 (MIT) and Lucide Icons 1.91.0 (ISC).
+  See `docs/ICONS.md` and `licenses/`.
 
 Callsign route data comes from adsbdb. It is callsign context, not a live
 clearance. Flight-route data is the work of David Taylor and Jim Mason; do not
@@ -302,7 +310,8 @@ Handle upstream limits gracefully:
 - `index.html`: all CSS, markup, canvas drawing, state, and interactions.
 - `data.js`: static aircraft reference tables.
 - `card-metrics.js`: pure phase, trend, CPA, airport, age, source, profile helpers.
-- `card-icons.js`: 43-symbol card icon sprite and gallery loader.
+- `card-icons.js`: 40-symbol card icon sprite (Tabler MIT, Lucide ISC).
+- `docs/ICONS.md`: icon sources, mapping, and licenses.
 - `tests/card-metrics.test.cjs`: unit tests for the metrics module.
 - `tz.js`: timezone lookup.
 - `serve.py`: static server and upstream proxy.
@@ -335,8 +344,9 @@ Before claiming a UI change is complete:
 4. Test keyboard focus, selection, Escape, dialog trap, and focus restore.
 5. Test 200% text and the short-landscape layout.
 6. Check document scroll width, dialog scroll, card scroll, and label overlap.
-7. Test the contact card: route 200, 404, and 429 fallbacks; data disclosure;
-   copy summary and copy link; unit switch; stale state; selected altitude line.
+7. Test the contact card: route 200, 404, and 429 fallbacks; drawer open,
+   close, exclusive, and reduced-motion behavior; `aria-expanded` and `inert`;
+   copy summary and link; unit switch; stale state; selected altitude line.
 8. Take a screenshot at desktop size and update `docs/screenshot.png` if the
    main view changed.
 9. Confirm the local server is healthy at `/health`.

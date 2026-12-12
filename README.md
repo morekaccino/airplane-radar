@@ -46,11 +46,11 @@ http://127.0.0.1:8000/?lat=40.64130&lon=-73.77810&hex=abb007&r=25
 - Select a track from the scope, the nearest-contact console, or the full traffic list.
 - Search traffic by flight, type, registration, or hex. Filter by air or ground and by altitude band.
 - Laptops and desktops get a wide traffic table with a live preview pane and bearing rose.
-- Selected aircraft show a dossier: identity, phase, closing or opening trend, ETA or closest approach, nearest airport and runway alignment, core telemetry, callsign route, a 20-minute altitude profile, operator, build year, and ADS-B data quality.
-- 30 original airframe silhouettes resolve from type, category, and model text. The scope, rows, dossier, and preview use the same vector paths. Bodies use an opaque gradient, propellers use a clean spinner cone, and only structural detail appears at larger sizes.
+- Selected aircraft show a flight strip: identity and state, phase, trend, nearest airport and runway, three primary readouts, a compact secondary line, callsign route, and animated drawers for altitude history, airframe details, and ADS-B data quality.
+- 30 original airframe silhouettes resolve from type, category, and model text. The scope, rows, flight strip, and preview use the same vector paths. Bodies use an opaque gradient, propellers use a clean spinner cone, and only structural detail appears at larger sizes.
 - Static airline, type, and registration data ships with the app. No extra API, key, or request for those tables.
 
-The full silhouette set is documented in [`docs/AIRFRAMES.md`](docs/AIRFRAMES.md). Open [`icons/index.html`](icons/index.html) to browse every class at scope and card sizes. Open [`icons/card-icons.html`](icons/card-icons.html) to browse the 43-symbol card icon sprite.
+The full silhouette set is documented in [`docs/AIRFRAMES.md`](docs/AIRFRAMES.md). Open [`icons/index.html`](icons/index.html) to browse every class at scope and card sizes. Open [`icons/card-icons.html`](icons/card-icons.html) to browse the 40-symbol card icon sprite. Sources and licenses are in [`docs/ICONS.md`](docs/ICONS.md).
 - Dialog, row, card, and canvas motion use short WAAPI and CSS transitions. Reduced motion is respected.
 - Shows distance, altitude, ground speed, vertical rate, squawk, position age, and tracked time.
 - Shows runway layouts for nearby airports and optional ground traffic.
@@ -99,9 +99,9 @@ A landscape phone (height 500 px or less) uses `phone-land`: the HUD moves into 
 
 On touch screens, primary controls are at least 44 px tall. A tap selects a contact within 40 px. The nearest-contact console and the full traffic list give every aircraft a DOM row, keyboard access, and a reliable tap target. Row order freezes while a row has focus, and the focused row pauses its own live values. Phone labels are limited to the nearest and selected tracks. Hover cursor data is hidden. Settings open full screen on phones, as a compact sheet with horizontal section tabs on tablets, and with a left section sidebar on laptops and desktops. Full-screen settings include a section jump bar; the RANGE sheet is compact at every size.
 
-The large-screen settings pane includes a live mini scope with range, sweep, track count, and status. The selected-aircraft card adds a context strip (phase, trend, ETA or CPA, nearest airport), an OpenSky altitude profile with a selected-altitude line, a callsign route, and a collapsible data-quality block. The refresh button sits beside the close button, polls the feed immediately, and restarts the countdown.
+The large-screen settings pane includes a live mini scope with range, sweep, track count, and status. The selected-aircraft card is a flight strip: a three-column status rail, three large readouts, a secondary telemetry line, a one-line callsign route, and three animated drawers for altitude, airframe, and data. The refresh button sits beside the close button, polls the feed immediately, and restarts the countdown.
 
-Text and line height use rem units, so the HUD and dialogs respond to the browser text size. At 200% text, the contact card widens where space allows, stats and context use two columns, profile and route hide, and details and data use one column. The meta row wraps, and the phone and tablet side rails drop out when the remaining gutter cannot hold them. Dialogs scroll rather than clip. `prefers-reduced-motion` stops sweep and path animation.
+Text and line height use rem units, so the HUD and dialogs respond to the browser text size. At 200% text, the contact card widens where space allows, the status rail stacks, vitals stay in three columns, drawer summaries hide, and details and data use one column. The meta row wraps, and the phone and tablet side rails drop out when the remaining gutter cannot hold them. Dialogs scroll rather than clip. `prefers-reduced-motion` stops sweep, path, and drawer animation.
 
 The chrome uses a green-tinted neutral palette. Saturated green marks only live state, selection, and interaction; the scope keeps the full CRT treatment. The nearest card, traffic console, and error states use text and shape, not color alone.
 
@@ -137,6 +137,8 @@ Airline names are derived from [OpenFlights airlines.dat](https://openflights.or
 Country flags come from [Twemoji](https://github.com/twitter/twemoji) under CC-BY 4.0. They ship in `flags.js` and render in a two-tone green filter, so no flag request is made per aircraft.
 
 Airline icons come from [AirlineIcons](https://github.com/jack-jw/AirlineIcons). Additional airline marks come from [static-airlines](https://github.com/milzer-tech/static-airlines) and the [airline-logos dataset](https://github.com/sexym0nk3y/airline-logos) for Iran Air. They ship in `operator-logos.js`, which loads asynchronously and tints every mark to the app's green palette. Carriers with no square mark use a three-letter monogram. Airline names and marks remain trademarks of their owners and are used for identification only. The icon sources state no license; treat the marks as trademarks and get permission before commercial redistribution.
+
+Card icons come from [Tabler Icons](https://github.com/tabler/tabler-icons) 3.57.0 under MIT and [Lucide](https://github.com/lucide-icons/lucide) 1.91.0 under ISC. The sprite is normalized to a 24 grid and 1.8 px stroke. Sources, per-symbol mapping, and license texts are in [`docs/ICONS.md`](docs/ICONS.md) and `licenses/`.
 
 ADS-B coverage is best effort. Do not use this for navigation.
 ## License

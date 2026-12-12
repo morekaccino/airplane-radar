@@ -17,6 +17,7 @@ RUN groupadd --gid 10001 radar \
 
 COPY index.html data.js flags.js operator-logos.js aircraft-icons.js card-metrics.js card-icons.js serve.py tz.js favicon.svg ./
 COPY icons ./icons
+COPY licenses ./licenses
 
 USER radar
 

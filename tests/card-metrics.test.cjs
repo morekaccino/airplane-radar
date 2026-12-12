@@ -249,8 +249,8 @@ test("profileFromTrack: downsamples evenly to 96 and keeps ends", () => {
 test("profileStats: altitude span, distance, average speed", () => {
   const stats = M.profileStats([
     { t: 0, alt: 1000, lat: 0, lon: 0 },
-    { t: 600, alt: 2000, lat: 0.1, lon: 0 },
-    { t: 1200, alt: 1500, lat: 0.2, lon: 0 },
+    { t: 600000, alt: 2000, lat: 0.1, lon: 0 },
+    { t: 1200000, alt: 1500, lat: 0.2, lon: 0 },
   ]);
   assert.equal(stats.minAlt, 1000);
   assert.equal(stats.maxAlt, 2000);

@@ -260,7 +260,7 @@
       const leg = haversineNm(a.lat, a.lon, b.lat, b.lon);
       if (Number.isFinite(leg)) distanceNm += leg;
     }
-    const spanMin = (num(valid[valid.length - 1].t) - num(valid[0].t)) / 60;
+    const spanMin = (num(valid[valid.length - 1].t) - num(valid[0].t)) / 60000;
     const hours = spanMin / 60;
     return {
       minAlt, maxAlt, spanMin, distanceNm,

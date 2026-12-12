@@ -1522,15 +1522,15 @@
     .preview-meta { margin-top: auto; }
   }
 
-  /* ===== Contact dossier v2 ===== */
+  /* ===== Contact dossier v3: flight strip ===== */
   .contact-card {
     container-type: inline-size;
     display: block;
     padding: 0;
     background: var(--surface-1);
     border: 1px solid var(--border-strong);
-    box-shadow: 0 14px 34px rgba(0, 0, 0, .48);
-    max-height: min(72dvh, 760px);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .42);
+    max-height: min(78dvh, 760px);
     overflow-y: auto;
     overflow-x: hidden;
     overscroll-behavior: contain;
@@ -1551,7 +1551,6 @@
     max-height: calc(100dvh - var(--header-height, 64px) - 24px);
     padding: 0;
   }
-  html[data-tier="tablet-land"][data-console="rail"] .contact-head { gap: 8px; }
   html[data-tier="phone-land"][data-console="rail"] .contact-card {
     width: min(320px, calc(100vw - 2 * var(--edge)));
     max-height: calc(100dvh - var(--header-height, 64px) - 24px);
@@ -1574,6 +1573,10 @@
     top: calc(var(--header-height, 64px) + 8px);
     bottom: calc(var(--bar-height, 56px) + 8px);
     max-height: none;
+  }
+  html[data-text="large"][data-console="rail"] .contact-card,
+  html[data-text="large"][data-console="none"] .contact-card {
+    width: min(440px, calc(100vw - 2 * var(--edge)));
   }
 
   .contact-head {
@@ -1603,12 +1606,14 @@
   }
   .contact-flight {
     margin-top: 2px;
-    font-family: var(--font-data); font-size: 1.25rem; line-height: 1.5rem;
+    font-family: var(--font-data); font-size: 1.5rem; line-height: 1.75rem;
     font-weight: 600; color: var(--text-1);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  [data-tier="wide"] .contact-flight { font-size: 1.375rem; line-height: 1.625rem; }
-  html[data-tier="tablet-land"][data-console="rail"] .contact-flight { font-size: 1.25rem; line-height: 1.5rem; }
+  html[data-tier="wide"] .contact-flight { font-size: 1.625rem; line-height: 1.875rem; }
+  [data-console="rail"] .contact-flight,
+  html[data-tier="tablet-land"][data-console="rail"] .contact-flight { font-size: 1.5rem; line-height: 1.75rem; }
+  html[data-tier="tablet-land"][data-console="rail"] .contact-type { font-size: 0.75rem; line-height: 1.0625rem; }
   .contact-type {
     margin-top: 1px;
     font-family: var(--font-ui); font-size: 0.75rem; line-height: 1.0625rem;
@@ -1630,175 +1635,249 @@
   .contact-badge.live { color: var(--signal); border-color: rgba(0, 224, 90, .35); }
   .contact-actions { flex: none; display: flex; align-items: center; gap: 4px; }
 
-  .contact-airframe {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center; gap: 12px; min-height: 0; margin: 0;
-    padding: 8px 14px; border-top: 0; border-bottom: 1px solid var(--border);
+  .status-rail {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px; padding: 8px 14px 9px;
+    border-bottom: 1px solid var(--border);
   }
-  .airframe-readout { display: grid; gap: 1px; min-width: 0; }
-  .airframe-label { display: inline-flex; align-items: center; gap: 4px; }
-  .airframe-label .ci { width: 11px; height: 11px; }
-  .airframe-class {
-    font-family: var(--font-data); font-size: 0.8125rem; line-height: 1.125rem;
-    color: var(--text-1); letter-spacing: .04em;
+  .status-cell { display: grid; gap: 1px; min-width: 0; }
+  .status-label {
+    font-family: var(--font-ui); font-size: 0.5625rem; line-height: 0.75rem;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--text-3);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .airframe-model {
-    font-family: var(--font-ui); font-size: 0.75rem; line-height: 1.0625rem;
-    color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .airframe-svg { width: 64px; height: 64px; flex: none; color: var(--signal); overflow: visible; }
-  [data-tier="tablet"] .airframe-svg { width: 88px; height: 88px; }
-  [data-tier="desktop"] .airframe-svg,
-  [data-tier="wide"] .airframe-svg { width: 64px; height: 64px; }
-  [data-tier="tablet-land"] .airframe-svg,
-  [data-tier="phone-land"] .airframe-svg { width: 52px; height: 52px; }
-  [data-text="large"] .airframe-svg { width: 48px; height: 48px; }
-
-  .contact-context {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
-    background: var(--border); border-bottom: 1px solid var(--border);
-  }
-  .context-cell {
-    display: grid; grid-template-columns: 16px minmax(0, 1fr);
-    column-gap: 8px; row-gap: 0; align-content: start;
-    min-width: 0; padding: 6px 12px; background: var(--surface-1);
-  }
-  .context-icon { grid-row: 1 / span 3; width: 16px; height: 16px; margin-top: 2px; color: var(--text-3); }
-  .context-icon.descend { transform: rotate(180deg); }
-  .context-icon.opening { transform: scaleX(-1); }
-  .context-label {
-    font-family: var(--font-ui); font-size: 0.625rem; line-height: 0.8125rem;
-    letter-spacing: .07em; text-transform: uppercase; color: var(--text-3);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .context-value {
+  .status-value {
     font-family: var(--font-data); font-size: 0.875rem; line-height: 1.125rem;
     color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     font-variant-numeric: tabular-nums;
   }
-  .context-sub {
+  .status-sub {
     font-family: var(--font-ui); font-size: 0.625rem; line-height: 0.875rem;
     color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-
-  .contact-stats {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px;
-    background: var(--border); border-bottom: 1px solid var(--border);
+  [data-text="large"] .status-rail { grid-template-columns: 1fr; gap: 6px; }
+  [data-text="large"] .status-cell + .status-cell {
+    border-top: 1px solid var(--border); padding-top: 6px;
   }
-  .contact-stat { position: relative; min-width: 0; padding: 6px; background: var(--surface-1); }
-  .stat-label {
-    display: flex; align-items: center; gap: 3px;
-    font-family: var(--font-ui); font-size: 0.625rem; line-height: 0.8125rem;
+
+  .vitals {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0; padding: 10px 12px 9px;
+    border-bottom: 1px solid var(--border);
+  }
+  .vital {
+    min-width: 0; padding-left: 10px;
+    border-left: 1px solid var(--border);
+  }
+  .vital:first-child { border-left: 0; padding-left: 0; }
+  .vital-label {
+    display: block;
+    font-family: var(--font-ui); font-size: 0.5625rem; line-height: 0.75rem;
     letter-spacing: .07em; text-transform: uppercase; color: var(--text-3);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .stat-label .ci { width: 13px; height: 13px; flex: none; }
-  .contact-card .stat-value {
-    display: block; margin-top: 2px;
-    font-family: var(--font-data); font-size: 0.875rem; line-height: 1.125rem;
-    color: var(--text-1); font-variant-numeric: tabular-nums;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  .vital-value {
+    display: inline-block; margin-top: 1px;
+    font-family: var(--font-data); font-size: 1.125rem; line-height: 1.375rem;
+    color: var(--text-1); font-weight: 500; font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
-  .contact-card .contact-stat span.stat-value {
-    font-size: 0.875rem; line-height: 1.125rem;
-  }
-  .stat-dir { position: absolute; top: 9px; right: 8px; width: 0; height: 0; }
-  .stat-dir.up { border-left: 3px solid transparent; border-right: 3px solid transparent; border-bottom: 4px solid var(--signal); }
-  .stat-dir.down { border-left: 3px solid transparent; border-right: 3px solid transparent; border-top: 4px solid var(--text-2); }
+  html[data-tier="micro"] .vital-value,
+  html[data-tier="tiny"] .vital-value { font-size: 1rem; line-height: 1.25rem; }
+  html[data-tier="laptop"] .vital-value,
+  html[data-tier="desktop"] .vital-value { font-size: 1.25rem; line-height: 1.5rem; }
+  html[data-tier="wide"] .vital-value { font-size: 1.3125rem; line-height: 1.625rem; }
+  [data-text="large"] .vital-value { font-size: 1.125rem; line-height: 1.375rem; }
+  .vital-dir { display: inline-block; margin-left: 4px; width: 0; height: 0; vertical-align: middle; }
+  .vital-dir.up { border-left: 3px solid transparent; border-right: 3px solid transparent; border-bottom: 4px solid var(--signal); }
+  .vital-dir.down { border-left: 3px solid transparent; border-right: 3px solid transparent; border-top: 4px solid var(--text-2); }
 
-  .contact-profile { margin: 0; padding: 8px 14px 6px; border-top: 0; border-bottom: 1px solid var(--border); }
-  .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; min-width: 0; }
-  .section-title {
-    display: inline-flex; align-items: center; gap: 5px; flex: none;
-    font-family: var(--font-ui); font-size: 0.625rem; line-height: 0.8125rem;
-    letter-spacing: .08em; text-transform: uppercase; color: var(--text-3);
+  .vitals-secondary {
+    display: flex; flex-wrap: wrap; align-items: baseline;
+    gap: 2px 12px; padding: 5px 14px 7px;
+    border-bottom: 1px solid var(--border);
   }
-  .section-title .ci { width: 12px; height: 12px; }
-  .section-note {
-    font-family: var(--font-data); font-size: 0.625rem; line-height: 0.8125rem;
+  .vitals-secondary > span { display: inline-flex; align-items: baseline; gap: 4px; min-width: 0; }
+  .sec-label {
+    font-family: var(--font-ui); font-size: 0.5625rem; line-height: 0.75rem;
+    letter-spacing: .06em; text-transform: uppercase; color: var(--text-3);
+    white-space: nowrap;
+  }
+  .sec-value {
+    font-family: var(--font-data); font-size: 0.75rem; line-height: 1rem;
+    color: var(--text-1); white-space: nowrap;
+  }
+
+  .route-strip { padding: 8px 14px 9px; border-bottom: 1px solid var(--border); }
+  .route-strip[hidden] { display: none; }
+  .route-main { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+  .route-code {
+    font-family: var(--font-data); font-size: 1rem; line-height: 1.25rem;
+    color: var(--text-1); letter-spacing: .04em; white-space: nowrap;
+  }
+  .route-arrow { color: var(--text-3); font-family: var(--font-data); font-size: 0.75rem; }
+  .route-dist {
+    margin-left: auto;
+    font-family: var(--font-data); font-size: 0.6875rem; line-height: 1rem;
     color: var(--text-3); white-space: nowrap;
-    min-width: 0; overflow: hidden; text-overflow: ellipsis;
   }
-  #selProfile { display: block; width: 100%; height: 56px; overflow: visible; }
+  .route-sub {
+    display: flex; justify-content: space-between; gap: 8px; margin-top: 1px;
+    font-family: var(--font-ui); font-size: 0.625rem; line-height: 0.875rem;
+    color: var(--text-3);
+  }
+  .route-sub span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .route-sub span:last-child { flex: none; letter-spacing: .03em; }
+
+  .acc { border-top: 1px solid var(--border); }
+  .acc:first-of-type { border-top: 0; }
+  .acc-head {
+    width: 100%; min-height: 44px;
+    display: flex; align-items: center; gap: 7px;
+    padding: 0 14px; background: none; border: 0; text-align: left;
+    color: var(--text-3);
+  }
+  .acc-head:hover { background: var(--surface-2); color: var(--text-1); }
+  .acc-head[aria-expanded="true"] {
+    background: var(--surface-2); color: var(--text-1);
+    box-shadow: inset 2px 0 0 var(--signal);
+  }
+  .acc-icon { width: 16px; height: 16px; flex: none; color: var(--text-3); }
+  .acc-head[aria-expanded="true"] .acc-icon { color: var(--text-2); }
+  .acc-title {
+    font-family: var(--font-ui); font-size: 0.6875rem; line-height: 1rem;
+    font-weight: 500; letter-spacing: .07em; text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .acc-summary {
+    margin-left: auto; min-width: 0;
+    font-family: var(--font-data); font-size: 0.625rem; line-height: 0.875rem;
+    color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .acc-chevron {
+    width: 14px; height: 14px; flex: none; color: var(--text-3);
+    transition: transform 160ms var(--ease-out), color 120ms var(--ease-out);
+  }
+  .acc-head[aria-expanded="true"] .acc-chevron { transform: rotate(180deg); color: var(--text-2); }
+  .mini-spark {
+    width: 48px; height: 14px; flex: none; margin-left: auto;
+    color: var(--text-3);
+  }
+  .mini-spark[hidden] { display: none; }
+  .mini-spark + .acc-summary { margin-left: 0; }
+  .mini-spark polyline { fill: none; stroke: currentColor; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+  .acc-panel {
+    display: grid; grid-template-rows: 0fr; visibility: hidden;
+    transition:
+      grid-template-rows 140ms var(--ease-in),
+      visibility 0s linear 140ms;
+  }
+  .acc.open .acc-panel {
+    grid-template-rows: 1fr; visibility: visible;
+    transition:
+      grid-template-rows 220ms var(--ease-out),
+      visibility 0s;
+  }
+  .acc-clip { min-height: 0; overflow: hidden; }
+  .acc-body {
+    padding: 0 14px 11px;
+    opacity: 0;
+    transition: opacity 80ms var(--ease-out);
+  }
+  .acc.open .acc-body {
+    opacity: 1;
+    transition: opacity 120ms var(--ease-out) 40ms;
+  }
+  .acc.no-anim .acc-panel,
+  .acc.no-anim .acc-body,
+  .acc.no-anim .acc-chevron { transition: none !important; }
+
+  #selProfile { display: block; width: 100%; height: 56px; overflow: visible; margin-top: 2px; }
   .profile-grid { fill: none; stroke: rgba(69, 107, 71, .22); stroke-width: 1; }
   .profile-line { fill: none; stroke: var(--text-2); stroke-width: 1.4; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
   .profile-area { stroke: none; }
   .profile-dot { fill: var(--signal); }
+  .profile-dot[hidden] { display: none; }
   .profile-axis { fill: var(--text-3); font-family: var(--font-data); font-size: 8px; }
   .profile-sel { stroke: var(--warn); stroke-width: 1; stroke-dasharray: 3 3; }
   .profile-sel[hidden] { display: none; }
-  .profile-dot[hidden] { display: none; }
-
-  .contact-route { margin: 0; padding: 8px 14px; border-bottom: 1px solid var(--border); }
-  .contact-route[hidden] { display: none; }
-  .route-body { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
-  .route-end { display: grid; gap: 0; min-width: 0; }
-  .route-dest { text-align: right; }
-  .route-code { font-family: var(--font-data); font-size: 1rem; line-height: 1.25rem; color: var(--text-1); letter-spacing: .04em; }
-  .route-city {
-    font-family: var(--font-ui); font-size: 0.625rem; line-height: 0.875rem;
-    color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  .history-stats {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px; margin-top: 6px;
   }
-  .route-line { display: flex; justify-content: center; width: 38px; color: var(--text-3); }
-  .route-line .ci { width: 32px; height: 14px; }
-  .route-meta {
-    display: flex; justify-content: space-between; gap: 8px; margin-top: 4px;
+  .history-stats > span { display: grid; gap: 1px; min-width: 0; }
+  .history-stats > span > span:last-child {
+    font-family: var(--font-data); font-size: 0.75rem; line-height: 1rem;
+    color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .acc-note {
+    margin-top: 6px;
     font-family: var(--font-ui); font-size: 0.625rem; line-height: 0.875rem;
     color: var(--text-3);
   }
-  .route-meta span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-  .contact-details {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
-    margin: 0; padding: 0; border-top: 0; border-bottom: 1px solid var(--border);
-    background: var(--border);
+  .airframe-grid {
+    display: grid; grid-template-columns: 64px minmax(0, 1fr);
+    gap: 12px; align-items: start; padding-top: 2px;
   }
-  .detail-row { display: grid; gap: 1px; min-width: 0; padding: 4px 14px 5px; background: var(--surface-1); }
-  .detail-row.wide { grid-column: 1 / -1; }
-  .detail-label {
-    display: flex; align-items: center; gap: 4px;
-    font-family: var(--font-ui); font-size: 0.625rem; line-height: 0.8125rem;
-    letter-spacing: .06em; text-transform: uppercase; color: var(--text-3);
+  .airframe-visual { display: grid; gap: 3px; justify-items: center; min-width: 0; }
+  .airframe-svg { width: 64px; height: 64px; color: var(--signal); overflow: visible; }
+  [data-console="rail"] .contact-card .airframe-svg { width: 64px; height: 64px; }
+  .spec-grid { display: grid; grid-template-columns: 1fr; gap: 1px 12px; min-width: 0; }
+  .spec-row {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 8px; min-width: 0; padding: 2px 0;
   }
-  .detail-label .ci { width: 12px; height: 12px; }
-  .contact-card .contact-details .detail-value {
-    min-width: 0; font-family: var(--font-data); font-size: 0.8125rem; line-height: 1.125rem;
+  .spec-row.wide { grid-column: 1 / -1; }
+  .spec-row > span:first-child {
+    flex: none;
+    font-family: var(--font-ui); font-size: 0.5625rem; line-height: 0.75rem;
+    letter-spacing: .05em; text-transform: uppercase; color: var(--text-3);
+    white-space: nowrap;
+  }
+  .spec-row > span:last-child {
+    min-width: 0; text-align: right;
+    font-family: var(--font-data); font-size: 0.75rem; line-height: 1rem;
     color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .detail-value.operator-value, .detail-value.country-value { display: flex; align-items: center; gap: 5px; }
-  .detail-value #selOperator, .detail-value #selCountry { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .contact-details .detail-value #selOperator,
-  .contact-details .detail-value #selCountry { font-family: var(--font-data); font-size: inherit; line-height: inherit; color: inherit; }
-
-  .contact-data { border-bottom: 1px solid var(--border); }
-  .data-summary {
-    width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between;
-    gap: 8px; padding: 6px 14px; background: none; border: 0; text-align: left;
-    font-family: var(--font-ui); font-size: 0.6875rem; line-height: 1rem;
-    letter-spacing: .04em; color: var(--text-3);
+  .spec-row .operator-value,
+  .spec-row .country-value,
+  .spec-row .engine-value { justify-content: flex-end; }
+  @container (min-width: 380px) {
+    .spec-grid { grid-template-columns: 1fr 1fr; }
   }
-  .data-summary:hover { background: var(--surface-2); color: var(--text-1); }
-  .data-summary[aria-expanded="true"] { color: var(--text-1); }
-  .data-main { display: flex; align-items: center; gap: 6px; min-width: 0; }
-  .data-main .ci { width: 13px; height: 13px; flex: none; }
-  .data-main span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .data-chevron { width: 14px; height: 14px; flex: none; transition: transform 140ms var(--ease-out); }
-  .data-summary[aria-expanded="true"] .data-chevron { transform: rotate(180deg); }
-  .data-details { padding: 0 14px 10px; }
-  .data-details[hidden] { display: none; }
-  .data-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 5px 14px;
-    padding-top: 9px; border-top: 1px solid var(--border);
+  @container (max-width: 279px) {
+    .airframe-grid { grid-template-columns: 56px minmax(0, 1fr); gap: 8px; }
+    .airframe-svg { width: 56px; height: 56px; }
   }
-  .data-item { display: flex; justify-content: space-between; gap: 6px; min-width: 0; font-family: var(--font-data); font-size: 0.6875rem; line-height: 1rem; }
-  .data-item span:first-child { font-family: var(--font-ui); font-size: 0.625rem; letter-spacing: .04em; color: var(--text-3); white-space: nowrap; }
-  .data-item span:last-child { color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .data-item[hidden] { display: none; }
 
-  .contact-foot { display: flex; align-items: center; gap: 8px; padding: 4px 14px 6px; }
+  .data-group + .data-group { margin-top: 8px; border-top: 1px solid var(--border); padding-top: 8px; }
+  .data-group-head {
+    margin-bottom: 3px;
+    font-family: var(--font-ui); font-size: 0.5625rem; line-height: 0.75rem;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--text-3);
+  }
+  .data-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; }
+  .data-item { display: flex; justify-content: space-between; gap: 8px; min-width: 0; }
+  .data-item span:first-child {
+    font-family: var(--font-ui); font-size: 0.5625rem; line-height: 0.875rem;
+    letter-spacing: .04em; color: var(--text-3); white-space: nowrap;
+  }
+  .data-item span:last-child {
+    font-family: var(--font-data); font-size: 0.6875rem; line-height: 0.875rem;
+    color: var(--text-1); text-align: right;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  @container (max-width: 299px) {
+    .data-grid { grid-template-columns: 1fr; }
+  }
+
+  .contact-foot {
+    display: flex; align-items: center; gap: 8px;
+    padding: 5px 14px 6px; border-top: 1px solid var(--border);
+  }
   .contact-meta {
-    flex: 1 1 auto; min-width: 0; margin: 0;
+    flex: 1 1 auto; min-width: 0;
     font-family: var(--font-ui); font-size: 0.625rem; line-height: 0.875rem;
     color: var(--text-3); letter-spacing: .03em;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -1820,131 +1899,24 @@
   .contact-toast:empty { display: none; }
 
   .contact-card .ci { display: inline-block; vertical-align: middle; flex: none; }
-  .contact-badge .ci, .detail-label .ci, .stat-label .ci, .section-title .ci, .context-icon { color: currentColor; }
+  .contact-badge .ci, .acc-icon, .acc-chevron { color: currentColor; }
+
+  [data-text="large"] .mini-spark,
+  [data-text="large"] .acc-summary { display: none; }
+  [data-text="large"] .contact-flight { font-size: 1.5rem; line-height: 1.75rem; }
+  [data-text="large"] .contact-type { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+  [data-text="large"] .vitals-secondary { gap: 4px 14px; }
+  [data-text="large"] .route-code { font-size: 1rem; }
+  [data-text="large"] .spec-row > span:first-child,
+  [data-text="large"] .data-item span:first-child { font-size: 0.625rem; line-height: 0.875rem; }
+  [data-text="large"] .spec-row > span:last-child,
+  [data-text="large"] .data-item span:last-child { font-size: 0.75rem; line-height: 1rem; }
+  [data-text="large"] .spec-grid,
+  [data-text="large"] .data-grid { grid-template-columns: 1fr; }
 
   @media (prefers-reduced-motion: reduce) {
-    .data-chevron { transition: none; }
+    .acc-panel, .acc-body, .acc-chevron { transition: none; }
   }
-
-  @container (min-width: 300px) {
-    .contact-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .contact-card .contact-stat span.stat-value { font-size: 0.6875rem; line-height: 0.9375rem; }
-  }
-  @container (max-width: 279px) {
-    .contact-details { grid-template-columns: 1fr; }
-    .detail-row.wide { grid-column: auto; }
-    .data-grid { grid-template-columns: 1fr; }
-  }
-
-  @container (min-width: 420px) {
-    .contact-context { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  }
-
-  html[data-tier="tablet"] .stat-label,
-  html[data-tier="tablet"] .context-label,
-  html[data-tier="tablet"] .detail-label,
-  html[data-tier="tablet"] .section-title { font-size: 0.6875rem; line-height: 0.9375rem; }
-  html[data-tier="tablet"] .contact-card .contact-stat span.stat-value { font-size: 0.75rem; line-height: 1rem; }
-  html[data-tier="tablet"] .context-value { font-size: 0.9375rem; line-height: 1.1875rem; }
-  html[data-tier="tablet"] .contact-card .contact-details .detail-value { font-size: 0.875rem; line-height: 1.1875rem; }
-  html[data-tier="tablet"] .section-note,
-  html[data-tier="tablet"] .context-sub { font-size: 0.6875rem; line-height: 0.9375rem; }
-  html[data-tier="tablet"] .contact-type { font-size: 0.8125rem; line-height: 1.125rem; }
-  html[data-tier="tablet"] .profile-axis { font-size: 9px; }
-
-  html[data-tier="desktop"] .stat-label,
-  html[data-tier="desktop"] .context-label,
-  html[data-tier="desktop"] .detail-label,
-  html[data-tier="desktop"] .section-title,
-  html[data-tier="wide"] .stat-label,
-  html[data-tier="wide"] .context-label,
-  html[data-tier="wide"] .detail-label,
-  html[data-tier="wide"] .section-title { font-size: 0.75rem; line-height: 1rem; }
-  html[data-tier="desktop"] .contact-card .contact-stat span.stat-value { font-size: 0.75rem; line-height: 1rem; }
-  html[data-tier="wide"] .contact-card .contact-stat span.stat-value { font-size: 0.8125rem; line-height: 1.0625rem; }
-  html[data-tier="desktop"] .context-value,
-  html[data-tier="wide"] .context-value { font-size: 1rem; line-height: 1.25rem; }
-  html[data-tier="desktop"] .contact-card .contact-details .detail-value,
-  html[data-tier="wide"] .contact-card .contact-details .detail-value { font-size: 0.875rem; line-height: 1.1875rem; }
-  html[data-tier="desktop"] .section-note,
-  html[data-tier="desktop"] .context-sub,
-  html[data-tier="wide"] .section-note,
-  html[data-tier="wide"] .context-sub { font-size: 0.6875rem; line-height: 0.9375rem; }
-  html[data-tier="desktop"] .contact-type,
-  html[data-tier="wide"] .contact-type { font-size: 0.8125rem; line-height: 1.125rem; }
-  html[data-tier="desktop"] .profile-axis,
-  html[data-tier="wide"] .profile-axis { font-size: 9px; }
-  html[data-tier="desktop"] .data-summary,
-  html[data-tier="wide"] .data-summary { font-size: 0.75rem; }
-  html[data-tier="desktop"] .data-item,
-  html[data-tier="wide"] .data-item { font-size: 0.6875rem; }
-  html[data-tier="desktop"] .contact-badge,
-  html[data-tier="wide"] .contact-badge { font-size: 0.6875rem; line-height: 0.9375rem; }
-  html[data-tier="desktop"] .contact-flight,
-  html[data-tier="wide"] .contact-flight { font-size: 1.375rem; line-height: 1.625rem; }
-  html[data-tier="desktop"] .route-code,
-  html[data-tier="wide"] .route-code { font-size: 1.125rem; line-height: 1.375rem; }
-
-  html[data-tier="laptop"] .stat-label,
-  html[data-tier="laptop"] .context-label,
-  html[data-tier="laptop"] .detail-label,
-  html[data-tier="laptop"] .section-title { font-size: 0.75rem; line-height: 1rem; }
-  html[data-tier="laptop"] .contact-card .contact-stat span.stat-value { font-size: 0.75rem; line-height: 1rem; }
-  html[data-tier="laptop"] .context-value { font-size: 1rem; line-height: 1.25rem; }
-  html[data-tier="laptop"] .contact-card .contact-details .detail-value { font-size: 0.875rem; line-height: 1.1875rem; }
-  html[data-tier="laptop"] .section-note,
-  html[data-tier="laptop"] .context-sub { font-size: 0.6875rem; line-height: 0.9375rem; }
-  html[data-tier="laptop"] .contact-type { font-size: 0.8125rem; line-height: 1.125rem; }
-  html[data-tier="laptop"] .profile-axis { font-size: 9px; }
-  html[data-tier="laptop"] .data-summary { font-size: 0.75rem; }
-  html[data-tier="laptop"] .contact-badge { font-size: 0.6875rem; line-height: 0.9375rem; }
-  html[data-tier="laptop"] .contact-flight { font-size: 1.375rem; line-height: 1.625rem; }
-  html[data-tier="laptop"] .route-code { font-size: 1.125rem; line-height: 1.375rem; }
-
-  html[data-tier="phone-land"] .contact-airframe { display: none; }
-  html[data-tier="phone-land"] .contact-context { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  html[data-tier="phone-land"] .context-cell { position: relative; grid-template-columns: 1fr; padding: 6px 8px; }
-  html[data-tier="phone-land"] .context-icon {
-    position: absolute; top: 6px; right: 6px; width: 11px; height: 11px; margin: 0;
-  }
-  html[data-tier="phone-land"] .context-label { padding-right: 13px; font-size: 0.5rem; line-height: 0.75rem; }
-  html[data-tier="phone-land"] .context-value { font-size: 0.75rem; line-height: 1rem; }
-  html[data-tier="phone-land"] .context-sub { font-size: 0.5625rem; line-height: 0.75rem; }
-  html[data-tier="phone-land"] .contact-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  html[data-tier="phone-land"] .contact-stat { padding-left: 6px; padding-right: 6px; }
-  html[data-tier="phone-land"] .contact-card .contact-stat span.stat-value { font-size: 0.625rem; line-height: 0.875rem; }
-  html[data-tier="tablet-land"] .contact-stat { padding-left: 6px; padding-right: 6px; }
-  html[data-tier="tablet-land"] .contact-card .contact-stat span.stat-value { font-size: 0.625rem; line-height: 0.875rem; }
-
-  html[data-tier="micro"] .contact-airframe { display: none; }
-  html[data-tier="micro"] .contact-profile,
-  html[data-tier="phone-land"] .contact-profile,
-  [data-text="large"] .contact-profile { display: none; }
-  html[data-tier="micro"] .contact-route,
-  [data-text="large"] .contact-route { display: none; }
-  [data-text="large"] .contact-details { grid-template-columns: 1fr; }
-  [data-text="large"] .detail-row.wide { grid-column: auto; }
-  [data-text="large"] .contact-context { grid-template-columns: 1fr 1fr; }
-  [data-text="large"] .contact-stats { grid-template-columns: 1fr 1fr; }
-  [data-text="large"] .data-grid { grid-template-columns: 1fr; }
-  [data-text="large"] .context-sub { display: none; }
-  [data-text="large"] .stat-label .ci,
-  [data-text="large"] .detail-label .ci,
-  [data-text="large"] .section-title .ci { width: 16px; height: 16px; }
-  [data-text="large"] .context-icon { width: 20px; height: 20px; }
-  [data-text="large"] .context-cell { grid-template-columns: 22px minmax(0, 1fr); }
-  [data-text="large"] .data-main .ci { width: 18px; height: 18px; }
-  [data-text="large"] .contact-type,
-  [data-text="large"] .airframe-class {
-    white-space: normal; overflow: visible; overflow-wrap: anywhere;
-  }
-  html[data-text="large"][data-console="rail"] .contact-card,
-  html[data-text="large"][data-console="none"] .contact-card {
-    width: min(440px, calc(100vw - 2 * var(--edge)));
-  }
-  [data-text="large"] .contact-card .contact-stat span.stat-value { white-space: normal; overflow-wrap: anywhere; }
-  [data-text="large"] .contact-badge { font-size: 0.625rem; line-height: 0.875rem; }
-  [data-text="large"] .data-details { padding-bottom: 12px; }
 </style>
 </head>
 <body>
@@ -2024,138 +1996,183 @@
       </div>
     </header>
 
-    <div class="contact-airframe">
-      <div class="airframe-readout">
-        <span class="meta-label airframe-label">AIRFRAME</span>
-        <span class="airframe-class" id="selClass">--</span>
-        <span class="airframe-model" id="selModel">--</span>
+    <section class="vitals" aria-label="Primary telemetry">
+      <div class="vital">
+        <span class="vital-label" id="selDistLabel">DIST NM</span>
+        <span class="vital-value" id="selDist">--</span>
       </div>
-      <svg class="airframe-svg" id="selShape" viewBox="0 0 64 64" aria-hidden="true">
-        <path class="shape-body" d=""/>
-        <path class="shape-mid" d=""/>
-      </svg>
-    </div>
-
-    <section class="contact-context" aria-label="Flight context">
-      <div class="context-cell">
-        <svg class="ci context-icon" id="selPhaseIcon" aria-hidden="true"><use href="#ci-phase"/></svg>
-        <span class="context-label">PHASE</span>
-        <span class="context-value" id="selPhase">--</span>
-        <span class="context-sub" id="selPhaseSub"></span>
+      <div class="vital">
+        <span class="vital-label" id="selAltLabel">ALT FT</span>
+        <span class="vital-value" id="selAlt">--</span><span class="vital-dir" id="selAltDir" aria-hidden="true"></span>
       </div>
-      <div class="context-cell">
-        <svg class="ci context-icon" id="selTrendIcon" aria-hidden="true"><use href="#ci-trend"/></svg>
-        <span class="context-label">TREND</span>
-        <span class="context-value" id="selTrend">--</span>
-        <span class="context-sub" id="selTrendSub"></span>
-      </div>
-      <div class="context-cell">
-        <svg class="ci context-icon" aria-hidden="true"><use href="#ci-eta"/></svg>
-        <span class="context-label" id="selEtaLabel">TO STN</span>
-        <span class="context-value" id="selEta">--</span>
-        <span class="context-sub" id="selEtaSub"></span>
-      </div>
-      <div class="context-cell">
-        <svg class="ci context-icon" aria-hidden="true"><use href="#ci-airport"/></svg>
-        <span class="context-label">NEAREST</span>
-        <span class="context-value" id="selAirport">--</span>
-        <span class="context-sub" id="selAirportSub"></span>
+      <div class="vital">
+        <span class="vital-label" id="selGsLabel">GS KT</span>
+        <span class="vital-value" id="selGs">--</span>
       </div>
     </section>
 
-    <div class="contact-stats" id="selStats">
-      <div class="contact-stat"><span class="stat-label"><svg class="ci" aria-hidden="true"><use href="#ci-dist"/></svg>DIST</span><span class="stat-value" id="selDist">--</span></div>
-      <div class="contact-stat"><span class="stat-label"><svg class="ci" aria-hidden="true"><use href="#ci-alt"/></svg>ALT</span><span class="stat-value" id="selAlt">--</span><span class="stat-dir" id="selAltDir" aria-hidden="true"></span></div>
-      <div class="contact-stat"><span class="stat-label"><svg class="ci" aria-hidden="true"><use href="#ci-gs"/></svg>GS</span><span class="stat-value" id="selGs">--</span></div>
-      <div class="contact-stat"><span class="stat-label"><svg class="ci" aria-hidden="true"><use href="#ci-vs"/></svg>VS</span><span class="stat-value" id="selVs">--</span></div>
-      <div class="contact-stat"><span class="stat-label"><svg class="ci" aria-hidden="true"><use href="#ci-brg"/></svg>BRG</span><span class="stat-value" id="selBrg">--</span></div>
-      <div class="contact-stat"><span class="stat-label"><svg class="ci" aria-hidden="true"><use href="#ci-sqk"/></svg>SQK</span><span class="stat-value" id="selSquawk">--</span></div>
-      <div class="contact-stat"><span class="stat-label"><svg class="ci" aria-hidden="true"><use href="#ci-trk"/></svg>TRK</span><span class="stat-value" id="selTrack">--</span></div>
-      <div class="contact-stat"><span class="stat-label"><svg class="ci" aria-hidden="true"><use href="#ci-age"/></svg>AGE</span><span class="stat-value" id="selAge">--</span></div>
+    <div class="vitals-secondary" aria-label="Secondary telemetry">
+      <span><span class="sec-label">BRG</span> <span class="sec-value" id="selBrg">--</span></span>
+      <span><span class="sec-label">TRK</span> <span class="sec-value" id="selTrack">--</span></span>
+      <span><span class="sec-label" id="selVsLabel">VS FPM</span> <span class="sec-value" id="selVs">--</span></span>
+      <span><span class="sec-label">SQK</span> <span class="sec-value" id="selSquawk">--</span></span>
     </div>
 
-    <section class="contact-route" id="selRoute" hidden>
-      <div class="section-head">
-        <span class="section-title"><svg class="ci" aria-hidden="true"><use href="#ci-route"/></svg>CALLSIGN ROUTE</span>
-        <span class="section-note" id="selRouteNote">ADS-B DB</span>
+    <section class="status-rail" aria-label="Flight status">
+      <div class="status-cell">
+        <span class="status-label">PHASE</span>
+        <span class="status-value" id="selPhase">--</span>
+        <span class="status-sub" id="selPhaseSub"></span>
       </div>
-      <div class="route-body">
-        <div class="route-end">
-          <span class="route-code" id="selOrigin">----</span>
-          <span class="route-city" id="selOriginCity">--</span>
-        </div>
-        <div class="route-line" aria-hidden="true"><svg class="ci"><use href="#ci-route"/></svg></div>
-        <div class="route-end route-dest">
-          <span class="route-code" id="selDest">----</span>
-          <span class="route-city" id="selDestCity">--</span>
-        </div>
+      <div class="status-cell">
+        <span class="status-label">TREND</span>
+        <span class="status-value" id="selTrend">--</span>
+        <span class="status-sub" id="selTrendSub"></span>
       </div>
-      <div class="route-meta"><span id="selRouteAirline">--</span><span id="selRouteDist">--</span></div>
+      <div class="status-cell">
+        <span class="status-label">NEAREST</span>
+        <span class="status-value" id="selAirport">--</span>
+        <span class="status-sub" id="selAirportSub"></span>
+      </div>
     </section>
 
-    <section class="contact-profile" id="selProfileWrap">
-      <div class="section-head">
-        <span class="section-title"><svg class="ci" aria-hidden="true"><use href="#ci-alt"/></svg>ALTITUDE</span>
-        <span class="section-note" id="selProfileNote">--</span>
+    <section class="route-strip" id="selRoute" hidden title="Callsign route from adsbdb. Not a live clearance.">
+      <div class="route-main">
+        <span class="route-code" id="selOrigin">----</span>
+        <span class="route-arrow" aria-hidden="true">&rarr;</span>
+        <span class="route-code" id="selDest">----</span>
+        <span class="route-dist" id="selRouteDist">--</span>
       </div>
-      <svg id="selProfile" viewBox="0 0 260 64" role="img" aria-label="Altitude history">
-        <defs>
-          <linearGradient id="profileFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#00e05a" stop-opacity=".2"/>
-            <stop offset="1" stop-color="#00e05a" stop-opacity="0"/>
-          </linearGradient>
-        </defs>
-        <path class="profile-area" id="selProfileArea" d="" fill="url(#profileFill)"/>
-        <path class="profile-grid" d="M30 12H250M30 30H250M30 48H250M30 12V56M140 12V56M250 12V56"/>
-        <line class="profile-sel" id="selProfileSel" x1="30" x2="250" y1="0" y2="0" hidden/>
-        <polyline class="profile-line" id="selProfileLine" points=""/>
-        <circle class="profile-dot" id="selProfileDot" cx="0" cy="0" r="2.4"/>
-        <text class="profile-axis" id="selProfileMax" x="0" y="14">--</text>
-        <text class="profile-axis" id="selProfileMin" x="0" y="50">--</text>
-        <text class="profile-axis profile-time" id="selProfileT0" x="30" y="62" text-anchor="start">--</text>
-        <text class="profile-axis profile-time" id="selProfileT1" x="140" y="62" text-anchor="middle"></text>
-        <text class="profile-axis profile-time" id="selProfileT2" x="250" y="62" text-anchor="end">NOW</text>
-      </svg>
+      <div class="route-sub">
+        <span id="selRouteAirline">--</span>
+        <span>ADS-B DB</span>
+      </div>
     </section>
 
-    <div class="contact-details" id="selDetails">
-      <div class="detail-row wide"><span class="detail-label"><svg class="ci" aria-hidden="true"><use href="#ci-operator"/></svg>OPERATOR</span><span class="detail-value operator-value"><span class="operator-logo" id="selOperatorLogo" aria-hidden="true" hidden></span><span id="selOperator">--</span></span></div>
-      <div class="detail-row wide"><span class="detail-label"><svg class="ci" aria-hidden="true"><use href="#ci-country"/></svg>COUNTRY</span><span class="detail-value country-value"><span class="country-flag" id="selFlag" aria-hidden="true" hidden></span><span id="selCountry">--</span></span></div>
-      <div class="detail-row"><span class="detail-label"><svg class="ci" aria-hidden="true"><use href="#ci-wake"/></svg>WAKE</span><span class="detail-value" id="selWake">--</span></div>
-      <div class="detail-row"><span class="detail-label"><svg class="ci" aria-hidden="true"><use href="#ci-engine"/></svg>ENGINES</span><span class="detail-value engine-value"><span class="engine-icon" id="selEngineIcon" aria-hidden="true" hidden></span><span id="selEngines">--</span></span></div>
-      <div class="detail-row"><span class="detail-label"><svg class="ci" aria-hidden="true"><use href="#ci-built"/></svg>BUILT</span><span class="detail-value" id="selBuilt">--</span></div>
-      <div class="detail-row"><span class="detail-label"><svg class="ci" aria-hidden="true"><use href="#ci-category"/></svg>CATEGORY</span><span class="detail-value" id="selCategory">--</span></div>
-    </div>
-
-    <section class="contact-data">
-      <button class="data-summary" id="selDataToggle" type="button" aria-expanded="false" aria-controls="selDataDetails" title="Data quality and integrity">
-        <span class="data-main"><svg class="ci" aria-hidden="true"><use href="#ci-source"/></svg><span id="selDataSummary">--</span></span>
-        <svg class="ci data-chevron" aria-hidden="true"><use href="#ci-chevron"/></svg>
+    <section class="acc" id="accHistory">
+      <button class="acc-head" id="histToggle" type="button" aria-expanded="false" aria-controls="histBody">
+        <svg class="ci acc-icon" aria-hidden="true"><use href="#ci-alt"/></svg>
+        <span class="acc-title">ALTITUDE</span>
+        <svg class="mini-spark" id="selMini" viewBox="0 0 48 14" aria-hidden="true"><polyline id="selMiniLine" points=""/></svg>
+        <span class="acc-summary" id="selProfileNote">--</span>
+        <svg class="ci acc-chevron" aria-hidden="true"><use href="#ci-chevron"/></svg>
       </button>
-      <div class="data-details" id="selDataDetails" hidden>
-        <div class="data-grid">
-          <div class="data-item"><span>SOURCE</span><span id="selDataSource">--</span></div>
-          <div class="data-item"><span>ACCURACY</span><span id="selDataAccuracy">--</span></div>
-          <div class="data-item"><span>SIGNAL</span><span id="selDataSignal">--</span></div>
-          <div class="data-item"><span>MESSAGES</span><span id="selDataMessages">--</span></div>
-          <div class="data-item"><span>MSG AGE</span><span id="selDataSeen">--</span></div>
-          <div class="data-item"><span>NIC</span><span id="selDataNic">--</span></div>
-          <div class="data-item"><span>RC</span><span id="selDataRc">--</span></div>
-          <div class="data-item"><span>NACP</span><span id="selDataNacP">--</span></div>
-          <div class="data-item"><span>NACV</span><span id="selDataNacV">--</span></div>
-          <div class="data-item"><span>SIL</span><span id="selDataSil">--</span></div>
-          <div class="data-item"><span>SDA</span><span id="selDataSda">--</span></div>
-          <div class="data-item"><span>GVA</span><span id="selDataGva">--</span></div>
-          <div class="data-item"><span>ADS-B VER</span><span id="selDataVersion">--</span></div>
-          <div class="data-item"><span>QNH</span><span id="selDataQnh">--</span></div>
-          <div class="data-item"><span>MCP ALT</span><span id="selDataMcp">--</span></div>
-          <div class="data-item"><span>GEOM ALT</span><span id="selDataGeom">--</span></div>
-          <div class="data-item"><span>SEL HDG</span><span id="selDataHeading">--</span></div>
-          <div class="data-item"><span>IAS</span><span id="selDataIas">--</span></div>
-          <div class="data-item"><span>TAS</span><span id="selDataTas">--</span></div>
-          <div class="data-item"><span>MACH</span><span id="selDataMach">--</span></div>
-          <div class="data-item"><span>ROUTE SRC</span><span id="selDataRoute">--</span></div>
-          <div class="data-item"><span>FIRST POS</span><span id="selDataEntered">--</span></div>
+      <div class="acc-panel" id="histBody" role="region" aria-labelledby="histToggle" inert>
+        <div class="acc-clip">
+          <div class="acc-body">
+            <svg id="selProfile" viewBox="0 0 260 64" role="img" aria-label="Altitude history">
+              <defs>
+                <linearGradient id="profileFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#00e05a" stop-opacity=".2"/>
+                  <stop offset="1" stop-color="#00e05a" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path class="profile-area" id="selProfileArea" d="" fill="url(#profileFill)"/>
+              <path class="profile-grid" d="M30 12H250M30 30H250M30 48H250M30 12V56M140 12V56M250 12V56"/>
+              <line class="profile-sel" id="selProfileSel" x1="30" x2="250" y1="0" y2="0" hidden/>
+              <polyline class="profile-line" id="selProfileLine" points=""/>
+              <circle class="profile-dot" id="selProfileDot" cx="0" cy="0" r="2.4"/>
+              <text class="profile-axis" id="selProfileMax" x="0" y="14">--</text>
+              <text class="profile-axis" id="selProfileMin" x="0" y="50">--</text>
+              <text class="profile-axis profile-time" id="selProfileT0" x="30" y="62" text-anchor="start">--</text>
+              <text class="profile-axis profile-time" id="selProfileT1" x="140" y="62" text-anchor="middle"></text>
+              <text class="profile-axis profile-time" id="selProfileT2" x="250" y="62" text-anchor="end">NOW</text>
+            </svg>
+            <div class="acc-note" id="selHistoryMeta"></div>
+            <div class="history-stats">
+              <span><span class="meta-label">MAX</span><span id="selHistMax">--</span></span>
+              <span><span class="meta-label">SPAN</span><span id="selHistSpan">--</span></span>
+              <span><span class="meta-label">TRACK</span><span id="selHistDist">--</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="acc" id="accAirframe">
+      <button class="acc-head" id="acToggle" type="button" aria-expanded="false" aria-controls="acBody">
+        <svg class="ci acc-icon" aria-hidden="true"><use href="#ci-phase"/></svg>
+        <span class="acc-title">AIRFRAME</span>
+        <span class="acc-summary" id="selAircraftSummary">--</span>
+        <svg class="ci acc-chevron" aria-hidden="true"><use href="#ci-chevron"/></svg>
+      </button>
+      <div class="acc-panel" id="acBody" role="region" aria-labelledby="acToggle" inert>
+        <div class="acc-clip">
+          <div class="acc-body">
+            <div class="airframe-grid">
+              <div class="airframe-visual">
+                <svg class="airframe-svg" id="selShape" viewBox="0 0 64 64" aria-hidden="true">
+                  <path class="shape-body" d=""/>
+                  <path class="shape-mid" d=""/>
+                </svg>
+              </div>
+              <div class="spec-grid">
+                <div class="spec-row wide"><span>MODEL</span><span id="selModel">--</span></div>
+                <div class="spec-row wide"><span>CLASS</span><span id="selClass">--</span></div>
+                <div class="spec-row wide"><span>OPERATOR</span><span class="operator-value"><span class="operator-logo" id="selOperatorLogo" aria-hidden="true" hidden></span><span id="selOperator">--</span></span></div>
+                <div class="spec-row wide"><span>COUNTRY</span><span class="country-value"><span class="country-flag" id="selFlag" aria-hidden="true" hidden></span><span id="selCountry">--</span></span></div>
+                <div class="spec-row"><span>WAKE</span><span id="selWake">--</span></div>
+                <div class="spec-row"><span>ENGINES</span><span class="engine-value"><span class="engine-icon" id="selEngineIcon" aria-hidden="true" hidden></span><span id="selEngines">--</span></span></div>
+                <div class="spec-row"><span>BUILT</span><span id="selBuilt">--</span></div>
+                <div class="spec-row"><span>CATEGORY</span><span id="selCategory">--</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="acc" id="accData">
+      <button class="acc-head" id="dataToggle" type="button" aria-expanded="false" aria-controls="dataBody">
+        <svg class="ci acc-icon" aria-hidden="true"><use href="#ci-signal"/></svg>
+        <span class="acc-title">DATA</span>
+        <span class="acc-summary" id="selDataSummary">--</span>
+        <svg class="ci acc-chevron" aria-hidden="true"><use href="#ci-chevron"/></svg>
+      </button>
+      <div class="acc-panel" id="dataBody" role="region" aria-labelledby="dataToggle" inert>
+        <div class="acc-clip">
+          <div class="acc-body">
+            <div class="data-group">
+              <div class="data-group-head">SOURCE</div>
+              <div class="data-grid">
+                <div class="data-item"><span>SOURCE</span><span id="selDataSource">--</span></div>
+                <div class="data-item"><span>ACCURACY</span><span id="selDataAccuracy">--</span></div>
+                <div class="data-item"><span>SIGNAL</span><span id="selDataSignal">--</span></div>
+                <div class="data-item"><span>MESSAGES</span><span id="selDataMessages">--</span></div>
+                <div class="data-item"><span>MSG AGE</span><span id="selDataSeen">--</span></div>
+                <div class="data-item"><span>POS AGE</span><span id="selAge">--</span></div>
+                <div class="data-item"><span>FIRST POS</span><span id="selDataEntered">--</span></div>
+                <div class="data-item"><span>ROUTE SRC</span><span id="selDataRoute">--</span></div>
+              </div>
+            </div>
+            <div class="data-group">
+              <div class="data-group-head">ACCURACY</div>
+              <div class="data-grid">
+                <div class="data-item"><span>NIC</span><span id="selDataNic">--</span></div>
+                <div class="data-item"><span>RC</span><span id="selDataRc">--</span></div>
+                <div class="data-item"><span>NACP</span><span id="selDataNacP">--</span></div>
+                <div class="data-item"><span>NACV</span><span id="selDataNacV">--</span></div>
+                <div class="data-item"><span>SIL</span><span id="selDataSil">--</span></div>
+                <div class="data-item"><span>SIL TYPE</span><span id="selDataSilType">--</span></div>
+                <div class="data-item"><span>SDA</span><span id="selDataSda">--</span></div>
+                <div class="data-item"><span>GVA</span><span id="selDataGva">--</span></div>
+                <div class="data-item"><span>ADS-B VER</span><span id="selDataVersion">--</span></div>
+              </div>
+            </div>
+            <div class="data-group">
+              <div class="data-group-head">ASSIGNED</div>
+              <div class="data-grid">
+                <div class="data-item"><span>QNH</span><span id="selDataQnh">--</span></div>
+                <div class="data-item"><span>MCP ALT</span><span id="selDataMcp">--</span></div>
+                <div class="data-item"><span>GEOM ALT</span><span id="selDataGeom">--</span></div>
+                <div class="data-item"><span>SEL HDG</span><span id="selDataHeading">--</span></div>
+                <div class="data-item"><span>IAS</span><span id="selDataIas">--</span></div>
+                <div class="data-item"><span>TAS</span><span id="selDataTas">--</span></div>
+                <div class="data-item"><span>MACH</span><span id="selDataMach">--</span></div>
+              </div>
+            </div>
+            <div class="acc-note">ROUTE SOURCE ADS-B DB &middot; CALLSIGN CONTEXT, NOT A CLEARANCE.</div>
+          </div>
         </div>
       </div>
     </section>
@@ -2169,6 +2186,7 @@
     </footer>
     <span class="contact-toast" id="selToast" role="status" aria-live="polite"></span>
   </article>
+
 
   <footer class="hud-bottom">
     <button class="nearest-card" id="nearestOpen" type="button">
@@ -2533,9 +2551,13 @@
     selFixRing: document.getElementById("selFixRing"),
     selFix: document.getElementById("selFix"),
     selDist: document.getElementById("selDist"),
+    selDistLabel: document.getElementById("selDistLabel"),
     selAlt: document.getElementById("selAlt"),
+    selAltLabel: document.getElementById("selAltLabel"),
     selGs: document.getElementById("selGs"),
+    selGsLabel: document.getElementById("selGsLabel"),
     selVs: document.getElementById("selVs"),
+    selVsLabel: document.getElementById("selVsLabel"),
     selBrg: document.getElementById("selBrg"),
     selSquawk: document.getElementById("selSquawk"),
     selTrack: document.getElementById("selTrack"),
@@ -2544,6 +2566,19 @@
     selProfileLine: document.getElementById("selProfileLine"),
     selProfileDot: document.getElementById("selProfileDot"),
     selProfileNote: document.getElementById("selProfileNote"),
+    selMini: document.getElementById("selMini"),
+    selMiniLine: document.getElementById("selMiniLine"),
+    selHistoryMeta: document.getElementById("selHistoryMeta"),
+    selHistMax: document.getElementById("selHistMax"),
+    selHistSpan: document.getElementById("selHistSpan"),
+    selHistDist: document.getElementById("selHistDist"),
+    selAircraftSummary: document.getElementById("selAircraftSummary"),
+    histToggle: document.getElementById("histToggle"),
+    histBody: document.getElementById("histBody"),
+    acToggle: document.getElementById("acToggle"),
+    acBody: document.getElementById("acBody"),
+    dataToggle: document.getElementById("dataToggle"),
+    dataBody: document.getElementById("dataBody"),
     selModel: document.getElementById("selModel"),
     selOperator: document.getElementById("selOperator"),
     selOperatorLogo: document.getElementById("selOperatorLogo"),
@@ -2557,18 +2592,12 @@
     selState: document.getElementById("selState"),
     selStateText: document.getElementById("selStateText"),
     selPhase: document.getElementById("selPhase"),
-    selPhaseIcon: document.getElementById("selPhaseIcon"),
     selPhaseSub: document.getElementById("selPhaseSub"),
     selTrend: document.getElementById("selTrend"),
-    selTrendIcon: document.getElementById("selTrendIcon"),
     selTrendSub: document.getElementById("selTrendSub"),
-    selEta: document.getElementById("selEta"),
-    selEtaLabel: document.getElementById("selEtaLabel"),
-    selEtaSub: document.getElementById("selEtaSub"),
     selAirport: document.getElementById("selAirport"),
     selAirportSub: document.getElementById("selAirportSub"),
     selAltDir: document.getElementById("selAltDir"),
-    selProfileWrap: document.getElementById("selProfileWrap"),
     selProfileArea: document.getElementById("selProfileArea"),
     selProfileSel: document.getElementById("selProfileSel"),
     selProfileMax: document.getElementById("selProfileMax"),
@@ -2577,17 +2606,12 @@
     selProfileT1: document.getElementById("selProfileT1"),
     selProfileT2: document.getElementById("selProfileT2"),
     selRoute: document.getElementById("selRoute"),
-    selRouteNote: document.getElementById("selRouteNote"),
     selOrigin: document.getElementById("selOrigin"),
-    selOriginCity: document.getElementById("selOriginCity"),
     selDest: document.getElementById("selDest"),
-    selDestCity: document.getElementById("selDestCity"),
     selRouteAirline: document.getElementById("selRouteAirline"),
     selRouteDist: document.getElementById("selRouteDist"),
     selBuilt: document.getElementById("selBuilt"),
     selCategory: document.getElementById("selCategory"),
-    selDataToggle: document.getElementById("selDataToggle"),
-    selDataDetails: document.getElementById("selDataDetails"),
     selDataSummary: document.getElementById("selDataSummary"),
     selDataSource: document.getElementById("selDataSource"),
     selDataAccuracy: document.getElementById("selDataAccuracy"),
@@ -2599,6 +2623,7 @@
     selDataNacP: document.getElementById("selDataNacP"),
     selDataNacV: document.getElementById("selDataNacV"),
     selDataSil: document.getElementById("selDataSil"),
+    selDataSilType: document.getElementById("selDataSilType"),
     selDataSda: document.getElementById("selDataSda"),
     selDataGva: document.getElementById("selDataGva"),
     selDataVersion: document.getElementById("selDataVersion"),
@@ -2730,6 +2755,10 @@
   };
   const fmtSpeed = kt => `${fmtInt(kt * unitSys().speed)} ${unitSys().speedLabel}`;
   const fmtVs = fpm => `${fpm > 0 ? "+" : ""}${fmtInt(fpm * unitSys().vs)} ${unitSys().vsLabel}`;
+  const fmtDistValue = nm => (nm * unitSys().dist).toFixed(1);
+  const fmtAltValue = ft => fmtAltShort(ft);
+  const fmtSpeedValue = kt => fmtInt(kt * unitSys().speed);
+  const fmtVsValue = fpm => `${fpm > 0 ? "+" : ""}${fmtInt(fpm * unitSys().vs)}`;
   const numOrNull = v => (v == null || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
   const fmtRpm = v => (Number.isInteger(v) ? String(v) : v.toFixed(1));
   const setText = (node, text) => {
@@ -2814,6 +2843,7 @@
   const routeCache = new Map();    // callsign -> { at, state, data }
   let routeSeq = 0;
   let cardPrevHex = "";
+  const ACCORDIONS = [];
   let cardToastTimer = 0;
   let lastSelectedFocusHex = "";
   const trackLoading = new Set();
@@ -2825,6 +2855,7 @@
   let pendingSelectUntil = Date.now() + 30000;
   let sweepTotal = -Math.PI / 2;   // radians, monotonically increasing
   let prevSweep = sweepTotal;
+  let sweepClock = 0;              // last animation timestamp folded into sweepTotal
   let w = 0, h = 0, dpr = 1;
   let baseCanvas = null;
   let baseKey = "";
@@ -2904,9 +2935,16 @@
 
   const D2R = Math.PI / 180;
   const norm2pi = a => ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  const PAINT_FADE_MS = 80;
   const fade = (paintedAt, now) => {
     const f = (now - paintedAt) / (SWEEP_SEC * 1000);
     return f >= 1 ? 0 : (1 - f) ** 2.2;
+  };
+  // Scope paint: hidden until the sweep clears the contact, then a short
+  // phosphor fade-in instead of an instant full-brightness blip.
+  const paintAlpha = (c, now) => {
+    const reveal = Math.min(1, (now - c.paintedAt) / PAINT_FADE_MS);
+    return reveal * fade(c.paintedAt, now);
   };
   const easeOutBack = t => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2;
 
@@ -3355,10 +3393,6 @@
       const old = contacts.get(hex);
       const c = old || { hex, paintedAt: -1e9, firstSeen: now };
       if (!old) {
-        const stagger = (parseInt(hex.slice(-2), 16) / 255) * 700;
-        c.enterAt = now + stagger;
-        c.pingAt = c.enterAt;
-        c.paintedAt = now;
         c.samples = [];
       } else if (!c.samples) {
         c.samples = [];
@@ -3414,7 +3448,7 @@
       const sampleAlt = ground ? 0 : c.alt;
       const lastSample = c.samples[c.samples.length - 1];
       if (sampleAlt != null && (!lastSample || now - lastSample.t > Math.max(5000, POLL_MS * 0.7))) {
-        c.samples.push({ t: now, alt: sampleAlt, distNm: c.distNm, gs: c.gs, track: c.track });
+        c.samples.push({ t: now, alt: sampleAlt, distNm: c.distNm, gs: c.gs, track: c.track, lat: c.lat, lon: c.lon });
         if (c.samples.length > 120) c.samples.shift();
       }
       contacts.set(hex, c);
@@ -3846,6 +3880,11 @@
       else if (c.history === "loading") note = "LOADING";
       else if (samplePts.length === 0) note = "NO HISTORY";
       setText(el.selProfileNote, note);
+      setText(el.selHistoryMeta, note === "NO HISTORY" ? "NO TRACK DATA" : note);
+      setText(el.selHistMax, "\u2014");
+      setText(el.selHistSpan, "\u2014");
+      setText(el.selHistDist, "\u2014");
+      el.selMini.setAttribute("hidden", "");
       setText(el.selProfileMax, "\u2014");
       setText(el.selProfileMin, "\u2014");
       setText(el.selProfileT0, "");
@@ -3887,7 +3926,22 @@
     setText(el.selProfileT1, spanMin >= 4 ? `-${Math.round(spanMin / 2)}` : "");
     setText(el.selProfileT2, "NOW");
     const selInRange = c.navAlt != null && c.navAlt >= min && c.navAlt <= max;
-    setText(el.selProfileNote, `${fromTrack ? "OPENSKY" : "LOCAL"} \u00b7 ${spanLabel} MIN \u00b7 ${pts.length} PTS \u00b7 ${unitSys().altLabel}${selInRange ? ` \u00b7 SEL ${fmtAltShort(c.navAlt)}` : ""}`);
+    const sourceLabel = fromTrack ? "OPENSKY" : "LOCAL";
+    setText(el.selProfileNote, `${spanLabel} MIN \u00b7 ${sourceLabel}`);
+    setText(el.selHistoryMeta,
+      `${sourceLabel} \u00b7 ${spanLabel} MIN \u00b7 ${pts.length} PTS \u00b7 ${unitSys().altLabel}` +
+      (selInRange ? ` \u00b7 SEL ${fmtAltShort(c.navAlt)}` : ""));
+    const mini = pts.map((p, i) => {
+      const mx = 1 + (i / Math.max(1, pts.length - 1)) * 46;
+      const my = 12 - ((p.alt - min) / (max - min)) * 10;
+      return `${mx.toFixed(1)},${my.toFixed(1)}`;
+    }).join(" ");
+    el.selMiniLine.setAttribute("points", mini);
+    el.selMini.removeAttribute("hidden");
+    const stats = METRICS ? METRICS.profileStats(pts) : null;
+    setText(el.selHistMax, stats ? fmtAlt(stats.maxAlt) : "\u2014");
+    setText(el.selHistSpan, stats ? `${Math.max(1, Math.round(stats.spanMin))} MIN` : "\u2014");
+    setText(el.selHistDist, stats && stats.distanceNm != null ? fmtDist(stats.distanceNm) : "\u2014");
 
     if (selInRange) {
       const sy = y(c.navAlt);
@@ -4029,8 +4083,6 @@
     el.selRoute.hidden = false;
     setText(el.selOrigin, origin.icao || origin.iata || "----");
     setText(el.selDest, dest.icao || dest.iata || "----");
-    setText(el.selOriginCity, origin.city || origin.name || "\u2014");
-    setText(el.selDestCity, dest.city || dest.name || "\u2014");
     setText(el.selRouteAirline, data.airline && data.airline.name ? data.airline.name : "CALLSIGN ROUTE");
     const nm = METRICS
       ? METRICS.routeDistanceNm(
@@ -4039,9 +4091,7 @@
       )
       : null;
     setText(el.selRouteDist, nm != null ? fmtDist(nm) : "\u2014");
-    setText(el.selRouteNote, "ADS-B DB");
     setText(el.selDataRoute, "ADS-B DB");
-    el.selRouteNote.title = "Callsign route from adsbdb. Not a live clearance.";
     el.selOrigin.title = origin.name || "";
     el.selDest.title = dest.name || "";
     el.selRouteAirline.title = data.airline && data.airline.name ? data.airline.name : "";
@@ -4099,29 +4149,77 @@
     if (node) node.textContent = value == null || value === "" ? "\u2014" : String(value);
   }
 
+  function setAccordion(btn, panel, open) {
+    if (!btn || !panel) return;
+    const section = btn.closest(".acc");
+    if (section) section.classList.toggle("open", open);
+    btn.setAttribute("aria-expanded", String(open));
+    panel.toggleAttribute("inert", !open);
+    if (open) {
+      panel.removeAttribute("aria-hidden");
+    } else {
+      if (panel.contains(document.activeElement)) btn.focus();
+      panel.setAttribute("aria-hidden", "true");
+    }
+  }
+
+  function resetAccordions() {
+    for (const { btn, panel } of ACCORDIONS) {
+      const section = btn.closest(".acc");
+      if (section) {
+        section.classList.add("no-anim");
+        section.classList.remove("open");
+      }
+      btn.setAttribute("aria-expanded", "false");
+      panel.setAttribute("inert", "");
+      panel.setAttribute("aria-hidden", "true");
+    }
+    requestAnimationFrame(() => {
+      for (const { btn } of ACCORDIONS) btn.closest(".acc")?.classList.remove("no-anim");
+    });
+  }
+
+  function bindAccordions() {
+    const pairs = [
+      [el.histToggle, el.histBody],
+      [el.acToggle, el.acBody],
+      [el.dataToggle, el.dataBody],
+    ].filter(([btn, panel]) => btn && panel);
+    for (const [btn, panel] of pairs) {
+      ACCORDIONS.push({ btn, panel });
+      panel.setAttribute("inert", "");
+      panel.setAttribute("aria-hidden", "true");
+      btn.addEventListener("click", () => {
+        const open = btn.getAttribute("aria-expanded") !== "true";
+        if (open) {
+          for (const other of ACCORDIONS) {
+            if (other.btn !== btn) setAccordion(other.btn, other.panel, false);
+          }
+        }
+        setAccordion(btn, panel, open);
+      });
+    }
+  }
+
   function renderContactCard(c) {
     if (cardPrevHex !== c.hex) {
       cardPrevHex = c.hex;
-      el.selDataDetails.hidden = true;
-      el.selDataToggle.setAttribute("aria-expanded", "false");
+      resetAccordions();
     }
+    const now = Date.now();
+    const units = unitSys();
     setText(el.selFlight, c.flight);
     setText(el.selType, contactType(c));
     setText(el.selHex, c.hex.toUpperCase());
     const kind = c.kind || RADAR_ICONS.classFor(c);
     const airframe = RADAR_ICONS.labelFor(kind);
-    setText(el.selClass, airframe);
     paintAirframe(el.selShape, kind);
     renderBadges(c);
 
     const apt = METRICS ? METRICS.nearestAirport(c, airports) : null;
-    const phase = METRICS ? METRICS.phase(c, apt) : { id: "level", label: "LEVEL", icon: "level" };
-    const phaseIcon = { taxi: "ground", ground: "ground", approach: "runway", climb: "vs", descend: "vs", level: "phase" }[phase.id] || "phase";
-    const phaseUse = el.selPhaseIcon.querySelector("use");
-    if (phaseUse) phaseUse.setAttribute("href", `#ci-${phaseIcon}`);
-    el.selPhaseIcon.classList.toggle("descend", phase.id === "descend");
+    const phase = METRICS ? METRICS.phase(c, apt) : { id: "level", label: "LEVEL" };
     setText(el.selPhase, phase.label);
-    let phaseSub = vsText(c);
+    let phaseSub = c.vs != null ? vsText(c) : "\u2014";
     if (phase.id === "approach" && apt && apt.runway) phaseSub = `RWY ${apt.runway.id.split("/")[0]}`;
     else if (c.ground) phaseSub = c.gs != null ? fmtSpeed(c.gs) : "ON GROUND";
     else if ((phase.id === "climb" || phase.id === "descend") && c.navAlt != null && c.alt != null &&
@@ -4150,32 +4248,18 @@
     }
     setText(el.selTrend, trendText);
     setText(el.selTrendSub, trendSub);
-    el.selTrendIcon.classList.toggle("opening", trendText === "OPENING");
-
-    if (c.ground) {
-      setText(el.selEtaLabel, "TO STN");
-      setText(el.selEta, "\u2014");
-      setText(el.selEtaSub, "ON GROUND");
-    } else if (motion && motion.etaMin != null && motion.etaMin <= 60) {
-      setText(el.selEtaLabel, "TO STN");
-      setText(el.selEta, METRICS.formatEta(motion.etaMin));
-      setText(el.selEtaSub, "OVERHEAD");
-    } else if (motion && motion.cpaNm != null) {
-      setText(el.selEtaLabel, "CPA");
-      setText(el.selEta, fmtDist(motion.cpaNm));
-      setText(el.selEtaSub, `IN ${METRICS.formatEta(motion.cpaMin)}`);
-    } else {
-      setText(el.selEtaLabel, "TO STN");
-      setText(el.selEta, "\u2014");
-      setText(el.selEtaSub, "NO VECTOR");
-    }
 
     if (apt) {
       setText(el.selAirport, apt.code || "\u2014");
-      let airportSub = `${fmtDist(apt.nm)} ${compass(apt.bearing)}`;
-      if (apt.runway && apt.runway.aligned) {
-        const rw = apt.runway.id.split("/")[0];
-        airportSub = tier === "phone-land" ? `FINAL ${rw}` : `${fmtDist(apt.runway.thresholdNm)} FINAL ${rw}`;
+      const finalRunway = apt.runway && apt.runway.aligned;
+      const compactAirport = tier === "micro";
+      let airportSub = finalRunway
+        ? `FINAL ${apt.runway.id.split("/")[0]}`
+        : `${fmtDist(apt.nm)} ${compass(apt.bearing)}`;
+      if (!finalRunway && !compactAirport && motion && motion.etaMin != null && motion.etaMin <= 60) {
+        airportSub = `${fmtDist(apt.nm)} \u00b7 OVH ${METRICS.formatEta(motion.etaMin).replace(" MIN", "M")}`;
+      } else if (!finalRunway && !compactAirport && motion && motion.cpaNm != null && rate != null && rate < -2) {
+        airportSub = `${fmtDist(apt.nm)} \u00b7 CPA ${fmtDist(motion.cpaNm)}`;
       }
       setText(el.selAirportSub, airportSub);
       el.selAirport.title = apt.name || "";
@@ -4193,21 +4277,34 @@
     setText(el.selStateText, alert ? "ALERT" : stale ? "STALE" : "LIVE");
     el.selState.title = `Position ${ageS}s old${c.msgAge != null ? `, message ${Math.round(c.msgAge)}s old` : ""}`;
 
-    setCardValue(el.selDist, fmtDist(c.distNm), "Distance");
-    setCardValue(el.selAlt, altText(c), "Altitude");
-    setCardValue(el.selGs, c.gs != null ? fmtSpeed(c.gs) : "\u2014", "Ground speed");
-    setCardValue(el.selVs, vsText(c), "Vertical rate");
-    setCardValue(el.selBrg, `${compass(c.bearing)} ${String(Math.round(c.bearing)).padStart(3, "0")}\u00b0`, "Bearing");
-    setCardValue(el.selSquawk, c.squawk || "\u2014", "Squawk");
-    setCardValue(el.selTrack, c.track != null ? `${String(Math.round(c.track)).padStart(3, "0")}\u00b0` : "\u2014", "Track");
-    setCardValue(el.selAge, `${ageS}s`, "Position age");
+    setText(el.selDistLabel, `DIST ${units.distLabel}`);
+    setText(el.selAltLabel, `ALT ${units.altLabel}`);
+    setText(el.selGsLabel, `GS ${units.speedLabel}`);
+    const distValue = fmtDistValue(c.distNm);
+    const altValue = c.ground ? "GND" : c.alt != null ? fmtAltValue(c.alt) : "\u2014";
+    const gsValue = c.gs != null ? fmtSpeedValue(c.gs) : "\u2014";
+    const vsValue = c.vs == null ? "\u2014" : Math.abs(c.vs) < 100 ? "LEVEL" : fmtVsValue(c.vs);
+    setText(el.selVsLabel, vsValue === "LEVEL" ? "VS" : `VS ${units.vsLabel}`);
+    setCardValue(el.selDist, distValue);
+    setCardValue(el.selAlt, altValue);
+    setCardValue(el.selGs, gsValue);
+    setCardValue(el.selVs, vsValue);
+    el.selDist.parentElement.setAttribute("aria-label", `Distance ${distValue} ${units.distLabel}`);
+    el.selAlt.parentElement.setAttribute("aria-label", `Altitude ${altValue === "GND" ? "ground" : `${altValue} ${units.altLabel}`}`);
+    el.selGs.parentElement.setAttribute("aria-label", `Ground speed ${gsValue === "\u2014" ? "not available" : `${gsValue} ${units.speedLabel}`}`);
+    el.selVs.parentElement.setAttribute("aria-label", `Vertical rate ${vsValue === "LEVEL" ? "level" : vsValue === "\u2014" ? "not available" : `${vsValue} ${units.vsLabel}`}`);
     const vsDir = c.vs == null || Math.abs(c.vs) < 300 ? "" : c.vs > 0 ? "up" : "down";
-    el.selAltDir.className = "stat-dir" + (vsDir ? ` ${vsDir}` : "");
+    el.selAltDir.className = "vital-dir" + (vsDir ? ` ${vsDir}` : "");
     el.selAlt.title = c.altGeom != null ? `BARO ${altText(c)} \u00b7 GEOM ${fmtAlt(c.altGeom)}` : "BAROMETRIC ALTITUDE";
-    el.selGs.title = "GROUND SPEED";
+    setCardValue(el.selBrg, `${compass(c.bearing)} ${String(Math.round(c.bearing)).padStart(3, "0")}\u00b0`);
+    setCardValue(el.selTrack, c.track != null ? `${String(Math.round(c.track)).padStart(3, "0")}\u00b0` : "\u2014");
+    setCardValue(el.selSquawk, c.squawk || "\u2014");
+    setCardValue(el.selAge, `${ageS}s`);
+    el.selBrg.title = "BEARING";
+    el.selTrack.title = "TRACK";
+    el.selSquawk.title = "SQUAWK";
     el.selAge.title = "POSITION AGE";
 
-    const now = Date.now();
     const scheduled = nextPollAt > 0;
     const remainMs = scheduled ? Math.max(0, nextPollAt - now) : 0;
     const cycleElapsed = scheduled ? Math.min(pollDelayMs, Math.max(0, pollDelayMs - remainMs)) : 0;
@@ -4260,17 +4357,20 @@
     const built = METRICS ? METRICS.aircraftAge(c.year, now) : null;
     const builtText = built ? `${built.year} \u00b7 ${built.age} YRS` : "\u2014";
     const category = categoryLabel(c) || (c.category ? c.category.toUpperCase() : "\u2014");
+    const wake = info && info[1] ? info[1] : "";
+    setText(el.selClass, airframe);
     setText(el.selModel, model);
     setText(el.selOperator, operator);
     renderOperatorLogo(operatorLogoCodeFor(c));
     setText(el.selCountry, country);
     renderCountryFlag(countryIso);
-    setText(el.selWake, info && info[1] ? info[1] : "\u2014");
+    setText(el.selWake, wake || "\u2014");
     const engineText = engineLabel(c) || "\u2014";
     setText(el.selEngines, engineText);
     renderEngineIcon(engineKindFor(c));
     setText(el.selBuilt, builtText);
     setText(el.selCategory, category);
+    setText(el.selAircraftSummary, [model !== "\u2014" ? model : airframe, wake].filter(Boolean).join(" \u00b7 ") || "\u2014");
     el.selModel.title = model;
     el.selOperator.title = operator;
     el.selCountry.title = country;
@@ -4284,13 +4384,12 @@
     const source = METRICS ? METRICS.sourceInfo(c) : { label: "UNKNOWN" };
     const accuracy = METRICS ? METRICS.accuracyInfo(c) : { label: "UNKNOWN", detail: "" };
     const signal = c.rssi != null ? `${Math.round(c.rssi)} dBFS` : "";
-    const signalShort = c.rssi != null ? `${Math.round(c.rssi)} dB` : "";
     const msgAge = c.msgAge != null && METRICS ? METRICS.formatAge(c.msgAge) : "";
-    const dataSummary = `DATA \u00b7 ${[source.label, accuracy.label, signalShort, msgAge].filter(Boolean).join(" \u00b7 ")}`;
-    setText(el.selDataSummary, dataSummary);
-    el.selDataToggle.setAttribute("aria-label", `Data quality: ${source.label}, accuracy ${accuracy.label}, signal ${signal || "not available"}, message age ${msgAge || "not available"}`);
+    const dataSummary = [source.label, accuracy.label, msgAge].filter(Boolean).join(" \u00b7 ");
+    setText(el.selDataSummary, dataSummary || "\u2014");
+    el.dataToggle.setAttribute("aria-label", `Data quality: ${source.label}, accuracy ${accuracy.label}, signal ${signal || "not available"}, message age ${msgAge || "not available"}`);
     setData(el.selDataSource, `${source.label}${c.version ? ` v${c.version}` : ""}`);
-    setData(el.selDataAccuracy, accuracy.detail || accuracy.label);
+    setData(el.selDataAccuracy, accuracy.label);
     setData(el.selDataSignal, signal);
     setData(el.selDataMessages, c.messages != null ? fmtInt(c.messages) : "");
     setData(el.selDataSeen, msgAge);
@@ -4299,6 +4398,7 @@
     setData(el.selDataNacP, c.nacP);
     setData(el.selDataNacV, c.nacV);
     setData(el.selDataSil, c.sil);
+    setData(el.selDataSilType, c.silType ? c.silType.toUpperCase() : "");
     setData(el.selDataSda, c.sda);
     setData(el.selDataGva, c.gva);
     setData(el.selDataVersion, c.version ? `v${c.version}` : "");
@@ -4388,12 +4488,7 @@
     renderTraffic(true);
   }
   el.selFixWrap.addEventListener("click", refreshNow);
-
-  el.selDataToggle.addEventListener("click", () => {
-    const open = el.selDataToggle.getAttribute("aria-expanded") === "true";
-    el.selDataToggle.setAttribute("aria-expanded", String(!open));
-    el.selDataDetails.hidden = open;
-  });
+  bindAccordions();
 
   async function copyText(text) {
     if (!text) return false;
@@ -4605,6 +4700,8 @@
     const restoreHex = selected || lastSelectedFocusHex;
     selected = null;
     lastSelectedFocusHex = "";
+    cardPrevHex = "";
+    resetAccordions();
     if (persist) setUrlHex(null);
     renderTraffic(true);
     setText(el.selectionAnnounce, "Selection cleared.");
@@ -4956,8 +5053,7 @@
     }
 
     // nearest track marker
-    if (nearest && now >= (nearest.enterAt || 0) &&
-        (noMotion || tierCfg.labels === "min" || fade(nearest.paintedAt, now) > 0.05)) {
+    if (nearest && (noMotion || paintAlpha(nearest, now) > 0.05)) {
       const b = nearest.bearing * D2R;
       const px = cx + Math.cos(b - Math.PI / 2) * (R * nearest.distNm) / rangeNm;
       const py = cy + Math.sin(b - Math.PI / 2) * (R * nearest.distNm) / rangeNm;
@@ -4979,12 +5075,11 @@
     let pingBudget = 3;
     for (const c of contacts.values()) {
       if (c.distNm == null || c.distNm > rangeNm) continue;
-      if (now < (c.enterAt || 0) && selected !== c.hex) continue;
-      const enterT = Math.min(1, Math.max(0, (now - (c.enterAt || 0)) / 620));
-      const fresh = !noMotion && enterT < 1;
-      const keyContact = selected === c.hex || c === nearest;
-      const alpha = keyContact || fresh || noMotion ? 1 : fade(c.paintedAt, now);
+      const alpha = noMotion ? 1 : paintAlpha(c, now);
       if (alpha < 0.04) continue;
+      const enterT = c.enterAt == null ? 1
+        : Math.min(1, Math.max(0, (now - c.enterAt) / 620));
+      const fresh = !noMotion && enterT < 1;
       const px = c.sx;
       const py = c.sy;
       if (px < -20 || px > w + 20 || py < -20 || py > h + 20) continue;
@@ -5129,10 +5224,15 @@
     if (noMotion) {
       sweepTotal = -Math.PI / 2;
       prevSweep = sweepTotal;
+      sweepClock = t;
     } else {
-      sweepTotal = -Math.PI / 2 + (t / 1000) * ((Math.PI * 2) / SWEEP_SEC);
+      // advance in clamped steps so a pause, hidden tab, or stalled frame can
+      // never teleport the beam past contacts without painting them
+      const dt = sweepClock ? Math.min(250, Math.max(0, t - sweepClock)) : 0;
+      sweepClock = t;
+      sweepTotal += (dt / 1000) * ((Math.PI * 2) / SWEEP_SEC);
 
-      // paint blips only after the beam has cleared the whole icon
+      // paint blips only after the beam has cleared the whole icon footprint
       const a0 = norm2pi(prevSweep);
       const a1 = norm2pi(sweepTotal);
       const ccx = view.cx;
@@ -5140,12 +5240,16 @@
       for (const c of contacts.values()) {
         if (c.bearing == null) continue;
         const rpx = c.sx == null ? 0 : Math.hypot(c.sx - ccx, c.sy - ccy);
-        const half = rpx > 1 ? Math.atan2(11, Math.max(10, rpx)) : 0;
+        // half-angle subtended by the icon plus its stroke/glow
+        const iconR = scopeIconSize(c) * 0.72 + 2;
+        const half = c.sx == null ? 0
+          : rpx > iconR ? Math.asin(iconR / rpx) : Math.PI / 2;
         const target = norm2pi(c.bearing * D2R - Math.PI / 2 + half);
         const hit = a1 >= a0 ? (target >= a0 && target < a1) : (target >= a0 || target < a1);
         if (hit) {
           c.paintedAt = wall;
           c.hitAt = wall;
+          if (c.enterAt == null) c.enterAt = wall;
         }
       }
       prevSweep = sweepTotal;
