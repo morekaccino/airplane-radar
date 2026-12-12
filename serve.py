@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Serve index.html and proxy the ADS-B, history and airport data (stdlib only).
+"""Serve index.html and proxy the ADS-B, history, route, airport, and place data.
 
 Run:  python serve.py
 Then: http://127.0.0.1:8000
@@ -42,6 +42,13 @@ PLACE_LAST = 0.0
 
 CACHE_TTL = 4.0
 CACHE = {}
+
+ROUTE_URL = "https://api.adsbdb.com/v0/callsign/{callsign}"
+ROUTE_TTL = 21600.0
+ROUTE_NEG_TTL = 600.0
+ROUTE_LOCK = threading.Lock()
+ROUTE_CACHE = {}
+CALLSIGN_RE = re.compile(r"^[A-Z0-9]{2,8}$")
 
 
 def int_field(value):
@@ -156,6 +163,120 @@ def load_airports():
         return records
 
 
+def validate_callsign(value):
+    callsign = str(value or "").strip().upper()
+    return callsign if CALLSIGN_RE.fullmatch(callsign) else ""
+
+
+def compact_airport(obj):
+    if not isinstance(obj, dict):
+        return None
+    try:
+        lat = float(obj.get("latitude"))
+    except (TypeError, ValueError):
+        lat = None
+    try:
+        lon = float(obj.get("longitude"))
+    except (TypeError, ValueError):
+        lon = None
+    return {
+        "icao": obj.get("icao_code") or "",
+        "iata": obj.get("iata_code") or "",
+        "name": obj.get("name") or "",
+        "city": obj.get("municipality") or "",
+        "country": obj.get("country_name") or "",
+        "lat": lat,
+        "lon": lon,
+    }
+
+
+def parse_route(payload, callsign):
+    if not isinstance(payload, dict):
+        return None
+    response = payload.get("response")
+    if not isinstance(response, dict):
+        return None
+    flightroute = response.get("flightroute")
+    if not isinstance(flightroute, dict):
+        return None
+    airline = flightroute.get("airline")
+    if not isinstance(airline, dict):
+        airline = {}
+    origin = compact_airport(flightroute.get("origin"))
+    destination = compact_airport(flightroute.get("destination"))
+    if not origin or not destination:
+        return None
+    return {
+        "ok": True,
+        "callsign": validate_callsign(flightroute.get("callsign")) or callsign,
+        "airline": {
+            "name": airline.get("name") or "",
+            "icao": airline.get("icao") or "",
+            "iata": airline.get("iata") or "",
+            "country": airline.get("country") or "",
+        },
+        "origin": origin,
+        "destination": destination,
+        "updated": int(time.time()),
+    }
+
+
+def fetch_route(callsign):
+    now = time.time()
+    hit = ROUTE_CACHE.get(callsign)
+    if hit and hit[0] > now:
+        return hit[1], hit[2]
+
+    with ROUTE_LOCK:
+        hit = ROUTE_CACHE.get(callsign)
+        if hit and hit[0] > now:
+            return hit[1], hit[2]
+
+        req = urllib.request.Request(
+            ROUTE_URL.format(callsign=callsign),
+            headers={"User-Agent": "airplane-radar/1.0 (+https://github.com/morekaccino/airplane-radar)"},
+        )
+        ttl = 0.0
+        try:
+            with urllib.request.urlopen(req, timeout=10) as upstream:
+                raw = upstream.read()
+                status = upstream.status
+        except urllib.error.HTTPError as err:
+            raw = err.read()
+            status = err.code
+        except Exception:  # noqa: BLE001 - report lookup failure as 502
+            raw = b""
+            status = 502
+
+        if status == 200:
+            try:
+                parsed = parse_route(json.loads(raw.decode("utf-8")), callsign)
+            except ValueError:
+                parsed = None
+            if parsed is None:
+                status = 404
+                body = b'{"ok":false,"error":"route not found"}'
+                ttl = ROUTE_NEG_TTL
+            else:
+                body = json.dumps(parsed, separators=(",", ":")).encode()
+                ttl = ROUTE_TTL
+        elif status == 404:
+            body = b'{"ok":false,"error":"route not found"}'
+            ttl = ROUTE_NEG_TTL
+        elif status == 429:
+            body = b'{"ok":false,"error":"rate limited"}'
+            ttl = 60.0
+        else:
+            status = 502
+            body = b'{"ok":false,"error":"route lookup failed"}'
+
+        if ttl > 0:
+            if len(ROUTE_CACHE) > 500:
+                ROUTE_CACHE.clear()
+            ROUTE_CACHE[callsign] = (now + ttl, status, body)
+        return status, body
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
@@ -163,6 +284,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/health":
             return self.reply(200, b'{"ok":true}')
+        if self.path.startswith("/route/"):
+            callsign = validate_callsign(
+                urllib.parse.unquote(self.path[len("/route/"):].split("?")[0])
+            )
+            if not callsign:
+                return self.reply(400, b'{"ok":false,"error":"bad callsign"}')
+            status, body = fetch_route(callsign)
+            headers = {"Retry-After": "60"} if status == 429 else None
+            cache = "public, max-age=600" if status in (200, 404) else "no-store"
+            return self.reply(
+                status, body, headers, cache_control=cache
+            )
         if self.path.startswith("/api/"):
             target_path = self.path[len("/api"):]
             parsed = urllib.parse.urlsplit(target_path)
@@ -322,10 +455,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Cache-Control", "no-cache")
         super().end_headers()
 
-    def reply(self, status, body, headers=None):
+    def reply(self, status, body, headers=None, cache_control="no-store"):
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache_control)
         self._cache_control_sent = True
         for name, value in (headers or {}).items():
             self.send_header(name, value)

@@ -273,50 +273,109 @@ When data is limited or unavailable, use `TRAFFIC UNAVAILABLE`, not
 
 ### 5.5 Selected aircraft dossier
 
-The card is a floating panel, not a modal. It replaces the console or sits in
-the rail.
+The card is a floating instrument panel, not a modal. It replaces the console
+or sits in the rail. One sticky header. Then a fixed reading order: identity,
+airframe, context, telemetry, route, altitude, details, data, footer.
 
-Contents:
+Header:
 
-- Flight and type/registration.
-- Airframe class and top-down silhouette, nose up.
-- Operator, country, wake, category, emergency chips.
-- The operator value carries a 16.5 px airline mark with no background tile.
-  Marks use the same two green tones as the flag. Carriers with no square mark
-  use a three-letter monogram. Missing marks hide and leave the operator name.
-  The mark table loads asynchronously, so the card never waits for it.
-- 8 statistics: distance, altitude, GS, VS, bearing, squawk, track, fix age.
-- Altitude profile from local samples.
-- Aircraft model, operator, country, wake, engines, hex.
-- The country value carries a 16.5 px local SVG flag, tinted to two green
-  shades. The flag is decorative; the country name carries the meaning.
-- The engine value carries a 16.5 px two-tone icon for jet, turboprop, piston,
-  or electric. The icon uses the same two green tones as the flag.
-- At 200% text the details grid becomes one column so country and operator
-  names stay readable.
-- First seen and history state.
+- State dot and word: `LIVE`, `STALE`, or `ALERT`. Hex follows on the right.
+- Callsign, then type and registration.
+- Chips carry state only: emergency, alert, ident, ground, military, cargo,
+  private, limited. Country, wake, and category live in details.
+- Refresh countdown and close, each 44 px. Copy and share sit in the footer.
+
+Airframe:
+
+- Class, model, and top-down silhouette, nose up.
+- Silhouette 64 px by default, 88 px on tablet, 64 px on desktop and wide,
+  52 px on tablet-land and phone-land, 48 px at 200% text.
+- The silhouette is a vector path from `icons/aircraft-shapes.js`. Body is an
+  opaque three-stop green gradient with a signal outline. Structural detail
+  appears above 30 px.
+
+Context strip:
+
+- Four cells: `PHASE`, `TREND`, `TO STN` or `CPA`, `NEAREST`.
+- 2x2 below 420 px of card width. 4x1 at 420 px and above.
+- Phone-land uses a compact 4x1 strip with the icon in the cell corner.
+- Phase: taxi, ground, approach, climb, descent, level. Sub shows vertical
+  rate, or the runway on approach.
+- Trend: closing, opening, steady. Sub shows the range rate.
+- ETA shows overhead time. When the target is opening, the label becomes
+  `CPA` and the value is closest approach distance, with time as the sub.
+- Nearest shows airport code and distance/bearing, or final runway distance.
+- Phone-land uses a compact 4x1 strip with the icon in the cell corner.
+- Icons reinforce the labels; the words carry the meaning.
+
+Telemetry:
+
+- 8 stats: distance, altitude with trend arrow, ground speed, vertical speed,
+  bearing, squawk, track, and position age.
+- Four columns when the card content box is at least 300 px. Two columns below.
+- Type scale: labels 10 px on phone, 11 px on tablet, 12 px on laptop, desktop,
+  and wide. Values 11 px in 4-column phone and tablet-land grids, 12 px on
+  tablet, laptop, and desktop, 13 px on wide. Section notes and profile axes
+  follow the label step.
+- Units follow the range unit:
+  `NM` uses feet, knots, feet per minute.
+  `KM` uses meters, km/h, meters per second.
+  `MI` uses feet, mph, feet per minute.
+
+Route:
+
+- Callsign route from adsbdb: origin and destination codes, city, airline, and
+  great-circle distance.
+- Hidden when unavailable. Section note `ADS-B DB`.
+- The route is callsign context, not a live clearance. The section title says so.
+- Server caches successful routes for six hours, misses for ten minutes, and
+  429 responses for one minute.
+
+Altitude:
+
+- 20-minute OpenSky track when present, local poll samples otherwise.
+- Area fill, min/max labels, time ticks, current dot, and an amber dashed
+  selected-altitude line when MCP altitude falls inside the plotted range.
+- Note shows source, span, points, unit, and selected altitude. Chart is 56 px
+  tall.
+- At 200% text the profile hides.
+
+Details:
+
+- Operator with airline mark, country with flag, wake, engines with two-tone
+  icon, build year and age, ICAO category.
+- Operator and country span both columns. Other rows use two columns.
+- At 200% text the grid becomes one column.
+
+Data disclosure:
+
+- Always-visible summary, prefixed `DATA`: source, accuracy, signal, message
+  age.
+- Expands to source and version, NIC, RC, NACp, NACv, SIL, SDA, GVA, QNH,
+  MCP altitude, geometric altitude, selected heading, IAS, TAS, Mach, first
+  position, and route source.
+- Collapsed by default. Resets when the selected aircraft changes.
+
+Footer:
+
+- `TRACKED` time, track source, and refresh result.
+- Copy summary and copy link, 44 px touch targets.
 
 Responsive behavior:
 
-- Phone: bottom card, max `min(60dvh, 480px)`, internal scroll.
-- Tablet: max `min(50dvh, 420px)`.
-- Laptop no-console: max `min(64dvh, 520px)`.
-- Rail: max height from viewport, internal scroll.
-- Tablet-land 130 px rail: hide profile, chips, and refresh ring. Use one-column
-  details. Keep a 46 px silhouette, close button, and core stats visible.
-- Phone-land rail: hide the airframe label, chips, and profile. Keep a 40 px
-  silhouette and the core stats visible.
-- Desktop and wide rail: use a 96 px silhouette. The traffic preview uses 112 px
-  on desktop and 120 px on wide screens. The extra size reveals the gradient
-  body and structural engine detail.
-- Entrance: 200 ms fade and 8 px rise. Respect reduced motion.
-
-The silhouette is a vector path from `icons/aircraft-shapes.js`. The body is an
-opaque three-stop green gradient with a signal outline. Structural detail
-(engine fans, rotors, struts) appears above 30 px. Cabin windows, doors, and
-panel lines are omitted. Propellers use a compact spinner cone. The class label
-uses `--font-data` at 11 px. On a short rail, the silhouette remains but its
-label hides so the statistics stay above the scroll line.
+- Phone: bottom card, `min(66dvh, 560px)`, internal scroll.
+- Tablet: 520 px wide, `min(50dvh, 480px)`.
+- Laptop no-console: 350 px wide, `min(78dvh, 760px)`.
+- Rail: full height from the header to 24 px above the bottom.
+- Tablet-land: 320 px overlay. Stats use two columns; details use two.
+- Phone-land: 320 px overlay, airframe hidden, 4x1 context, 4-column stats,
+  profile hidden. The first screen shows header, context, and stats.
+- Desktop rail 360 px. Wide rail 380 px. Laptop no-console 350 px.
+- 200% text: card widens to 440 px where space allows, context and stats use
+  two columns, profile and route hide, details and data use one column,
+  context subs hide, and the identity lines wrap instead of truncating.
+- Entrance: 200 ms fade and 8 px rise. Card scroll returns to top on a new
+  selection. Respect reduced motion.
 
 ### 5.6 Settings dialog
 
@@ -490,6 +549,7 @@ Rules:
 
 - `api/` from adsb.fi, polled every 10 seconds by default.
 - `track/` from OpenSky, cached 120 seconds.
+- `route/` from adsbdb, cached six hours for hits, ten minutes for misses.
 - `airports/` from OurAirports, cached by the server.
 - `place/` from Nominatim.
 
@@ -523,10 +583,15 @@ Derivation:
    registration.
 5. Engines: engine code such as `L2J` means landplane, 2 engines, jet. The
    kind selects the label and the two-tone icon.
-6. Emergency: 7500, 7600, 7700 squawks.
-7. Altitude profile: local samples, cap 36.
-8. Fix age: `Date.now() - fixAt` for the FIX statistic. The refresh ring
-   follows the scheduled poll, not fix age.
+6. Emergency: feed `emergency`, `alert`, and `spi`, then 7500, 7600, 7700.
+7. Phase, trend, and CPA: derived from altitude, vertical rate, ground speed,
+   track, and local distance samples.
+8. Altitude profile: OpenSky track altitude when present, local samples
+   otherwise. Cap the plotted points at 96.
+9. Nearest airport and runway: local OurAirports runways. Alignment requires
+   15 degrees or less and 15 NM or less to the threshold.
+10. Position age and tracked time: `fixAt` and `firstSeen`. `firstSeen` is page
+    session time, so the card labels it `TRACKED`.
 
 Licenses:
 
@@ -540,7 +605,11 @@ Licenses:
   trademarks of their owners. The icon sources state no license.
 - OpenStreetMap place data, ODbL.
 - OurAirports, public domain.
+- adsbdb callsign routes, used through the public API. Flight-route data is the
+  work of David Taylor, Edinburgh, and Jim Mason, Glasgow. It is not
+  redistributed as a database.
 - Airframe silhouettes, original vector work for this project.
+- Card icon sprite, original vector work for this project.
 
 ### State
 

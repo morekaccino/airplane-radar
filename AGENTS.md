@@ -145,18 +145,35 @@ The tier function is `window.radarTierFor(w, h)` in `index.html`.
 
 ### Selected aircraft
 
-The selected card is a dossier, not a tooltip:
+The selected card is a dossier, not a tooltip. Reading order: identity,
+airframe, context, telemetry, route, altitude, details, data, footer.
 
-- Flight, type, registration, operator.
-- Country, wake category, category chip, emergency squawk chip.
-- Distance, altitude, ground speed, vertical rate, bearing, squawk, track,
-  fix age.
-- Altitude profile built from local samples.
-- Aircraft model, engine count/type, hex, first seen, history state.
-- Fit the card to the available rail or bottom space. Scroll internally when
-  needed. Never clip the close button.
-- On the 130 px tablet-land rail, hide the profile, chips, and refresh ring, and
-  keep a single-column details list.
+- Header: LIVE, STALE, or ALERT state; hex; flight, type, registration; state
+  chips only (emergency, alert, ident, ground, military, cargo, private,
+  limited); refresh and close.
+- Airframe class, model, and top-down silhouette.
+- Context strip: phase, closing/opening trend, ETA or closest approach, nearest
+  airport with runway alignment.
+- Distance, altitude with trend arrow, ground speed, vertical rate, bearing,
+  squawk, track, position age.
+- Callsign route from adsbdb: origin, destination, airline, great-circle
+  distance. Hide it when unavailable. Label it as context, not a clearance.
+- Altitude profile from the OpenSky track when available, local samples
+  otherwise. Show min/max, time, selected altitude, and source.
+- Operator, country, wake, engines, build year and age, category.
+- Data summary: source, accuracy, signal, message age. Expand for NIC, RC,
+  NACp, NACv, SIL, SDA, GVA, QNH, MCP altitude, geometric altitude, selected
+  heading, and route source.
+- Footer: tracked time, track source, copy summary, copy link.
+- Fit the card to the rail or bottom space. Scroll internally. Never clip the
+  close button. Reset card scroll and the data disclosure when the contact
+  changes.
+- Tablet-land and phone-land use a 320 px overlay rather than the 130 px rail.
+  Phone-land hides the airframe and profile and uses a 4x1 context strip.
+- Desktop rail 360 px, wide rail 380 px, laptop no-console 350 px. Tablet 520 px.
+- At 200% text, widen the card where space allows, collapse context and stats
+  to two columns, hide profile and route, and use one column for details and
+  data.
 
 ### Settings
 
@@ -243,6 +260,9 @@ Live data comes from the existing server routes:
 
 - `api/` from adsb.fi.
 - `track/` from OpenSky. Cache track data. A 404 means `NO HISTORY`.
+- `route/` from adsbdb. Cache hits for six hours, misses for ten minutes, and
+  429 for one minute. One request per callsign selection, never per poll or per
+  row.
 - `airports/` from OurAirports.
 - `place/` from Nominatim.
 
@@ -255,22 +275,35 @@ Static metadata is in `data.js`:
   CC0 1.0.
 - ICAO emitter categories are a static map.
 
+Callsign route data comes from adsbdb. It is callsign context, not a live
+clearance. Flight-route data is the work of David Taylor and Jim Mason; do not
+redistribute it as a database. Cache it in server memory only.
+
+Units follow the range unit: `NM` uses feet, knots, and feet per minute; `KM`
+uses meters, km/h, and meters per second; `MI` uses feet, mph, and feet per
+minute.
+
 Do not add services that require an API key, account, payment, or strict
-per-user rate limit. Do not add a new request per selected aircraft. Use the
-existing feed fields (`r`, `t`, `desc`, `ownOp`, `year`, `category`) and the
-static tables.
+per-user rate limit. Do not add a new request per poll, per row, or per feed
+refresh. The callsign route is the only per-selection lookup, and it is cached
+by the server. Use the existing feed fields (`r`, `t`, `desc`, `ownOp`, `year`,
+`category`) and the static tables.
 
 Handle upstream limits gracefully:
 
 - 429: show LIMITED, respect Retry-After, keep stale data visible.
 - Empty feed: show TRAFFIC UNAVAILABLE, not NO AIRCRAFT, when data is not live.
 - Track 404: show NO HISTORY.
+- Track 429: show TRACK LIMITED and keep the local altitude samples.
 - No aircraft: show NO AIRCRAFT IN RANGE.
 
 ## Implementation map
 
 - `index.html`: all CSS, markup, canvas drawing, state, and interactions.
 - `data.js`: static aircraft reference tables.
+- `card-metrics.js`: pure phase, trend, CPA, airport, age, source, profile helpers.
+- `card-icons.js`: 43-symbol card icon sprite and gallery loader.
+- `tests/card-metrics.test.cjs`: unit tests for the metrics module.
 - `tz.js`: timezone lookup.
 - `serve.py`: static server and upstream proxy.
 - `docs/DESIGN.md`: full design system and QA checklist.
@@ -285,7 +318,7 @@ Useful IDs and functions:
 - `TIERS`, `radarTierFor()`, `applyTier()`, `measure()`,
   `updateConsoleLayout()`.
 - `renderTraffic()`, `renderList()`, `renderContactCard()`,
-  `renderTrafficPreview()`.
+  `renderTrafficPreview()`, `renderRoute()`, `ensureRoute()`.
 - `showSettingsSection()`, `openPanel()`, `applySettings()`.
 - Local storage key: `airplane-radar-settings`.
 - Share URL params: `lat`, `lon`, `hex`, `r`.
@@ -296,14 +329,17 @@ Before claiming a UI change is complete:
 
 1. Run `node --check` on the extracted main script and on `data.js`.
 2. Run `git diff --check`. Keep `.html`, `.css`, and `.md` files LF.
-3. Test at 280x320, 320x568, 390x844, 768x1024, 844x390, 1024x768,
-   1366x768, 1920x1080, and 2560x1440 when the change affects layout.
+3. Test at 280x320, 320x568, 390x844, 768x1024, 844x390, 900x700,
+   1024x768, 1366x768, 1600x900, 1920x1080, and 2560x1440 when the change
+   affects layout.
 4. Test keyboard focus, selection, Escape, dialog trap, and focus restore.
 5. Test 200% text and the short-landscape layout.
 6. Check document scroll width, dialog scroll, card scroll, and label overlap.
-7. Take a screenshot at desktop size and update `docs/screenshot.png` if the
+7. Test the contact card: route 200, 404, and 429 fallbacks; data disclosure;
+   copy summary and copy link; unit switch; stale state; selected altitude line.
+8. Take a screenshot at desktop size and update `docs/screenshot.png` if the
    main view changed.
-8. Confirm the local server is healthy at `/health`.
+9. Confirm the local server is healthy at `/health`.
 
 Chromium emulation is the normal verification environment. Physical iOS and
 Android devices, Safari, Firefox, and real screen readers remain a separate
