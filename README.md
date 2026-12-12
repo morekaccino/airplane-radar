@@ -47,7 +47,10 @@ http://127.0.0.1:8000/?lat=40.64130&lon=-73.77810&hex=abb007&r=25
 - Search traffic by flight, type, registration, or hex. Filter by air or ground and by altitude band.
 - Laptops and desktops get a wide traffic table with a live preview pane and bearing rose.
 - Selected aircraft show a dossier: model, operator, country, wake category, engine count, fix age, and an altitude profile.
+- 30 original airframe silhouettes resolve from type, category, and model text. The scope, rows, dossier, and preview use the same vector paths. Bodies use an opaque gradient, propellers use a clean spinner cone, and only structural detail appears at larger sizes.
 - Static airline, type, and registration data ships with the app. No extra API, key, or request.
+
+The full silhouette set is documented in [`docs/AIRFRAMES.md`](docs/AIRFRAMES.md). Open [`icons/index.html`](icons/index.html) to browse every class at scope and card sizes.
 - Dialog, row, card, and canvas motion use short WAAPI and CSS transitions. Reduced motion is respected.
 - Shows distance, altitude, ground speed, vertical rate, squawk, and first-seen time.
 - Shows runway layouts for nearby airports and optional ground traffic.
