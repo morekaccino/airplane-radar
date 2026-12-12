@@ -263,7 +263,10 @@
     const fill = o.fill || "#102b18";
     const outline = o.lineWidth == null ? 1 : o.lineWidth;
     ctx.save();
+    // Paths live on a 0..viewBox grid. Center the airframe on the current
+    // origin so scope rings and rotation share the same center.
     ctx.scale(scale, scale);
+    ctx.translate(-LIB.viewBox / 2, -LIB.viewBox / 2);
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
     // Stroke first at double width, then fill over the inner half. The fill
