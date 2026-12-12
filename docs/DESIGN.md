@@ -283,8 +283,12 @@ Contents:
 - 8 statistics: distance, altitude, GS, VS, bearing, squawk, track, fix age.
 - Altitude profile from local samples.
 - Aircraft model, operator, country, wake, engines, hex.
-- The country value carries a 14 px local SVG flag, tinted to two green
+- The country value carries a 16.5 px local SVG flag, tinted to two green
   shades. The flag is decorative; the country name carries the meaning.
+- The engine value carries a 16.5 px two-tone icon for jet, turboprop, piston,
+  or electric. The icon uses the same two green tones as the flag.
+- At 200% text the details grid becomes one column so country and operator
+  names stay readable.
 - First seen and history state.
 
 Responsive behavior:
@@ -487,7 +491,8 @@ Derivation:
 3. Country: registration prefix, longest match first.
 4. Operator: feed `ownOp`, then airline, then PRIVATE when callsign equals
    registration.
-5. Engines: engine code such as `L2J` means landplane, 2 engines, jet.
+5. Engines: engine code such as `L2J` means landplane, 2 engines, jet. The
+   kind selects the label and the two-tone icon.
 6. Emergency: 7500, 7600, 7700 squawks.
 7. Altitude profile: local samples, cap 36.
 8. Fix age: `Date.now() - fixAt` for the FIX statistic. The refresh ring
