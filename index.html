@@ -3367,11 +3367,11 @@
   }
 
   function clearTrack(c) {
+    if (selected === c.hex) return;
     if (c.path && c.path.length) c.path = [];
     if (c.prev) c.prev = null;
     trackCache.delete(c.hex);
     trackLoading.delete(c.hex);
-    if (selected === c.hex) { selected = null; setUrlHex(null); }
   }
 
   function altText(c) {
@@ -3459,10 +3459,10 @@
     const cutoff = now - dropMs();
     for (const [hex, c] of contacts) {
       if (c.seenAt > cutoff) continue;
+      if (hex === selected) continue;
       contacts.delete(hex);
       trackCache.delete(hex);
       trackLoading.delete(hex);
-      if (selected === hex) { selected = null; setUrlHex(null); }
     }
   }
 
@@ -3620,6 +3620,7 @@
       }
       if (c.distNm > rangeNm) continue;
       if (c.ground && !showGround) continue;
+      if (c.hex === selected && now - c.seenAt > dropMs()) continue;
       list.push(c);
     }
     list.sort((a, b) => a.distNm - b.distNm);
@@ -4271,11 +4272,12 @@
 
     const ageS = Math.max(0, Math.round((Date.now() - c.fixAt) / 1000));
     const staleAfter = Math.max(20, POLL_MS / 1000 + 10);
-    const stale = ageS > staleAfter || (c.msgAge != null && c.msgAge > staleAfter);
+    const liveMsgAge = c.msgAge != null ? c.msgAge + Math.max(0, (now - c.seenAt) / 1000) : null;
+    const stale = ageS > staleAfter || (liveMsgAge != null && liveMsgAge > staleAfter);
     const alert = Boolean(emergencyText(c)) || c.alert;
     el.selState.className = "contact-state " + (alert ? "alert" : stale ? "stale" : "live");
     setText(el.selStateText, alert ? "ALERT" : stale ? "STALE" : "LIVE");
-    el.selState.title = `Position ${ageS}s old${c.msgAge != null ? `, message ${Math.round(c.msgAge)}s old` : ""}`;
+    el.selState.title = `Position ${ageS}s old${liveMsgAge != null ? `, message ${Math.round(liveMsgAge)}s old` : ""}`;
 
     setText(el.selDistLabel, `DIST ${units.distLabel}`);
     setText(el.selAltLabel, `ALT ${units.altLabel}`);
@@ -4384,7 +4386,7 @@
     const source = METRICS ? METRICS.sourceInfo(c) : { label: "UNKNOWN" };
     const accuracy = METRICS ? METRICS.accuracyInfo(c) : { label: "UNKNOWN", detail: "" };
     const signal = c.rssi != null ? `${Math.round(c.rssi)} dBFS` : "";
-    const msgAge = c.msgAge != null && METRICS ? METRICS.formatAge(c.msgAge) : "";
+    const msgAge = liveMsgAge != null && METRICS ? METRICS.formatAge(liveMsgAge) : "";
     const dataSummary = [source.label, accuracy.label, msgAge].filter(Boolean).join(" \u00b7 ");
     setText(el.selDataSummary, dataSummary || "\u2014");
     el.dataToggle.setAttribute("aria-label", `Data quality: ${source.label}, accuracy ${accuracy.label}, signal ${signal || "not available"}, message age ${msgAge || "not available"}`);
@@ -4851,6 +4853,7 @@
         delay = Number.isFinite(retry) && retry > 0 ? Math.min(300, retry) * 1000 : 20000;
         setStatus("limited", "LIMITED");
         outcome = "limited";
+        renderTraffic(true);
       } else {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         const data = await r.json();
@@ -4875,6 +4878,7 @@
       if (seq !== pollSeq) return "stale";
       setStatus("dead", "NO SIGNAL");
       showFileHint();
+      renderTraffic(true);
     }
     pollDelayMs = delay;
     nextPollAt = Date.now() + delay;
@@ -5856,11 +5860,10 @@
       if (rangeChanged) rangeByTier[tier] = rangeNm;
       if (!showGround) {
         for (const [hex, c] of contacts) {
-          if (!c.ground) continue;
+          if (!c.ground || hex === selected) continue;
           contacts.delete(hex);
           trackCache.delete(hex);
           trackLoading.delete(hex);
-          if (selected === hex) selected = null;
         }
       }
     }

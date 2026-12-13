@@ -168,6 +168,9 @@ drawers, footer.
     build year and age, category.
   - DATA: grouped source, accuracy, and assigned fields. Route source caveat.
 - Footer: tracked time, track source, copy summary, copy link.
+- Keep the selected contact after it leaves range or stops updating. Show
+  STALE, keep the last data, and resume updates if it returns. Clear only on
+  user action or a station change.
 - Drawers open 220 ms and close 140 ms with grid-row and opacity motion.
   Chevron 160 ms. `aria-expanded`, `aria-controls`, and `inert` on closed
   panels. Opening one closes the others. Reduced motion removes the animation.

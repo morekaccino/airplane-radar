@@ -368,6 +368,9 @@ Footer:
 
 - `TRACKED` time, track source, and refresh result.
 - Copy summary and copy link, 44 px touch targets.
+- Keep the selected contact after it leaves range or stops updating. Show
+  STALE and last-known data. Resume on return. Clear only on user action or a
+  station change.
 
 Type and color:
 
