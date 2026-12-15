@@ -91,6 +91,22 @@ These are product requirements, not suggestions.
 - A mini scope belongs in settings because it previews range and sweep changes.
 - Decorative widgets are forbidden. If it does not show data, it does not ship.
 
+### Aircraft inspector
+
+- Progressive disclosure and Shneiderman's overview-first mantra: keep the
+  glance, situation, profile, and route in the default overview. Raw fields go
+  behind a collapsed disclosure in the SIGNAL tab.
+- Endsley's three situation awareness levels: values for perception, a plain
+  situation sentence and trends for comprehension, overhead and CPA estimates
+  for projection.
+- Proximity compatibility: keep variables used together in the same widget,
+  with direct labels and shared scales.
+- Preattentive processing: position and length carry quantities; color carries
+  state. Shape and text also carry state.
+- Adaptive sheets: full-screen modal on compact screens, bottom sheet on
+  tablet, docked side inspector on larger screens. Keep the scope visible and
+  interactive on docked tiers.
+
 ## 4. Visual system
 
 ### 4.1 Color
@@ -273,127 +289,196 @@ bands are independent. An empty filtered list says `NO MATCHING AIRCRAFT`.
 When data is limited or unavailable, use `TRAFFIC UNAVAILABLE`, not
 `NO AIRCRAFT IN RANGE`.
 
-### 5.5 Selected aircraft flight strip
+### 5.5 Selected aircraft inspector
 
-The card is a floating flight strip, not a dashboard. One scan answers
-identity, phase, trend, proximity, and three primary numbers. Secondary data
-lives in drawers.
+The card is an adaptive aircraft inspector, not a data sheet. One scan answers
+five questions in order: what is it, where is it, what is it doing, what
+happens next, and what are the reference details.
 
-Reading order: header, vitals, secondary line, status rail, route, drawers,
-footer.
+Reading order: identity header, situation sentence, primary vitals, secondary
+line, tabs, tab panel, footer.
 
-Header:
+Design research applied:
 
-- State dot and word: `LIVE`, `STALE`, or `ALERT`. Hex on the right.
-- Callsign, then type and registration. The model lives in the AIRFRAME drawer.
-- Chips carry state only: emergency, alert, ident, ground, military, cargo,
-  private, limited.
-- Refresh countdown and close, each 44 px. Copy and link sit in the footer.
-- Sticky at the top of the card.
+- Shneiderman's visual information-seeking mantra: overview first, details on
+  demand. Overview carries the glance layer, situation, profile, and route.
+  Raw fields live inside the SIGNAL tab disclosure.
+- Endsley's situation awareness levels: values support perception, the
+  situation sentence and trends support comprehension, overhead and CPA
+  estimates support projection.
+- Proximity compatibility: altitude, vertical rate, and MCP target stay
+  together; distance, bearing, and closing trend stay together; route and
+  progress stay together.
+- Preattentive processing: 2D position and length carry quantities. Color is
+  reserved for state. Charts, range rings, and route tracks use direct labels.
+- Competitor patterns: Flightradar24 route progress and tabbed detail,
+  ForeFlight chart layer selection, FlightAware uncertainty markers, and
+  ADS-B Exchange raw technical fields.
 
-Status rail:
+Identity header:
 
-- Three columns: `PHASE`, `TREND`, `NEAREST`.
-- Phase sub: vertical rate, assigned altitude, or runway.
-- Trend sub: range rate.
-- Nearest sub: airport distance and bearing, final runway, or overhead/CPA
-  time. `OVH <1M` is overhead in under one minute.
-- Labels 9 px, values 14 px, subs 10 px. No boxes or icons.
+- Operator mark, initials, or neutral glyph tile, LIVE/STALE/ALERT state, a
+  2 px state rail, hex, flight, type and registration, state chips, refresh,
+  and close. One vertical centerline; refresh and close are matching 44 px
+  buttons with matched 18 px glyphs. No header silhouette watermark. Private
+  operators use the neutral aircraft glyph, not callsign-like initials.
+- Callsign 24-26 px mono. Model and registration 12 px uppercase sans.
+- Silhouette watermark hides on narrow cards and at 200% text.
+
+Situation sentence:
+
+- One plain-language line built deterministically from phase, vertical rate,
+  target altitude, distance, bearing, loaded place name, closing rate, and
+  projected overhead or CPA.
+- Stale values prefix `Last known:`. Never invent values for missing fields.
 
 Vitals:
 
-- Three large readouts: `DIST`, `ALT`, `GS`.
-- Units live in the labels: `DIST NM`, `ALT FT`, `GS KT`.
-- Values are pure numbers with tabular figures. `ALT` carries a small trend
-  arrow.
-- Labels 9 px, values 18 to 21 px depending on tier.
+- Three primary readouts: altitude, ground speed, distance. Units live in the
+  labels. Values are mono tabular figures, 24-32 px by card width.
+- Altitude subline: trend arrow, vertical rate, MCP target when it differs by
+  more than 300 ft. Ground speed subline: local speed trend when two samples
+  span at least five seconds. Distance subline: compass bearing, closing,
+  opening, or steady trend.
+- Secondary line: track, squawk, phase. Squawk alert color uses emergency
+  state only.
 
-Secondary line:
+Tabs:
 
-- Bearing, track, vertical rate, squawk, in one wrapping line.
-- Labels 9 px, values 12 px. No boxes.
+- `OVERVIEW`, `AIRFRAME`, `SIGNAL`, each 44 px tall with an icon and uppercase
+  label. Sticky at the top of the scroll region.
+- ARIA tablist with roving tabindex. Arrow keys, Home, and End move focus and
+  activate the tab. Tab panels use `aria-labelledby`.
+- A new contact resets the tab to OVERVIEW, chart layer to ALT, closes the data
+  table and technical disclosure, resets airframe tilt, and resets scroll.
 
-Route:
+OVERVIEW tab:
 
-- One compact row: origin, arrow, destination, distance on the right.
-- Second line: airline and `ADS-B DB`.
-- Hidden when unavailable.
-- Callsign context, not a live clearance.
+- Relative radar widget: 200 px SVG square in two-column layouts; horizontal
+  layout on single-column cards with a 140-190 px stage. Concentric range
+  rings, cross axes, bearing line, selected aircraft at true bearing and scaled
+  distance, class silhouette rotated to track, two-minute velocity vector,
+  runway-oriented airport glyph, and home marker. Accuracy halo draws only when
+  containment radius is reported, scales to the data, and clamps with a dashed
+  ring when it exceeds view scale. A projected CPA marker appears when closing
+  within 60 minutes. Range chip shows current range, or scale when zoomed in
+  for a close contact or expanded for an out-of-range contact. Radar meta shows
+  `BRG`, `TRK`, and `RC` when known. A legend names BASE, AIRPORT, 2 MIN, and
+  CPA. Stale uses dashed amber halo only when RC is known and an amber marker.
+  Alert uses red. Pulse is disabled under reduced motion.
+- Nearest airport widget: code, name, distance, bearing, and runway schematic
+  rotated to the best runway heading. Chip shows `FINAL 04L` when aligned,
+  `RWY 04L/22R` when nearby but not aligned, or `NO RUNWAY`. Missing airport
+  data hides the chip and runway and shows one empty-state message. Subline
+  shows threshold distance when aligned, or compact overhead and CPA context.
+- Vertical profile section: header shows span and source; layer group `ALT`,
+  `SPD`, `DIST` with `aria-pressed`. Speed and distance layers use local
+  samples and stay disabled until two points exist; a visible note explains
+  disabled layers. Chart height 148 px, 132 px on phone landscape, 184 px on
+  wide, 170 px at 200% text.
+  - Altitude uses OpenSky track when available, local samples otherwise.
+  - SVG plot uses measured CSS pixels. Area fill, line, current dot with direct
+    current-value label, mid and third grid lines, neutral dashed
+    selected-altitude line with direct `MCP` label when in range. When MCP is
+    outside the domain, an edge label shows direction. Current-value label
+    hides at 200% text.
+  - Plot left margin measures the widest y-axis label, so 200% text never
+    overlaps the plot. The x-axis uses the same left offset.
+  - Pointer drag and touch drag show a crosshair, hover dot, and tooltip with
+    time offset and value. Hover persists across poll refreshes. Arrow keys,
+    Home, and End scrub and announce the value through a live region. Escape
+    hides hover without closing the inspector. Blur hides hover.
+  - Empty states: `LOADING TRACK HISTORY`, `TRACK LIMITED · NO LOCAL SAMPLES
+    YET`, `NO TRACK HISTORY`, `BUILDING PROFILE · 1 SAMPLE`, or local sample
+    prompt.
+  - Stats row adapts to layer: MAX/SPAN/TRACK, PEAK/LATEST/SPAN, or
+    FARTHEST/LATEST/SPAN. At 200% text the stats stack to one column.
+  - Meta line: source, span, point count, unit, MCP altitude. `DATA TABLE`
+    toggles a scrollable table with `aria-expanded`; unavailable profiles
+    disable the button.
+- Route section: origin and destination IATA when available, city names,
+  airline, great-circle progress rail with plane marker, percent, remaining
+  distance, total distance. Chip reads `GREAT-CIRCLE EST.`; footnote carries
+  callsign context caveat once. Progress uses spherical along-track projection
+  and caps at 99% while distance remains. Hide on 404. Pending line while
+  loading; amber limited line on 429.
 
-Drawers:
+AIRFRAME tab:
 
-- Three full-width rows: `ALTITUDE`, `AIRFRAME`, `DATA`.
-- Closed by default. Opening one closes the others.
-- Header: icon, uppercase label, summary on the right, chevron. 44 px minimum.
-- Open header uses `surface-2` and a 2 px signal edge.
-- Panel uses `grid-template-rows: 0fr / 1fr` with visibility. Open 220 ms
-  ease-out, close 140 ms ease-in. Body opacity 120 ms in, 80 ms out. Chevron
-  160 ms.
-- Closed panels are `inert`. Buttons use `aria-expanded` and `aria-controls`.
-  If focus is inside a closing panel, it returns to the button.
-- New contact closes every drawer without animation and resets card scroll.
+- 2.5D airframe stage: bordered inset surface with planform grid, corner
+  ticks, class silhouette drawn from local shapes, and caption with class left
+  and type code right. Pointer parallax up to 8 degrees X and 10 degrees Y on
+  fine pointers; disabled for coarse pointers and reduced motion. No duplicate
+  wake or engine stage tags.
+- Unknown aircraft: when no type, category, or description matches local data,
+  show `CLASS UNKNOWN` and `TYPE UNKNOWN` with the generic silhouette. Never
+  label an unknown aircraft as a narrowbody twinjet.
+- Identity block: full-width model row, then full-width operator row with a
+  38 px logo, monogram, or glyph tile; label, wrapping operator name in UI
+  sans, and country line with flag. Missing operator shows neutral glyph and
+  muted `OPERATOR NOT REPORTED` or `PRIVATE OWNER`. Registration stays in the
+  header only.
+- Engineering grid: wake, engines with two-tone icon, built year and age,
+  category. Labels above values, left aligned. Two columns narrow, four at
+  440 px and above, one at 200% text. Missing facts hide their tile; all
+  missing hides the grid.
+- Footnote: local FAA reference tables and class silhouette.
 
-ALTITUDE drawer:
+SIGNAL tab:
 
-- OpenSky 20-minute track when present, local samples otherwise.
-- Chart 56 px with area fill, min/max labels, time ticks, current dot, and an
-  amber dashed selected-altitude line when in range.
-- Meta line: source, span, points, unit, selected altitude.
-- Three summary stats: max altitude, span, distance flown.
-- Summary when closed: `20 MIN · OPENSKY`, `5 PTS · LOCAL`, `TRACK LIMITED`,
-  or `NO HISTORY`. A 48 x 14 px sparkline sits beside the summary when data
-  exists.
-
-AIRFRAME drawer:
-
-- Silhouette 64 px, or 56 px on the narrowest card.
-- Spec rows: model, class, operator with mark, country with flag, wake,
-  engines with two-tone icon, build year and age, category.
-- One column below 380 px of card width. Two columns at 380 px and above.
-- Values right-aligned, labels left.
-
-DATA drawer:
-
-- Grouped `SOURCE`, `ACCURACY`, `ASSIGNED`.
-- Source: source, accuracy, signal, messages, message age, position age, first
-  position, route source.
-- Accuracy: NIC, RC, NACp, NACv, SIL, SIL type, SDA, GVA, ADS-B version.
-- Assigned: QNH, MCP altitude, geometric altitude, selected heading, IAS, TAS,
-  Mach.
-- Two columns above 300 px, one below.
-- Footnote: route source is callsign context, not a clearance.
-- Summary when closed: `ADS-B · HIGH · 0s`.
+- Summary card: source with ADS-B version, accuracy verdict colored by level,
+  signal value with five-bar meter, position age, message age, message count.
+- Accuracy chips omit missing values: NIC, RC, NACP, NACV, SIL, SIL type
+  formatted `PER HOUR` or `PER SAMPLE`, SDA, GVA, ADS-B version. Empty state
+  names missing accuracy fields.
+- Plain accuracy sentence translates RC or NIC: `Reported position within
+  0.1 NM · NIC 8.` Falls back to NIC or missing message.
+- Onboard selections group hides when empty: QNH, MCP altitude, geometric
+  altitude, selected heading, IAS, TAS, Mach.
+- Field definitions disclosure is collapsed by default and explains MCP, CPA,
+  NIC/RC, NACp/NACv, SIL/SDA/GVA, and OPENSKY/LOCAL.
+- Technical fields disclosure is collapsed by default. Source group: source,
+  route source, accuracy, ADS-B version, first position. Accuracy group: raw
+  NIC, RC, NACP, NACV, SIL, SIL type, SDA, GVA. Footnote explains dashes.
 
 Footer:
 
-- `TRACKED` time, track source, and refresh result.
-- Copy summary and copy link, 44 px touch targets.
-- Keep the selected contact after it leaves range or stops updating. Show
-  STALE and last-known data. Resume on return. Clear only on user action or a
-  station change.
-
-Type and color:
-
-- Labels 9 to 12 px by tier, values 12 to 21 px.
-- Mono for values and codes, sans for labels.
-- Signal green only for live state, open drawer edge, selected altitude, and
-  targets. Amber only for stale and limited. Red only for alert.
+- Footer sits below the scroll region, so tracked time, copy summary, and copy
+  link stay visible while the inspector body scrolls. Copy summary and copy
+  link are 44 px targets with icon and visible text when card is at least 440 px
+  wide.
+- Toast is a live region in footer flow above the footer bar. It shrinks the
+  scroll area briefly instead of covering content.
+- Keep selected contact after it leaves range or stops updating; show STALE,
+  keep last data, resume on return. Clear only on user action or station
+  change.
 
 Responsive behavior:
 
-- Phone: bottom card, `min(66dvh, 560px)`, internal scroll.
-- Tablet: 520 px wide, `min(50dvh, 480px)`.
-- Laptop no-console: 350 px wide, `min(78dvh, 760px)`.
-- Rail: full height from the header to 24 px above the bottom bar, cap 880 px.
-- Tablet-land: 320 px overlay.
-- Phone-land: 320 px overlay. The closed strip is about 480 px, so it scrolls.
-- Desktop rail 360 px. Wide rail 380 px.
-- 200% text: card widens to 440 px where space allows. Status rail stacks to
-  one column. Vitals stay in three columns. Drawer summaries and sparklines
-  hide. Drawer spec and data grids use one column. Identity lines wrap instead
-  of truncating.
-- Entrance: 200 ms fade and 8 px rise. Card scroll returns to top on a new
-  selection. Respect reduced motion for entrance, chevron, and drawer motion.
+- `full` mode: micro, tiny, small, phone, large, phone-land. Full-screen modal
+  sheet, safe-area padding, scrim, `role="dialog"`, `aria-modal`, inert HUD and
+  scope, focus trap, Escape and scrim dismissal, focus restoration.
+  - Phone landscape: two-column scroll region. Left column is sticky situation
+    (identity is in header above): sentence, vitals, secondary line. Right
+    column holds tabs and panels. Footer spans both columns.
+- `sheet` mode: tablet 600-899. Bottom-anchored modal, width up to 680 px,
+  height up to 88dvh and 900 px. Scrim, inert background, focus trap, focus
+  restoration. Situation grid becomes two columns at card width 520 px or more.
+- `dock` mode: tablet-land 400 px, laptop 420 px, desktop 480 px, wide 560 px.
+  Non-modal fixed right inspector below header, capped at 920 px and never
+  covering the bottom bar. No scrim or focus trap. Background stays
+  interactive. Card is inert while a settings, traffic, or range dialog is
+  open.
+- Widths adapt via container queries: identity logo hides below 300 px card
+  width; silhouette hides below 340 px; situation grid and panels stack below
+  520 px; spec and technical grids use one column below 400 px.
+- 200% text: docked card widens to 560 px, sheet to 760 px. Vitals, radar
+  widget, chart stats, and grids stack to one column, identity wraps, tabs wrap
+  to multiple rows, chart height grows to 170 px, chart margins follow measured
+  label widths, and no horizontal page or card scroll appears.
+- Entrance: 200 ms 8 px rise and .985 to 1 scale with opacity kept at 1, so a
+  stalled animation frame never leaves the inspector invisible. Reduced motion
+  removes radar pulse, airframe tilt, chevron transition, and card transform.
 
 ### 5.6 Settings dialog
 
@@ -530,7 +615,7 @@ Behavior:
 | Scrim | 200 ms | immediate | out | opacity |
 | Row entrance | 180 ms | n/a | out | 16 ms stagger, max 6 delays |
 | Animated rows | first 24 | n/a | out | prevents jank in long lists |
-| Card reveal | 200 ms | n/a | out | fade + 8 px rise |
+| Card reveal | 200 ms | n/a | out | 8 px rise + .985 to 1 scale |
 | Hover | 120 ms | 180 ms | out | color, border, background |
 | Press | 80 ms | 160 ms | spring | scale .985 |
 | Plane pop | 620 ms | n/a | easeOutBack | scale .55 to 1, at first paint |
@@ -649,8 +734,9 @@ Licenses:
   use a preview.
 - Empty space is allowed around a focused group, but not inside a control row.
 - At 200% text, prefer stacking and scrolling over shrinking.
-- A phone gets one primary surface at a time: scope plus console, or scope
-  plus flight strip, or a dialog. Never add another permanent panel.
+- A phone gets one primary surface at a time: scope plus console, or the
+  full-screen aircraft inspector, or a dialog. Never add another permanent
+  panel.
 
 ## 11. QA matrix
 
@@ -660,20 +746,21 @@ Minimum layout checks for UI changes:
 | --- | --- |
 | 280x320 | No horizontal overflow, settings scroll, traffic filters, footer |
 | 320x568 | Nav tabs, settings form, card scroll, console row |
-| 390x844 | Phone header wrap, console, flight strip, settings aside |
-| 768x1024 | Tablet tabs, two-column settings, bottom console |
-| 844x390 | Phone landscape rail, short-height dialog, settings tabs |
-| 1024x768 | Tablet-land rail, settings sidebar, flight strip |
-| 1366x768 | Laptop table, preview, short-height dialog |
-| 1920x1080 | Desktop rail, wide table, settings sidebar, preview |
-| 2560x1440 | Wide dialog caps, whitespace, table height |
-| 200% text | One-column settings, hidden aside, wrapped meta, scroll |
+| 390x844 | Phone header wrap, console, full-screen inspector, settings aside |
+| 768x1024 | Tablet tabs, two-column settings, bottom console, inspector sheet |
+| 844x390 | Phone landscape rail, two-column inspector, settings tabs |
+| 1024x768 | Tablet-land rail, settings sidebar, docked 400 px inspector |
+| 1366x768 | Laptop table, preview, short-height dialog, docked 420 px inspector |
+| 1920x1080 | Desktop rail, wide table, settings sidebar, preview, 480 px inspector |
+| 2560x1440 | Wide dialog caps, whitespace, table height, 560 px inspector |
+| 200% text | One-column settings and inspector, wrapped identity, scroll, no clip |
 | Reduced motion | No pop, ping, pulse, stagger, dialog transform |
 
 Functional checks:
 
 - Open and close every dialog with mouse, keyboard, and Escape.
-- Focus trap and focus restore.
+- Focus trap and focus restore. Inspector tabs, chart scrub, data table,
+  airframe stage, and signal disclosure.
 - Settings section switch with mouse and arrow keys.
 - Apply validation from a different section.
 - Search, AIR/GND, altitude filter, clear filters.

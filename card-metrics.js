@@ -126,7 +126,7 @@
         if (pick && nearNm >= pick.thresholdNm) continue;
         const heading = bearingDeg(far[0], far[1], near[0], near[1]);
         const delta = angularDiff(bearingDeg(lat, lon, near[0], near[1]), heading);
-        pick = { id: rw.id, aligned: false, delta, thresholdNm: nearNm, end };
+        pick = { id: rw.id, aligned: false, delta, thresholdNm: nearNm, end, heading };
       }
     }
     if (!pick) return null;
@@ -274,6 +274,147 @@
     return Number.isFinite(nm) ? nm : null;
   }
 
+  function speedTrend(samples) {
+    if (!Array.isArray(samples)) return null;
+    const valid = samples
+      .filter((s) => s && num(s.gs) != null && num(s.t) != null)
+      .map((s) => ({ t: num(s.t), gs: num(s.gs) }))
+      .sort((a, b) => a.t - b.t);
+    if (valid.length < 2) return null;
+    const last = valid[valid.length - 1];
+    const recent = valid.filter((p) => p.t >= last.t - 60000);
+    const first = recent[0];
+    const spanSec = (last.t - first.t) / 1000;
+    if (spanSec < 5) return null;
+    const deltaKt = last.gs - first.gs;
+    const trend = Math.abs(deltaKt) < 2 ? "level" : deltaKt > 0 ? "up" : "down";
+    return { deltaKt, spanSec, trend, rateKtPerMin: deltaKt / (spanSec / 60) };
+  }
+
+  function historySeries(c, layer) {
+    const want = layer === "gs" || layer === "dist" ? layer : "alt";
+    const collect = (list, key) => {
+      if (!Array.isArray(list)) return [];
+      const out = [];
+      for (const p of list) {
+        if (!p) continue;
+        const t = num(p.t);
+        const value = num(p[key]);
+        if (t == null || value == null) continue;
+        const lat = num(p.lat);
+        const lon = num(p.lon);
+        out.push({
+          t,
+          value,
+          lat: lat == null ? null : lat,
+          lon: lon == null ? null : lon,
+        });
+      }
+      out.sort((a, b) => a.t - b.t);
+      const dedup = out.filter((p, i, arr) => i === 0 || p.t !== arr[i - 1].t);
+      return downsample(dedup, MAX_PROFILE);
+    };
+
+    let points = [];
+    let source = "";
+    if (want === "alt") {
+      const track = collect(c && c.prev, "alt");
+      const local = collect(c && c.samples, "alt");
+      if (track.length >= 2) {
+        points = track;
+        source = "OPENSKY";
+      } else if (local.length >= 2) {
+        points = local;
+        source = "LOCAL";
+      }
+    } else {
+      points = collect(c && c.samples, want === "gs" ? "gs" : "distNm");
+      source = "LOCAL";
+    }
+
+    const available = points.length >= 2;
+    const first = points[0];
+    const last = points[points.length - 1];
+    let min = null, max = null, latest = null, distanceNm = null;
+    if (points.length) {
+      for (const p of points) {
+        if (min == null || p.value < min) min = p.value;
+        if (max == null || p.value > max) max = p.value;
+      }
+      latest = last.value;
+      if (available && points.every((p) => p.lat != null && p.lon != null)) {
+        distanceNm = 0;
+        for (let i = 1; i < points.length; i++) {
+          const leg = haversineNm(points[i - 1].lat, points[i - 1].lon, points[i].lat, points[i].lon);
+          if (Number.isFinite(leg)) distanceNm += leg;
+        }
+      }
+    }
+    return {
+      layer: want,
+      source: available ? source : "",
+      points,
+      available,
+      count: points.length,
+      spanMin: available ? Math.max(0, (last.t - first.t) / 60000) : 0,
+      min,
+      max,
+      latest,
+      distanceNm,
+    };
+  }
+
+  function routeProgress(origin, dest, pos) {
+    const latOf = (p) => num(p && (p.latitude != null ? p.latitude : p.lat));
+    const lonOf = (p) => num(p && (p.longitude != null ? p.longitude : p.lon));
+    const toVec = (p) => {
+      const lat = latOf(p), lon = lonOf(p);
+      if (lat == null || lon == null) return null;
+      const phi = lat * D2R, lam = lon * D2R;
+      return [Math.cos(phi) * Math.cos(lam), Math.cos(phi) * Math.sin(lam), Math.sin(phi)];
+    };
+    const a = toVec(origin), b = toVec(dest), p = toVec(pos);
+    if (!a || !b || !p) return null;
+    const totalNm = haversineNm(latOf(origin), lonOf(origin), latOf(dest), lonOf(dest));
+    if (!Number.isFinite(totalNm) || totalNm <= 0.001) return null;
+    const cross = (u, v) => [
+      u[1] * v[2] - u[2] * v[1],
+      u[2] * v[0] - u[0] * v[2],
+      u[0] * v[1] - u[1] * v[0],
+    ];
+    const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+    const n = cross(a, b);
+    const nLen = Math.hypot(n[0], n[1], n[2]);
+    if (nLen < 1e-9) return null;
+    const nHat = [n[0] / nLen, n[1] / nLen, n[2] / nLen];
+    const dPn = dot(p, nHat);
+    const proj = [p[0] - nHat[0] * dPn, p[1] - nHat[1] * dPn, p[2] - nHat[2] * dPn];
+    const projLen = Math.hypot(proj[0], proj[1], proj[2]);
+    const totalAngle = Math.atan2(Math.hypot(...cross(a, b)), dot(a, b));
+    if (!(totalAngle > 1e-9) || projLen < 1e-9) {
+      return {
+        fraction: 0, percent: 0, totalNm,
+        progressNm: 0, remainingNm: totalNm,
+        beforeOrigin: false, afterDestination: false,
+      };
+
+    }
+    const pHat = [proj[0] / projLen, proj[1] / projLen, proj[2] / projLen];
+    const along = Math.atan2(dot(cross(a, pHat), nHat), dot(a, pHat));
+    const raw = along / totalAngle;
+    const fraction = Math.max(0, Math.min(1, raw));
+    const percent = fraction >= 0.9999 ? 100 : Math.min(99, Math.round(fraction * 100));
+    return {
+      fraction,
+      percent,
+      totalNm,
+      progressNm: totalNm * fraction,
+      remainingNm: totalNm * (1 - fraction),
+      beforeOrigin: raw < 0,
+      afterDestination: raw > 1,
+    };
+  }
+
   function formatEta(minutes) {
     const m = num(minutes);
     if (m == null || m < 0) return "--";
@@ -297,7 +438,8 @@
   const API = {
     haversineNm, bearingDeg, angularDiff, phase, motion, distanceTrend,
     nearestAirport, aircraftAge, callsignKind, sourceInfo, accuracyInfo,
-    profileFromTrack, profileStats, routeDistanceNm, formatEta, formatAge,
+    profileFromTrack, profileStats, routeDistanceNm, speedTrend, historySeries,
+    routeProgress, formatEta, formatAge,
   };
   root.RADAR_METRICS = API;
   if (typeof module !== "undefined" && module.exports) module.exports = API;

@@ -24,7 +24,8 @@ test("module surface: browser global and CommonJS export agree", () => {
   for (const name of [
     "haversineNm", "bearingDeg", "angularDiff", "phase", "motion", "distanceTrend",
     "nearestAirport", "aircraftAge", "callsignKind", "sourceInfo", "accuracyInfo",
-    "profileFromTrack", "profileStats", "routeDistanceNm", "formatEta", "formatAge",
+    "profileFromTrack", "profileStats", "routeDistanceNm", "speedTrend", "historySeries",
+    "routeProgress", "formatEta", "formatAge",
   ]) assert.equal(typeof M[name], "function", name);
 });
 
@@ -128,6 +129,7 @@ test("nearestAirport: nearest threshold, heading, alignment", () => {
   assert.equal(ap.runway.id, "09/27");
   near(ap.runway.delta, 0, 0.01, "delta");
   near(ap.runway.thresholdNm, 1.8, 0.01, "threshold");
+  near(ap.runway.heading, 90, 0.01, "runway heading");
   assert.equal(ap.runway.aligned, true);
 });
 
@@ -279,6 +281,116 @@ test("formatEta: under a minute, hours, invalid", () => {
   assert.equal(M.formatEta(-1), "--");
   assert.equal(M.formatEta(NaN), "--");
   assert.equal(M.formatEta(null), "--");
+});
+
+test("speedTrend: rising, falling, steady, sparse", () => {
+  const up = M.speedTrend([
+    { t: 1000, gs: 200 }, { t: 11000, gs: 206 }, { t: 21000, gs: 212 },
+  ]);
+  assert.equal(up.trend, "up");
+  near(up.deltaKt, 12, 1e-9, "delta");
+  near(up.spanSec, 20, 1e-9, "span");
+  near(up.rateKtPerMin, 36, 1e-6, "rate");
+  assert.equal(M.speedTrend([{ t: 0, gs: 250 }, { t: 20000, gs: 240 }]).trend, "down");
+  assert.equal(M.speedTrend([{ t: 0, gs: 250 }, { t: 20000, gs: 251 }]).trend, "level");
+  assert.equal(M.speedTrend([{ t: 0, gs: 250 }, { t: 2000, gs: 240 }]), null);
+  assert.equal(M.speedTrend([{ t: 0, gs: 250 }]), null);
+  assert.equal(M.speedTrend([{ t: 0, gs: null }, { t: 60000, gs: 200 }]), null);
+  assert.equal(M.speedTrend(null), null);
+});
+
+test("historySeries: OpenSky altitude, local fallback, speed, distance", () => {
+  const prev = [
+    { t: 20000, alt: 3000, lat: 0, lon: 0.02 },
+    { t: 0, alt: 2000, lat: 0, lon: 0 },
+    { t: 10000, alt: 2500, lat: 0, lon: 0.01 },
+  ];
+  const samples = [
+    { t: 0, alt: 1000, gs: 100, distNm: 10, lat: 0, lon: 0 },
+    { t: 10000, alt: 1200, gs: 110, distNm: 9.5, lat: 0, lon: 0.01 },
+    { t: 20000, alt: 1400, gs: 120, distNm: 9, lat: 0, lon: 0.02 },
+  ];
+  const alt = M.historySeries({ prev, samples }, "alt");
+  assert.equal(alt.source, "OPENSKY");
+  assert.equal(alt.available, true);
+  assert.equal(alt.count, 3);
+  assert.equal(alt.min, 2000);
+  assert.equal(alt.max, 3000);
+  assert.equal(alt.latest, 3000);
+  near(alt.spanMin, 20 / 60, 1e-9, "span min");
+  near(alt.distanceNm, 1.2, 0.01, "track distance");
+
+  const localAlt = M.historySeries({ prev: [{ t: 0, alt: 1000 }], samples }, "alt");
+  assert.equal(localAlt.source, "LOCAL");
+  assert.equal(localAlt.count, 3);
+  assert.equal(localAlt.max, 1400);
+
+  const gs = M.historySeries({ prev, samples }, "gs");
+  assert.equal(gs.layer, "gs");
+  assert.equal(gs.source, "LOCAL");
+  assert.equal(gs.latest, 120);
+  assert.equal(gs.max, 120);
+  near(gs.distanceNm, 1.2, 0.01, "speed series distance");
+
+  const dist = M.historySeries({ prev, samples }, "dist");
+  assert.equal(dist.layer, "dist");
+  assert.equal(dist.min, 9);
+  assert.equal(dist.max, 10);
+  assert.equal(dist.latest, 9);
+  near(dist.distanceNm, 1.2, 0.01, "local distance");
+
+  const short = M.historySeries({ samples: [samples[0]] }, "gs");
+  assert.equal(short.available, false);
+  assert.equal(short.source, "");
+  assert.equal(M.historySeries(null, "alt").available, false);
+});
+
+test("historySeries: downsamples long local histories", () => {
+  const samples = [];
+  for (let i = 0; i < 300; i++) samples.push({ t: i * 1000, gs: 200 + i, lat: 0, lon: 0 });
+  const out = M.historySeries({ samples }, "gs");
+  assert.equal(out.count, 96);
+  assert.equal(out.points[0].t, 0);
+  assert.equal(out.points[out.points.length - 1].t, 299000);
+});
+
+test("routeProgress: along-track fraction, off-track projection, clamping", () => {
+  const origin = { latitude: 0, longitude: 0 };
+  const dest = { latitude: 0, longitude: 10 };
+  const mid = M.routeProgress(origin, dest, { latitude: 0, longitude: 2.5 });
+  near(mid.fraction, 0.25, 1e-6, "fraction");
+  assert.equal(mid.percent, 25);
+  near(mid.totalNm, 600.4, 1, "total");
+  near(mid.remainingNm, 450.3, 1, "remaining");
+  assert.equal(mid.beforeOrigin, false);
+  assert.equal(mid.afterDestination, false);
+
+  const off = M.routeProgress(origin, dest, { latitude: 2, longitude: 2.5 });
+  near(off.fraction, 0.25, 0.01, "off-track projection");
+
+  const almost = M.routeProgress(origin, dest, { latitude: 0, longitude: 9.995 });
+  assert.equal(almost.percent, 99, "never shows 100 with distance remaining");
+  assert.ok(almost.remainingNm > 0.1);
+
+  const before = M.routeProgress(origin, dest, { latitude: 0, longitude: -2 });
+  assert.equal(before.fraction, 0);
+  assert.equal(before.beforeOrigin, true);
+  const after = M.routeProgress(origin, dest, { latitude: 0, longitude: 12 });
+  assert.equal(after.fraction, 1);
+  assert.equal(after.percent, 100);
+  assert.equal(after.afterDestination, true);
+  assert.equal(after.remainingNm, 0);
+
+  const dateline = M.routeProgress(
+    { latitude: 0, longitude: 175 },
+    { latitude: 0, longitude: -175 },
+    { latitude: 0, longitude: 180 },
+  );
+  near(dateline.fraction, 0.5, 1e-6, "dateline");
+
+  assert.equal(M.routeProgress(origin, origin, { latitude: 0, longitude: 1 }), null);
+  assert.equal(M.routeProgress(origin, dest, null), null);
+  assert.equal(M.routeProgress(null, dest, mid), null);
 });
 
 test("formatAge: seconds, minutes, hours, invalid", () => {

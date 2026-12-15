@@ -201,7 +201,7 @@
       if (wake === "M") return "narrow-twin";
       return "light-single";
     }
-    return "narrow-twin";
+    return "unknown";
   }
 
   function classFor(ac) {
@@ -221,6 +221,7 @@
   }
 
   function labelFor(id) {
+    if (id === "unknown") return "CLASS UNKNOWN";
     return get(id).label;
   }
 
