@@ -333,8 +333,8 @@ Static metadata is in `data.js`:
 - Registration prefixes derived from AviationShop aircraft-registration-prefixes,
   CC0 1.0.
 - ICAO emitter categories are a static map.
-- Card icons from Tabler Icons 3.57.0 (MIT) and Lucide Icons 1.91.0 (ISC).
-  See `docs/ICONS.md` and `licenses/`.
+- Airframe plates, engine glyphs, and card icons are original work for
+  this project. See `docs/ICONS.md` and `docs/AIRFRAMES.md`.
 
 Callsign route data comes from adsbdb. It is callsign context, not a live
 clearance. Flight-route data is the work of David Taylor and Jim Mason; do not
@@ -364,8 +364,11 @@ Handle upstream limits gracefully:
 - `data.js`: static aircraft reference tables.
 - `card-metrics.js`: pure phase, trend, CPA, airport, age, source, profile,
   route progress, and history series helpers.
-- `card-icons.js`: 40-symbol card icon sprite (Tabler MIT, Lucide ISC).
-- `docs/ICONS.md`: icon sources, mapping, and licenses.
+- `card-icons.js`: 40-symbol original card icon sprite.
+- `engine-icons.js`: four two-tone engine glyphs.
+- `icons/aircraft-shapes.js`: class and measured type planforms.
+- `docs/ICONS.md`: icon system, research notes, and licensing.
+- `docs/AIRFRAMES.md`: planform library and optical tiers.
 - `tests/card-metrics.test.cjs`: unit tests for the metrics module.
 - `tz.js`: timezone lookup.
 - `serve.py`: static server and upstream proxy.

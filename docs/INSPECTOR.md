@@ -220,8 +220,8 @@ controls only.
   cards, four columns at 440 px and above, one column at 200% text. Missing
   facts hide their tile; all missing hides the grid.
 - Registration appears once, in the header.
-- Unknown type: `CLASS UNKNOWN` and `TYPE UNKNOWN`, generic silhouette. Never
-  guess `NARROWBODY TWINJET`.
+- Unknown type: `CLASS UNKNOWN` and `TYPE UNKNOWN`, neutral `unknown` airframe
+  plate. Never guess `NARROWBODY TWINJET`.
 
 ### Signal
 
@@ -259,7 +259,7 @@ controls only.
 | Route loading | Pending line | `LOOKING UP CALLSIGN ROUTE` | Section hidden |
 | Route 404 | Hidden | none | none |
 | Route 429 | Amber line | `ROUTE LOOKUP LIMITED` | Section hidden |
-| Unknown type | Generic silhouette | `CLASS UNKNOWN` / `TYPE UNKNOWN` | No guessed fields |
+| Unknown type | Neutral `unknown` plate | `CLASS UNKNOWN` / `TYPE UNKNOWN` | No guessed fields |
 | Missing airport | No chip or runway | `NO AIRPORT DATA` | No invented code |
 | Out of range | Expanded scale | `SCALE x NM` | Selection still shown |
 
@@ -303,9 +303,9 @@ controls only.
 
 Container queries:
 
-- `ci` (card): silhouette hides under 340 px card width; logo hides under
-  300 px; two-column situation grid at 600 px and above; spec grids two columns
-  at 400 px and above.
+- `ci` (card): logo hides under 300 px card width; two-column situation grid
+  at 600 px and above; engineering facts use four columns at 440 px content
+  width and one column at 200% text.
 - `rw` (radar widget): row layout at 251 px content width and above; column
   below.
 - `apt` (airport widget): stacked compact layout under 211 px content width.

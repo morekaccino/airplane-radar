@@ -5,229 +5,406 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Card icons</title>
 <style>
-  :root { color-scheme: dark; }
+  :root { color-scheme: dark; --bg:#000; --surface-1:#0a0f0a; --surface-2:#121614; --border:#233026; --border-strong:#35503d; --text-1:#c9f5c9; --text-2:#9adb9a; --text-3:#6fb36f; --signal:#00e05a; }
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 24px; background: #000; color: #9adb9a;
+  body { margin: 0; padding: 24px; background: var(--bg); color: var(--text-2);
     font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
-  h1 { font-size: 16px; letter-spacing: .08em; text-transform: uppercase; color: #c9f5c9; }
-  p { max-width: 68ch; color: #6fb36f; font-size: 12px; line-height: 18px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: 1px; background: #233026; border: 1px solid #233026; margin-top: 18px; }
-  figure { margin: 0; padding: 12px; background: #0a0f0a; display: grid;
+  h1 { margin: 0 0 6px; font-size: 16px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-1); }
+  h2 { margin: 26px 0 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-1); }
+  p { max-width: 76ch; color: var(--text-3); font-size: 12px; line-height: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 1px; background: var(--border); border: 1px solid var(--border); margin-top: 16px; }
+  figure { margin: 0; padding: 12px; background: var(--surface-1); display: grid;
     grid-template-columns: 24px 1fr; gap: 4px 10px; align-items: start; }
-  svg { width: 24px; height: 24px; color: #c9f5c9; }
+  figure > svg { width: 24px; height: 24px; color: var(--text-1); }
   figcaption { display: grid; gap: 2px; min-width: 0; }
-  figcaption b { font-size: 11px; color: #c9f5c9; }
-  figcaption span { font-size: 10px; line-height: 14px; color: #6fb36f; }
-  code { grid-column: 2; font-size: 9px; color: #4e7a4e; }
+  figcaption b { font-size: 11px; color: var(--text-1); }
+  figcaption span { font-size: 10px; line-height: 14px; color: var(--text-3); }
+  .sizes { grid-column: 1 / 3; display: flex; align-items: center; gap: 12px; padding-top: 6px; border-top: 1px solid var(--border); color: var(--text-2); }
+  .sizes svg { display: block; }
+  .engines { display: flex; flex-wrap: wrap; gap: 1px; background: var(--border); border: 1px solid var(--border); margin-top: 16px; }
+  .engine { background: var(--surface-1); padding: 14px 20px; display: flex; align-items: center; gap: 14px; }
+  .engine svg { display: block; }
+  .engine b { font-size: 10px; letter-spacing: .06em; color: var(--text-3); font-weight: 500; }
+  .note { margin-top: 22px; }
 </style>
 </head>
 <body>
   <h1>Card icons</h1>
-  <p>40 symbols. Tabler Icons 3.57.0 (MIT) and Lucide Icons 1.91.0 (ISC).
-  Stroke 1.8 on a 24 grid. Open this file from the repository so <code>../card-icons.js</code> resolves.</p>
+  <p>40 original symbols. 24 x 24 grid. 1.8 px stroke. Round caps and joins. currentColor.
+  Each row shows the symbol at 24, 16, and 11 px. No third-party icon set.</p>
   <div class="grid">
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-dist"></use></svg>
       <figcaption><b>ci-dist</b><span>distance / radar</span></figcaption>
-      <code>tabler/radar-2</code>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-dist"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-dist"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-dist"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-alt"></use></svg>
       <figcaption><b>ci-alt</b><span>altitude</span></figcaption>
-      <code>lucide/arrow-up-from-line</code>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-alt"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-alt"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-alt"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-gs"></use></svg>
       <figcaption><b>ci-gs</b><span>ground speed</span></figcaption>
-      <code>lucide/gauge</code>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-gs"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-gs"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-gs"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-vs"></use></svg>
       <figcaption><b>ci-vs</b><span>vertical rate</span></figcaption>
-      <code>tabler/arrows-up-down</code>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-vs"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-vs"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-vs"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-brg"></use></svg>
       <figcaption><b>ci-brg</b><span>bearing / compass</span></figcaption>
-      <code>tabler/compass</code>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-brg"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-brg"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-brg"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-sqk"></use></svg>
-      <figcaption><b>ci-sqk</b><span>squawk / keypad</span></figcaption>
-      <code>tabler/dialpad</code>
+      <figcaption><b>ci-sqk</b><span>squawk code</span></figcaption>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-sqk"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-sqk"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-sqk"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-trk"></use></svg>
       <figcaption><b>ci-trk</b><span>track / heading</span></figcaption>
-      <code>tabler/navigation</code>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-trk"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-trk"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-trk"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-age"></use></svg>
       <figcaption><b>ci-age</b><span>age / clock</span></figcaption>
-      <code>tabler/clock</code>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-age"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-age"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-age"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-phase"></use></svg>
-      <figcaption><b>ci-phase</b><span>phase</span></figcaption>
-      <code>tabler/plane</code>
+      <figcaption><b>ci-phase</b><span>flight phase</span></figcaption>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-phase"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-phase"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-phase"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-trend"></use></svg>
-      <figcaption><b>ci-trend</b><span>trend (converging)</span></figcaption>
-      <code>lucide/chevrons-right-left</code>
+      <figcaption><b>ci-trend</b><span>closing trend</span></figcaption>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-trend"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-trend"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-trend"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-eta"></use></svg>
-      <figcaption><b>ci-eta</b><span>ETA / arrival time</span></figcaption>
-      <code>tabler/clock-up</code>
+      <figcaption><b>ci-eta</b><span>estimated arrival</span></figcaption>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-eta"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-eta"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-eta"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-airport"></use></svg>
-      <figcaption><b>ci-airport</b><span>airport / control tower</span></figcaption>
-      <code>tabler/tower</code>
+      <figcaption><b>ci-airport</b><span>airport tower</span></figcaption>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-airport"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-airport"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-airport"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-runway"></use></svg>
       <figcaption><b>ci-runway</b><span>runway</span></figcaption>
-      <code>tabler/road</code>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-runway"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-runway"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-runway"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-route"></use></svg>
       <figcaption><b>ci-route</b><span>route</span></figcaption>
-      <code>tabler/route-2</code>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-route"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-route"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-route"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-operator"></use></svg>
-      <figcaption><b>ci-operator</b><span>operator / building</span></figcaption>
-      <code>tabler/building</code>
+      <figcaption><b>ci-operator</b><span>operator / hangar</span></figcaption>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-operator"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-operator"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-operator"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-country"></use></svg>
       <figcaption><b>ci-country</b><span>country / flag</span></figcaption>
-      <code>tabler/flag</code>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-country"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-country"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-country"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-wake"></use></svg>
       <figcaption><b>ci-wake</b><span>wake turbulence</span></figcaption>
-      <code>tabler/wind</code>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-wake"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-wake"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-wake"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-engine"></use></svg>
-      <figcaption><b>ci-engine</b><span>engine / propeller</span></figcaption>
-      <code>tabler/propeller</code>
+      <figcaption><b>ci-engine</b><span>turbine fan</span></figcaption>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-engine"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-engine"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-engine"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-built"></use></svg>
       <figcaption><b>ci-built</b><span>build year</span></figcaption>
-      <code>tabler/calendar</code>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-built"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-built"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-built"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-hex"></use></svg>
-      <figcaption><b>ci-hex</b><span>hex / chip</span></figcaption>
-      <code>tabler/cpu</code>
+      <figcaption><b>ci-hex</b><span>transponder hex</span></figcaption>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-hex"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-hex"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-hex"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-category"></use></svg>
-      <figcaption><b>ci-category</b><span>category / tag</span></figcaption>
-      <code>tabler/tag</code>
+      <figcaption><b>ci-category</b><span>category</span></figcaption>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-category"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-category"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-category"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-signal"></use></svg>
-      <figcaption><b>ci-signal</b><span>signal</span></figcaption>
-      <code>lucide/signal</code>
+      <figcaption><b>ci-signal</b><span>signal strength</span></figcaption>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-signal"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-signal"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-signal"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-accuracy"></use></svg>
       <figcaption><b>ci-accuracy</b><span>accuracy / target</span></figcaption>
-      <code>tabler/crosshair</code>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-accuracy"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-accuracy"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-accuracy"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-source"></use></svg>
-      <figcaption><b>ci-source</b><span>source / antenna</span></figcaption>
-      <code>tabler/building-broadcast-tower</code>
+      <figcaption><b>ci-source</b><span>broadcast source</span></figcaption>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-source"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-source"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-source"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-alert"></use></svg>
       <figcaption><b>ci-alert</b><span>alert</span></figcaption>
-      <code>tabler/alert-triangle</code>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-alert"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-alert"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-alert"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-ground"></use></svg>
-      <figcaption><b>ci-ground</b><span>ground / taxi</span></figcaption>
-      <code>tabler/plane-inflight</code>
+      <figcaption><b>ci-ground</b><span>on ground</span></figcaption>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-ground"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-ground"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-ground"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-ident"></use></svg>
-      <figcaption><b>ci-ident</b><span>ident</span></figcaption>
-      <code>tabler/activity</code>
+      <figcaption><b>ci-ident</b><span>ident pulse</span></figcaption>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-ident"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-ident"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-ident"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-military"></use></svg>
       <figcaption><b>ci-military</b><span>military</span></figcaption>
-      <code>tabler/shield</code>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-military"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-military"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-military"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-cargo"></use></svg>
       <figcaption><b>ci-cargo</b><span>cargo</span></figcaption>
-      <code>tabler/package</code>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-cargo"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-cargo"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-cargo"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-stale"></use></svg>
       <figcaption><b>ci-stale</b><span>stale / limited</span></figcaption>
-      <code>tabler/hourglass</code>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-stale"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-stale"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-stale"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-live"></use></svg>
       <figcaption><b>ci-live</b><span>live</span></figcaption>
-      <code>tabler/broadcast</code>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-live"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-live"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-live"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-copy"></use></svg>
       <figcaption><b>ci-copy</b><span>copy</span></figcaption>
-      <code>tabler/copy</code>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-copy"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-copy"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-copy"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-share"></use></svg>
       <figcaption><b>ci-share</b><span>share / link</span></figcaption>
-      <code>tabler/link</code>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-share"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-share"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-share"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-pin"></use></svg>
       <figcaption><b>ci-pin</b><span>pin / location</span></figcaption>
-      <code>tabler/map-pin</code>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-pin"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-pin"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-pin"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-info"></use></svg>
       <figcaption><b>ci-info</b><span>info</span></figcaption>
-      <code>lucide/info</code>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-info"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-info"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-info"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-chevron"></use></svg>
-      <figcaption><b>ci-chevron</b><span>chevron / disclosure</span></figcaption>
-      <code>tabler/chevron-down</code>
+      <figcaption><b>ci-chevron</b><span>disclosure</span></figcaption>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-chevron"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-chevron"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-chevron"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-search"></use></svg>
       <figcaption><b>ci-search</b><span>search</span></figcaption>
-      <code>tabler/search</code>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-search"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-search"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-search"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-filter"></use></svg>
       <figcaption><b>ci-filter</b><span>filter</span></figcaption>
-      <code>tabler/filter</code>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-filter"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-filter"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-filter"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-close"></use></svg>
       <figcaption><b>ci-close</b><span>close</span></figcaption>
-      <code>tabler/x</code>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-close"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-close"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-close"></use></svg>
+      </div>
     </figure>
     <figure>
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ci-refresh"></use></svg>
       <figcaption><b>ci-refresh</b><span>refresh</span></figcaption>
-      <code>tabler/refresh</code>
+      <div class="sizes">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#ci-refresh"></use></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#ci-refresh"></use></svg>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#ci-refresh"></use></svg>
+      </div>
     </figure>
   </div>
+  <h2>Engine glyphs</h2>
+  <p>Two-tone engine symbols at 48, 24, and 16 px. These live in <code>engine-icons.js</code> and share the card palette.</p>
+  <div class="engines">
+    <div class="engine"><svg width="48" height="48" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="var(--engine-bright, #70e08c)"/><circle cx="12" cy="12" r="8.1" fill="var(--engine-dark, #0f3d21)"/><path d="M11.2 9.8C11.4 7.5 12 5.7 13.3 4.1c.2 1.6 1.2 2.6 2.6 3.1.1 1.6-.6 3.1-2 4.2-1 .8-2.3 1-3.4.6z" fill="var(--engine-bright, #70e08c)"/><g transform="rotate(51.43 12 12)"><path d="M11.2 9.8C11.4 7.5 12 5.7 13.3 4.1c.2 1.6 1.2 2.6 2.6 3.1.1 1.6-.6 3.1-2 4.2-1 .8-2.3 1-3.4.6z" fill="var(--engine-bright, #70e08c)"/></g><g transform="rotate(102.86 12 12)"><path d="M11.2 9.8C11.4 7.5 12 5.7 13.3 4.1c.2 1.6 1.2 2.6 2.6 3.1.1 1.6-.6 3.1-2 4.2-1 .8-2.3 1-3.4.6z" fill="var(--engine-bright, #70e08c)"/></g><g transform="rotate(154.29 12 12)"><path d="M11.2 9.8C11.4 7.5 12 5.7 13.3 4.1c.2 1.6 1.2 2.6 2.6 3.1.1 1.6-.6 3.1-2 4.2-1 .8-2.3 1-3.4.6z" fill="var(--engine-bright, #70e08c)"/></g><g transform="rotate(205.71 12 12)"><path d="M11.2 9.8C11.4 7.5 12 5.7 13.3 4.1c.2 1.6 1.2 2.6 2.6 3.1.1 1.6-.6 3.1-2 4.2-1 .8-2.3 1-3.4.6z" fill="var(--engine-bright, #70e08c)"/></g><g transform="rotate(257.14 12 12)"><path d="M11.2 9.8C11.4 7.5 12 5.7 13.3 4.1c.2 1.6 1.2 2.6 2.6 3.1.1 1.6-.6 3.1-2 4.2-1 .8-2.3 1-3.4.6z" fill="var(--engine-bright, #70e08c)"/></g><g transform="rotate(308.57 12 12)"><path d="M11.2 9.8C11.4 7.5 12 5.7 13.3 4.1c.2 1.6 1.2 2.6 2.6 3.1.1 1.6-.6 3.1-2 4.2-1 .8-2.3 1-3.4.6z" fill="var(--engine-bright, #70e08c)"/></g><circle cx="12" cy="12" r="2.7" fill="var(--engine-bright, #70e08c)"/><circle cx="12" cy="12" r="1.15" fill="var(--engine-dark, #0f3d21)"/></svg><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="var(--engine-bright, #70e08c)"/><circle cx="12" cy="12" r="8.1" fill="var(--engine-dark, #0f3d21)"/><path d="M11.2 9.8C11.4 7.5 12 5.7 13.3 4.1c.2 1.6 1.2 2.6 2.6 3.1.1 1.6-.6 3.1-2 4.2-1 .8-2.3 1-3.4.6z" fill="var(--engine-bright, #70e08c)"/><g transform="rotate(51.43 12 12)"><path d="M11.2 9.8C11.4 7.5 12 5.7 13.3 4.1c.2 1.6 1.2 2.6 2.6 3.1.1 1.6-.6 3.1-2 4.2-1 .8-2.3 1-3.4.6z" fill="var(--engine-bright, #70e08c)"/></g><g transform="rotate(102.86 12 12)"><path d="M11.2 9.8C11.4 7.5 12 5.7 13.3 4.1c.2 1.6 1.2 2.6 2.6 3.1.1 1.6-.6 3.1-2 4.2-1 .8-2.3 1-3.4.6z" fill="var(--engine-bright, #70e08c)"/></g><g transform="rotate(154.29 12 12)"><path d="M11.2 9.8C11.4 7.5 12 5.7 13.3 4.1c.2 1.6 1.2 2.6 2.6 3.1.1 1.6-.6 3.1-2 4.2-1 .8-2.3 1-3.4.6z" fill="var(--engine-bright, #70e08c)"/></g><g transform="rotate(205.71 12 12)"><path d="M11.2 9.8C11.4 7.5 12 5.7 13.3 4.1c.2 1.6 1.2 2.6 2.6 3.1.1 1.6-.6 3.1-2 4.2-1 .8-2.3 1-3.4.6z" fill="var(--engine-bright, #70e08c)"/></g><g transform="rotate(257.14 12 12)"><path d="M11.2 9.8C11.4 7.5 12 5.7 13.3 4.1c.2 1.6 1.2 2.6 2.6 3.1.1 1.6-.6 3.1-2 4.2-1 .8-2.3 1-3.4.6z" fill="var(--engine-bright, #70e08c)"/></g><g transform="rotate(308.57 12 12)"><path d="M11.2 9.8C11.4 7.5 12 5.7 13.3 4.1c.2 1.6 1.2 2.6 2.6 3.1.1 1.6-.6 3.1-2 4.2-1 .8-2.3 1-3.4.6z" fill="var(--engine-bright, #70e08c)"/></g><circle cx="12" cy="12" r="2.7" fill="var(--engine-bright, #70e08c)"/><circle cx="12" cy="12" r="1.15" fill="var(--engine-dark, #0f3d21)"/></svg><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="var(--engine-bright, #70e08c)"/><circle cx="12" cy="12" r="8.1" fill="var(--engine-dark, #0f3d21)"/><path d="M11.2 9.8C11.4 7.5 12 5.7 13.3 4.1c.2 1.6 1.2 2.6 2.6 3.1.1 1.6-.6 3.1-2 4.2-1 .8-2.3 1-3.4.6z" fill="var(--engine-bright, #70e08c)"/><g transform="rotate(51.43 12 12)"><path d="M11.2 9.8C11.4 7.5 12 5.7 13.3 4.1c.2 1.6 1.2 2.6 2.6 3.1.1 1.6-.6 3.1-2 4.2-1 .8-2.3 1-3.4.6z" fill="var(--engine-bright, #70e08c)"/></g><g transform="rotate(102.86 12 12)"><path d="M11.2 9.8C11.4 7.5 12 5.7 13.3 4.1c.2 1.6 1.2 2.6 2.6 3.1.1 1.6-.6 3.1-2 4.2-1 .8-2.3 1-3.4.6z" fill="var(--engine-bright, #70e08c)"/></g><g transform="rotate(154.29 12 12)"><path d="M11.2 9.8C11.4 7.5 12 5.7 13.3 4.1c.2 1.6 1.2 2.6 2.6 3.1.1 1.6-.6 3.1-2 4.2-1 .8-2.3 1-3.4.6z" fill="var(--engine-bright, #70e08c)"/></g><g transform="rotate(205.71 12 12)"><path d="M11.2 9.8C11.4 7.5 12 5.7 13.3 4.1c.2 1.6 1.2 2.6 2.6 3.1.1 1.6-.6 3.1-2 4.2-1 .8-2.3 1-3.4.6z" fill="var(--engine-bright, #70e08c)"/></g><g transform="rotate(257.14 12 12)"><path d="M11.2 9.8C11.4 7.5 12 5.7 13.3 4.1c.2 1.6 1.2 2.6 2.6 3.1.1 1.6-.6 3.1-2 4.2-1 .8-2.3 1-3.4.6z" fill="var(--engine-bright, #70e08c)"/></g><g transform="rotate(308.57 12 12)"><path d="M11.2 9.8C11.4 7.5 12 5.7 13.3 4.1c.2 1.6 1.2 2.6 2.6 3.1.1 1.6-.6 3.1-2 4.2-1 .8-2.3 1-3.4.6z" fill="var(--engine-bright, #70e08c)"/></g><circle cx="12" cy="12" r="2.7" fill="var(--engine-bright, #70e08c)"/><circle cx="12" cy="12" r="1.15" fill="var(--engine-dark, #0f3d21)"/></svg><b>J &middot; TURBOFAN</b></div>
+    <div class="engine"><svg width="48" height="48" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11.5 9.4c-.2-3 .6-5.6 2.7-7.7 1.8 1.5 2.2 4 1.5 6.5-.6 2.1-2 3.6-3.9 4.1-.7-.6-.8-1.6-.3-2.9z" fill="var(--engine-bright, #70e08c)"/><g transform="rotate(90.00 12 12)"><path d="M11.5 9.4c-.2-3 .6-5.6 2.7-7.7 1.8 1.5 2.2 4 1.5 6.5-.6 2.1-2 3.6-3.9 4.1-.7-.6-.8-1.6-.3-2.9z" fill="var(--engine-bright, #70e08c)"/></g><g transform="rotate(180.00 12 12)"><path d="M11.5 9.4c-.2-3 .6-5.6 2.7-7.7 1.8 1.5 2.2 4 1.5 6.5-.6 2.1-2 3.6-3.9 4.1-.7-.6-.8-1.6-.3-2.9z" fill="var(--engine-bright, #70e08c)"/></g><g transform="rotate(270.00 12 12)"><path d="M11.5 9.4c-.2-3 .6-5.6 2.7-7.7 1.8 1.5 2.2 4 1.5 6.5-.6 2.1-2 3.6-3.9 4.1-.7-.6-.8-1.6-.3-2.9z" fill="var(--engine-bright, #70e08c)"/></g><circle cx="12" cy="12" r="3.3" fill="var(--engine-bright, #70e08c)"/><circle cx="12" cy="12" r="1.6" fill="var(--engine-dark, #0f3d21)"/><circle cx="12" cy="12" r=".62" fill="var(--engine-bright, #70e08c)"/></svg><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11.5 9.4c-.2-3 .6-5.6 2.7-7.7 1.8 1.5 2.2 4 1.5 6.5-.6 2.1-2 3.6-3.9 4.1-.7-.6-.8-1.6-.3-2.9z" fill="var(--engine-bright, #70e08c)"/><g transform="rotate(90.00 12 12)"><path d="M11.5 9.4c-.2-3 .6-5.6 2.7-7.7 1.8 1.5 2.2 4 1.5 6.5-.6 2.1-2 3.6-3.9 4.1-.7-.6-.8-1.6-.3-2.9z" fill="var(--engine-bright, #70e08c)"/></g><g transform="rotate(180.00 12 12)"><path d="M11.5 9.4c-.2-3 .6-5.6 2.7-7.7 1.8 1.5 2.2 4 1.5 6.5-.6 2.1-2 3.6-3.9 4.1-.7-.6-.8-1.6-.3-2.9z" fill="var(--engine-bright, #70e08c)"/></g><g transform="rotate(270.00 12 12)"><path d="M11.5 9.4c-.2-3 .6-5.6 2.7-7.7 1.8 1.5 2.2 4 1.5 6.5-.6 2.1-2 3.6-3.9 4.1-.7-.6-.8-1.6-.3-2.9z" fill="var(--engine-bright, #70e08c)"/></g><circle cx="12" cy="12" r="3.3" fill="var(--engine-bright, #70e08c)"/><circle cx="12" cy="12" r="1.6" fill="var(--engine-dark, #0f3d21)"/><circle cx="12" cy="12" r=".62" fill="var(--engine-bright, #70e08c)"/></svg><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11.5 9.4c-.2-3 .6-5.6 2.7-7.7 1.8 1.5 2.2 4 1.5 6.5-.6 2.1-2 3.6-3.9 4.1-.7-.6-.8-1.6-.3-2.9z" fill="var(--engine-bright, #70e08c)"/><g transform="rotate(90.00 12 12)"><path d="M11.5 9.4c-.2-3 .6-5.6 2.7-7.7 1.8 1.5 2.2 4 1.5 6.5-.6 2.1-2 3.6-3.9 4.1-.7-.6-.8-1.6-.3-2.9z" fill="var(--engine-bright, #70e08c)"/></g><g transform="rotate(180.00 12 12)"><path d="M11.5 9.4c-.2-3 .6-5.6 2.7-7.7 1.8 1.5 2.2 4 1.5 6.5-.6 2.1-2 3.6-3.9 4.1-.7-.6-.8-1.6-.3-2.9z" fill="var(--engine-bright, #70e08c)"/></g><g transform="rotate(270.00 12 12)"><path d="M11.5 9.4c-.2-3 .6-5.6 2.7-7.7 1.8 1.5 2.2 4 1.5 6.5-.6 2.1-2 3.6-3.9 4.1-.7-.6-.8-1.6-.3-2.9z" fill="var(--engine-bright, #70e08c)"/></g><circle cx="12" cy="12" r="3.3" fill="var(--engine-bright, #70e08c)"/><circle cx="12" cy="12" r="1.6" fill="var(--engine-dark, #0f3d21)"/><circle cx="12" cy="12" r=".62" fill="var(--engine-bright, #70e08c)"/></svg><b>T &middot; TURBOPROP</b></div>
+    <div class="engine"><svg width="48" height="48" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><rect x="9.6" y="1.1" width="4.8" height="6.3" rx="1.7" fill="var(--engine-bright, #70e08c)"/><rect x="9.6" y="2.9" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/><rect x="9.6" y="5" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/></g><g transform="rotate(72.00 12 12)"><g><rect x="9.6" y="1.1" width="4.8" height="6.3" rx="1.7" fill="var(--engine-bright, #70e08c)"/><rect x="9.6" y="2.9" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/><rect x="9.6" y="5" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/></g></g><g transform="rotate(144.00 12 12)"><g><rect x="9.6" y="1.1" width="4.8" height="6.3" rx="1.7" fill="var(--engine-bright, #70e08c)"/><rect x="9.6" y="2.9" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/><rect x="9.6" y="5" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/></g></g><g transform="rotate(216.00 12 12)"><g><rect x="9.6" y="1.1" width="4.8" height="6.3" rx="1.7" fill="var(--engine-bright, #70e08c)"/><rect x="9.6" y="2.9" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/><rect x="9.6" y="5" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/></g></g><g transform="rotate(288.00 12 12)"><g><rect x="9.6" y="1.1" width="4.8" height="6.3" rx="1.7" fill="var(--engine-bright, #70e08c)"/><rect x="9.6" y="2.9" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/><rect x="9.6" y="5" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/></g></g><circle cx="12" cy="12" r="6.5" fill="var(--engine-dark, #0f3d21)"/><circle cx="12" cy="12" r="5.7" fill="var(--engine-bright, #70e08c)"/><circle cx="12" cy="12" r="3.1" fill="var(--engine-dark, #0f3d21)"/><circle cx="12" cy="12" r="1.5" fill="var(--engine-bright, #70e08c)"/></svg><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><rect x="9.6" y="1.1" width="4.8" height="6.3" rx="1.7" fill="var(--engine-bright, #70e08c)"/><rect x="9.6" y="2.9" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/><rect x="9.6" y="5" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/></g><g transform="rotate(72.00 12 12)"><g><rect x="9.6" y="1.1" width="4.8" height="6.3" rx="1.7" fill="var(--engine-bright, #70e08c)"/><rect x="9.6" y="2.9" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/><rect x="9.6" y="5" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/></g></g><g transform="rotate(144.00 12 12)"><g><rect x="9.6" y="1.1" width="4.8" height="6.3" rx="1.7" fill="var(--engine-bright, #70e08c)"/><rect x="9.6" y="2.9" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/><rect x="9.6" y="5" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/></g></g><g transform="rotate(216.00 12 12)"><g><rect x="9.6" y="1.1" width="4.8" height="6.3" rx="1.7" fill="var(--engine-bright, #70e08c)"/><rect x="9.6" y="2.9" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/><rect x="9.6" y="5" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/></g></g><g transform="rotate(288.00 12 12)"><g><rect x="9.6" y="1.1" width="4.8" height="6.3" rx="1.7" fill="var(--engine-bright, #70e08c)"/><rect x="9.6" y="2.9" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/><rect x="9.6" y="5" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/></g></g><circle cx="12" cy="12" r="6.5" fill="var(--engine-dark, #0f3d21)"/><circle cx="12" cy="12" r="5.7" fill="var(--engine-bright, #70e08c)"/><circle cx="12" cy="12" r="3.1" fill="var(--engine-dark, #0f3d21)"/><circle cx="12" cy="12" r="1.5" fill="var(--engine-bright, #70e08c)"/></svg><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><rect x="9.6" y="1.1" width="4.8" height="6.3" rx="1.7" fill="var(--engine-bright, #70e08c)"/><rect x="9.6" y="2.9" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/><rect x="9.6" y="5" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/></g><g transform="rotate(72.00 12 12)"><g><rect x="9.6" y="1.1" width="4.8" height="6.3" rx="1.7" fill="var(--engine-bright, #70e08c)"/><rect x="9.6" y="2.9" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/><rect x="9.6" y="5" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/></g></g><g transform="rotate(144.00 12 12)"><g><rect x="9.6" y="1.1" width="4.8" height="6.3" rx="1.7" fill="var(--engine-bright, #70e08c)"/><rect x="9.6" y="2.9" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/><rect x="9.6" y="5" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/></g></g><g transform="rotate(216.00 12 12)"><g><rect x="9.6" y="1.1" width="4.8" height="6.3" rx="1.7" fill="var(--engine-bright, #70e08c)"/><rect x="9.6" y="2.9" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/><rect x="9.6" y="5" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/></g></g><g transform="rotate(288.00 12 12)"><g><rect x="9.6" y="1.1" width="4.8" height="6.3" rx="1.7" fill="var(--engine-bright, #70e08c)"/><rect x="9.6" y="2.9" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/><rect x="9.6" y="5" width="4.8" height=".9" fill="var(--engine-dark, #0f3d21)"/></g></g><circle cx="12" cy="12" r="6.5" fill="var(--engine-dark, #0f3d21)"/><circle cx="12" cy="12" r="5.7" fill="var(--engine-bright, #70e08c)"/><circle cx="12" cy="12" r="3.1" fill="var(--engine-dark, #0f3d21)"/><circle cx="12" cy="12" r="1.5" fill="var(--engine-bright, #70e08c)"/></svg><b>P &middot; PISTON RADIAL</b></div>
+    <div class="engine"><svg width="48" height="48" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" fill="var(--engine-bright, #70e08c)" d="M12 1.7a10.3 10.3 0 1 1 0 20.6 10.3 10.3 0 0 1 0-20.6zm0 2.1a8.2 8.2 0 1 0 0 16.4 8.2 8.2 0 0 0 0-16.4z"/><g fill="var(--engine-dark, #0f3d21)"><rect x="10.9" y="1.2" width="2.2" height="3.6" transform="rotate(45 12 12)"/><rect x="10.9" y="1.2" width="2.2" height="3.6" transform="rotate(135 12 12)"/><rect x="10.9" y="1.2" width="2.2" height="3.6" transform="rotate(225 12 12)"/><rect x="10.9" y="1.2" width="2.2" height="3.6" transform="rotate(315 12 12)"/></g><path d="M13.4 5.9 7.5 13h3.7l-.7 5.1 6-7.4h-3.7z" fill="var(--engine-bright, #70e08c)"/></svg><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" fill="var(--engine-bright, #70e08c)" d="M12 1.7a10.3 10.3 0 1 1 0 20.6 10.3 10.3 0 0 1 0-20.6zm0 2.1a8.2 8.2 0 1 0 0 16.4 8.2 8.2 0 0 0 0-16.4z"/><g fill="var(--engine-dark, #0f3d21)"><rect x="10.9" y="1.2" width="2.2" height="3.6" transform="rotate(45 12 12)"/><rect x="10.9" y="1.2" width="2.2" height="3.6" transform="rotate(135 12 12)"/><rect x="10.9" y="1.2" width="2.2" height="3.6" transform="rotate(225 12 12)"/><rect x="10.9" y="1.2" width="2.2" height="3.6" transform="rotate(315 12 12)"/></g><path d="M13.4 5.9 7.5 13h3.7l-.7 5.1 6-7.4h-3.7z" fill="var(--engine-bright, #70e08c)"/></svg><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" fill="var(--engine-bright, #70e08c)" d="M12 1.7a10.3 10.3 0 1 1 0 20.6 10.3 10.3 0 0 1 0-20.6zm0 2.1a8.2 8.2 0 1 0 0 16.4 8.2 8.2 0 0 0 0-16.4z"/><g fill="var(--engine-dark, #0f3d21)"><rect x="10.9" y="1.2" width="2.2" height="3.6" transform="rotate(45 12 12)"/><rect x="10.9" y="1.2" width="2.2" height="3.6" transform="rotate(135 12 12)"/><rect x="10.9" y="1.2" width="2.2" height="3.6" transform="rotate(225 12 12)"/><rect x="10.9" y="1.2" width="2.2" height="3.6" transform="rotate(315 12 12)"/></g><path d="M13.4 5.9 7.5 13h3.7l-.7 5.1 6-7.4h-3.7z" fill="var(--engine-bright, #70e08c)"/></svg><b>E &middot; ELECTRIC MOTOR</b></div>
+  </div>
+  <p class="note">Open this page from the repository so <code>../card-icons.js</code> and <code>../engine-icons.js</code> resolve.</p>
   <script src="../card-icons.js"></script>
+  <script src="../engine-icons.js"></script>
 </body>
 </html>
