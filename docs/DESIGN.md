@@ -582,13 +582,15 @@ Rules:
 
 ### Static silhouettes
 
-- `icons/aircraft-shapes.js`: 30 original top-down vector paths on a 64 x 64
-  grid. Each class has an opaque gradient body and an optional structural
-  detail path.
-- `aircraft-icons.js`: classifier, canvas renderer, SVG markup, Path2D cache.
-- `icons/*.svg`, `icons/manifest.json`, `icons/index.html`: generated library,
-  metadata, and contact sheet. Regenerate with `node tools/build-icons.cjs`.
-  Validate with `node tools/check-icons.cjs`.
+- `icons/aircraft-shapes.js`: original top-down vector plates on a 128 x 128
+  grid. It holds 31 class planforms and 99 measured ICAO type planforms. Each
+  shape has a compact optical master and a full technical master with body,
+  parts, glass, lines, and window layers.
+- `aircraft-icons.js`: classifier, shape resolver, tier selection, canvas
+  renderer, SVG markup, and Path2D cache.
+- `icons/*.svg`, `icons/types/*.svg`, `icons/manifest.json`, `icons/index.html`:
+  generated library, metadata, and contact sheet. Regenerate with
+  `node tools/build-icons.cjs`. Validate with `node tools/check-icons.cjs`.
 - The classifier order is float equipment, non-fixed-wing category, type
   family, model text, remaining category, engine/wake data, generic fallback.
   See [`AIRFRAMES.md`](AIRFRAMES.md) for the full class table.
@@ -627,9 +629,8 @@ Licenses:
 - adsbdb callsign routes, used through the public API. Flight-route data is the
   work of David Taylor, Edinburgh, and Jim Mason, Glasgow. It is not
   redistributed as a database.
-- Airframe silhouettes, original vector work for this project.
-- Card icon sprite, Tabler Icons 3.57.0 (MIT) and Lucide Icons 1.91.0 (ISC).
-  See [`ICONS.md`](ICONS.md) and `licenses/`.
+- Airframe plates, engine glyphs, and card symbols are original vector work
+  for this project. See [`ICONS.md`](ICONS.md) and [`AIRFRAMES.md`](AIRFRAMES.md).
 
 ### State
 

@@ -50,7 +50,7 @@ http://127.0.0.1:8000/?lat=40.64130&lon=-73.77810&hex=abb007&r=25
 - 30 original airframe silhouettes resolve from type, category, and model text. The scope, rows, flight strip, and preview use the same vector paths. Bodies use an opaque gradient, propellers use a clean spinner cone, and only structural detail appears at larger sizes.
 - Static airline, type, and registration data ships with the app. No extra API, key, or request for those tables.
 
-The full silhouette set is documented in [`docs/AIRFRAMES.md`](docs/AIRFRAMES.md). Open [`icons/index.html`](icons/index.html) to browse every class at scope and card sizes. Open [`icons/card-icons.html`](icons/card-icons.html) to browse the 40-symbol card icon sprite. Sources and licenses are in [`docs/ICONS.md`](docs/ICONS.md).
+The full silhouette set is documented in [`docs/AIRFRAMES.md`](docs/AIRFRAMES.md). Open [`icons/index.html`](icons/index.html) to browse 31 class planforms and 99 measured type planforms at scope and card sizes. Open [`icons/card-icons.html`](icons/card-icons.html) to browse the 40 original card symbols and four engine glyphs. Sources, optical tiers, and research notes are in [`docs/ICONS.md`](docs/ICONS.md).
 - Dialog, row, card, and canvas motion use short WAAPI and CSS transitions. Reduced motion is respected.
 - Shows distance, altitude, ground speed, vertical rate, squawk, position age, and tracked time.
 - Shows runway layouts for nearby airports and optional ground traffic.
@@ -138,7 +138,7 @@ Country flags come from [Twemoji](https://github.com/twitter/twemoji) under CC-B
 
 Airline icons come from [AirlineIcons](https://github.com/jack-jw/AirlineIcons). Additional airline marks come from [static-airlines](https://github.com/milzer-tech/static-airlines) and the [airline-logos dataset](https://github.com/sexym0nk3y/airline-logos) for Iran Air. They ship in `operator-logos.js`, which loads asynchronously and tints every mark to the app's green palette. Carriers with no square mark use a three-letter monogram. Airline names and marks remain trademarks of their owners and are used for identification only. The icon sources state no license; treat the marks as trademarks and get permission before commercial redistribution.
 
-Card icons come from [Tabler Icons](https://github.com/tabler/tabler-icons) 3.57.0 under MIT and [Lucide](https://github.com/lucide-icons/lucide) 1.91.0 under ISC. The sprite is normalized to a 24 grid and 1.8 px stroke. Sources, per-symbol mapping, and license texts are in [`docs/ICONS.md`](docs/ICONS.md) and `licenses/`.
+Airframe plates, engine glyphs, and the 40-symbol card sprite are original work for this project. The card sprite uses a 24 grid, 1.8 px stroke, and `currentColor`; it replaces the earlier Tabler and Lucide imports. Details, optical tiers, and research notes are in [`docs/ICONS.md`](docs/ICONS.md) and [`docs/AIRFRAMES.md`](docs/AIRFRAMES.md).
 
 ADS-B coverage is best effort. Do not use this for navigation.
 ## License

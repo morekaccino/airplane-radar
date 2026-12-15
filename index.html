@@ -373,10 +373,11 @@
     width: 22px; height: 22px; color: var(--text-2);
   }
   .row-icon svg { display: block; width: 22px; height: 22px; }
-  .row-icon .shape-body {
-    fill: url(#airframeFill); stroke: currentColor; stroke-width: 2.4; paint-order: stroke fill;
-  }
-  .row-icon .shape-mid { display: none; }
+  .row-icon .shape-body { stroke-width: 1.2px; }
+  .row-icon .shape-parts { fill: #1a4a2a; stroke-width: 0.95px; }
+  .row-icon .shape-lines,
+  .row-icon .shape-glass,
+  .row-icon .shape-windows { display: none; }
   .traffic-row:hover .row-icon { color: var(--text-2); }
   .traffic-row.near .row-icon,
   .traffic-row[aria-selected="true"] .row-icon { color: var(--signal); }
@@ -576,13 +577,33 @@
   .contact-close { flex: none; }
   .svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
   .shape-body {
-    fill: url(#airframeFill); stroke: currentColor; stroke-width: 2.8; paint-order: stroke fill;
+    fill: url(#airframeFill); stroke: currentColor; stroke-width: 1.5px; paint-order: stroke fill;
     stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke;
   }
-  .shape-mid {
-    fill: none; stroke: var(--text-3); stroke-width: .9; opacity: .62;
+  .shape-parts {
+    fill: var(--shape-parts, #1c5333); stroke: currentColor; stroke-width: 1.1px;
     stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke;
   }
+  .shape-glass {
+    fill: var(--text-3); fill-opacity: .24; stroke: var(--text-3); stroke-opacity: .55;
+    stroke-width: .65px; stroke-linejoin: round; vector-effect: non-scaling-stroke;
+  }
+  .shape-lines {
+    fill: none; stroke: var(--text-3); stroke-width: .8px; opacity: .66;
+    stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke;
+  }
+  .shape-windows {
+    fill: none; stroke: var(--text-3); stroke-width: 1.1px; opacity: .72;
+    stroke-linecap: round; stroke-dasharray: 2 4.8; vector-effect: non-scaling-stroke;
+  }
+  .airframe-svg .shape-parts { fill: var(--surface-2); }
+  .preview-airframe .shape-parts,
+  .contact-airframe .shape-parts { fill: #1c5333; }
+  [data-text="large"] .airframe-svg .shape-lines,
+  [data-text="large"] .airframe-svg .shape-glass,
+  [data-text="large"] .airframe-svg .shape-windows,
+  html[data-tier="tablet-land"] .airframe-svg .shape-lines,
+  html[data-tier="tablet-land"] .airframe-svg .shape-windows { display: none; }
 
   .contact-airframe {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -2101,10 +2122,7 @@
           <div class="acc-body">
             <div class="airframe-grid">
               <div class="airframe-visual">
-                <svg class="airframe-svg" id="selShape" viewBox="0 0 64 64" aria-hidden="true">
-                  <path class="shape-body" d=""/>
-                  <path class="shape-mid" d=""/>
-                </svg>
+                <svg class="airframe-svg" id="selShape" viewBox="0 0 128 128" aria-hidden="true"></svg>
               </div>
               <div class="spec-grid">
                 <div class="spec-row wide"><span>MODEL</span><span id="selModel">--</span></div>
@@ -2432,10 +2450,7 @@
           <span class="meta-label">AIRFRAME</span>
           <span class="preview-class" id="previewClass">--</span>
         </div>
-        <svg class="airframe-svg" id="previewShape" viewBox="0 0 64 64" aria-hidden="true">
-          <path class="shape-body" d=""/>
-          <path class="shape-mid" d=""/>
-        </svg>
+        <svg class="airframe-svg" id="previewShape" viewBox="0 0 128 128" aria-hidden="true"></svg>
       </div>
       <div class="preview-grid">
         <div class="preview-stat"><span class="meta-label">DIST</span><span id="previewDist">--</span></div>
@@ -2479,6 +2494,7 @@
   </filter>
 </svg>
 <script src="tz.js"></script>
+<script src="engine-icons.js"></script>
 <script src="data.js"></script>
 <script src="flags.js"></script>
 <script src="icons/aircraft-shapes.js"></script>
@@ -3441,7 +3457,9 @@
       c.ias = numOrNull(ac.ias);
       c.tas = numOrNull(ac.tas);
       c.mach = numOrNull(ac.mach);
-      c.kind = RADAR_ICONS.classFor(ac);
+      const resolved = RADAR_ICONS.resolve(ac);
+      c.kind = resolved.kind;
+      c.shape = resolved.shape;
       c.distNm = haversineNm(HOME.lat, HOME.lon, c.lat, c.lon);
       c.bearing = bearingDeg(HOME.lat, HOME.lon, c.lat, c.lon);
       if (!old) c.firstPos = { lat: c.lat, lon: c.lon, t: now };
@@ -3502,12 +3520,7 @@
     document.head.appendChild(script);
   })();
   const ENGINE_KIND = { J: "JET", T: "TURBOPROP", P: "PISTON", E: "ELECTRIC" };
-  const ENGINE_ICONS = {
-    J: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#70e08c"/><circle cx="12" cy="12" r="8.4" fill="#0f3d21"/><g fill="#70e08c"><path d="M12 3.6A8.4 8.4 0 0 1 17.62 5.76C16 7.6 13.8 8.8 12 9.2Z"/><path d="M12 3.6A8.4 8.4 0 0 1 17.62 5.76C16 7.6 13.8 8.8 12 9.2Z" transform="rotate(60 12 12)"/><path d="M12 3.6A8.4 8.4 0 0 1 17.62 5.76C16 7.6 13.8 8.8 12 9.2Z" transform="rotate(120 12 12)"/><path d="M12 3.6A8.4 8.4 0 0 1 17.62 5.76C16 7.6 13.8 8.8 12 9.2Z" transform="rotate(180 12 12)"/><path d="M12 3.6A8.4 8.4 0 0 1 17.62 5.76C16 7.6 13.8 8.8 12 9.2Z" transform="rotate(240 12 12)"/><path d="M12 3.6A8.4 8.4 0 0 1 17.62 5.76C16 7.6 13.8 8.8 12 9.2Z" transform="rotate(300 12 12)"/></g><circle cx="12" cy="12" r="2.6" fill="#70e08c"/><circle cx="12" cy="12" r="1.1" fill="#0f3d21"/></svg>',
-    T: '<svg viewBox="0 0 24 24"><g fill="#70e08c"><path d="M12 2.1c1.7-.2 2.7 1.1 3.1 3.4l.6 3.2c.2 1.2-.7 2-2.3 2.2-1.7.2-2.7-.6-2.9-1.8l-.6-3.3c-.4-2.3.4-3.5 2.1-3.7Z"/><path d="M12 2.1c1.7-.2 2.7 1.1 3.1 3.4l.6 3.2c.2 1.2-.7 2-2.3 2.2-1.7.2-2.7-.6-2.9-1.8l-.6-3.3c-.4-2.3.4-3.5 2.1-3.7Z" transform="rotate(120 12 12)"/><path d="M12 2.1c1.7-.2 2.7 1.1 3.1 3.4l.6 3.2c.2 1.2-.7 2-2.3 2.2-1.7.2-2.7-.6-2.9-1.8l-.6-3.3c-.4-2.3.4-3.5 2.1-3.7Z" transform="rotate(240 12 12)"/></g><circle cx="12" cy="12" r="3.4" fill="#0f3d21"/><path d="M12 8.7c1.2 0 2 1.4 2 3.3s-.8 3.3-2 3.3-2-1.4-2-3.3.8-3.3 2-3.3Z" fill="#70e08c"/><circle cx="12" cy="12" r=".9" fill="#0f3d21"/></svg>',
-    P: '<svg viewBox="0 0 24 24"><g fill="#70e08c"><rect x="10.2" y="1.7" width="3.6" height="7" rx="1.2"/><rect x="10.2" y="1.7" width="3.6" height="7" rx="1.2" transform="rotate(72 12 12)"/><rect x="10.2" y="1.7" width="3.6" height="7" rx="1.2" transform="rotate(144 12 12)"/><rect x="10.2" y="1.7" width="3.6" height="7" rx="1.2" transform="rotate(216 12 12)"/><rect x="10.2" y="1.7" width="3.6" height="7" rx="1.2" transform="rotate(288 12 12)"/></g><g fill="#0f3d21"><rect x="10.2" y="3.2" width="3.6" height=".6"/><rect x="10.2" y="3.2" width="3.6" height=".6" transform="rotate(72 12 12)"/><rect x="10.2" y="3.2" width="3.6" height=".6" transform="rotate(144 12 12)"/><rect x="10.2" y="3.2" width="3.6" height=".6" transform="rotate(216 12 12)"/><rect x="10.2" y="3.2" width="3.6" height=".6" transform="rotate(288 12 12)"/><rect x="10.2" y="5" width="3.6" height=".6"/><rect x="10.2" y="5" width="3.6" height=".6" transform="rotate(72 12 12)"/><rect x="10.2" y="5" width="3.6" height=".6" transform="rotate(144 12 12)"/><rect x="10.2" y="5" width="3.6" height=".6" transform="rotate(216 12 12)"/><rect x="10.2" y="5" width="3.6" height=".6" transform="rotate(288 12 12)"/></g><circle cx="12" cy="12" r="4.4" fill="#0f3d21" stroke="#70e08c" stroke-width="1.4"/><circle cx="12" cy="12" r="1.8" fill="#70e08c"/></svg>',
-    E: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#70e08c"/><circle cx="12" cy="12" r="8.2" fill="#0f3d21"/><path d="M13.5 3.8 6.4 12.6h4.4l-1 7.6 7.4-9.2h-4.5l.8-6.4Z" fill="#70e08c"/></svg>',
-  };
+  const ENGINE_ICONS = window.RADAR_ENGINE_ICONS || {};
 
   function airlineFor(c) {
     const prefix = (c.flight || "").slice(0, 3).toUpperCase();
@@ -3647,11 +3660,11 @@
 
     const main = document.createElement("span");
     main.className = "row-main";
-    const shaped = c.kind || RADAR_ICONS.classFor(c);
+    const shaped = shapeOf(c);
     const icon = document.createElement("span");
     icon.className = "row-icon";
     icon.setAttribute("aria-hidden", "true");
-    icon.innerHTML = `<svg viewBox="0 0 64 64">${RADAR_ICONS.markup(shaped, 0)}</svg>`;
+    icon.innerHTML = `<svg viewBox="0 0 128 128">${RADAR_ICONS.markup(shaped, 0)}</svg>`;
     const copy = document.createElement("span");
     copy.className = "row-copy";
     const flight = document.createElement("span");
@@ -3814,7 +3827,7 @@
     setText(el.previewType, [contactType(c), operatorFor(c)].filter(Boolean).join(" \u00b7 "));
     const kind = c.kind || RADAR_ICONS.classFor(c);
     setText(el.previewClass, RADAR_ICONS.labelFor(kind));
-    paintAirframe(el.previewShape, kind);
+    paintAirframe(el.previewShape, shapeOf(c), 2);
     setText(el.previewDist, `${compass(c.bearing)} ${fmtDist(c.distNm)}`);
     setText(el.previewAlt, altText(c));
     setText(el.previewGs, c.gs != null ? `${fmtSpeed(c.gs)}` : "\u2014");
@@ -4041,17 +4054,9 @@
     el.selOperatorLogo.hidden = false;
   }
 
-  function paintAirframe(svg, id) {
-    const body = svg.querySelector(".shape-body");
-    const mid = svg.querySelector(".shape-mid");
-    if (!id) {
-      body.setAttribute("d", "");
-      mid.setAttribute("d", "");
-      return;
-    }
-    const def = RADAR_ICONS.get(id);
-    body.setAttribute("d", def.body);
-    mid.setAttribute("d", def.detail || "");
+  function paintAirframe(svg, id, level) {
+    if (!svg) return;
+    svg.innerHTML = id ? RADAR_ICONS.markup(id, level == null ? 2 : level) : "";
   }
 
   function routeKeyFor(c) {
@@ -4214,7 +4219,7 @@
     setText(el.selHex, c.hex.toUpperCase());
     const kind = c.kind || RADAR_ICONS.classFor(c);
     const airframe = RADAR_ICONS.labelFor(kind);
-    paintAirframe(el.selShape, kind);
+    paintAirframe(el.selShape, shapeOf(c), 2);
     renderBadges(c);
 
     const apt = METRICS ? METRICS.nearestAirport(c, airports) : null;
@@ -4957,8 +4962,13 @@
     }
   }
 
+  function shapeOf(c) {
+    if (!c) return "narrow-twin";
+    return c.shape || (c.t ? RADAR_ICONS.shapeFor(c) : c.kind) || "narrow-twin";
+  }
+
   function scopeIconSize(c) {
-    const def = RADAR_ICONS.get(c && c.kind ? c.kind : "narrow-twin");
+    const def = RADAR_ICONS.get(shapeOf(c));
     return 24 * tierCfg.icon * (def.scale || 1);
   }
 
@@ -5089,8 +5099,8 @@
       if (px < -20 || px > w + 20 || py < -20 || py > h + 20) continue;
       labelPool.push({ c, alpha });
 
-      const kind = c.kind || "narrow-twin";
-      const def = RADAR_ICONS.get(kind);
+      const shape = shapeOf(c);
+      const def = RADAR_ICONS.get(shape);
       const isSelected = selected === c.hex;
       const hitFlash = !noMotion && c.hitAt && now - c.hitAt < 120
         ? 1 + 0.35 * (1 - (now - c.hitAt) / 120) : 1;
@@ -5102,13 +5112,13 @@
       ctx.shadowColor = isSelected ? "rgba(0,224,90,0.4)" : "transparent";
       ctx.shadowBlur = isSelected ? 5 : 0;
       if (def.spin && c.track != null) ctx.rotate(c.track * D2R);
-      RADAR_ICONS.draw(ctx, kind, size, {
+      RADAR_ICONS.draw(ctx, shape, size, {
         fill: isSelected ? "#1a4a2a" : C.contactFill,
+        partsFill: isSelected ? "#245d37" : "#1a4a2a",
         stroke: isSelected ? C.selected : C.contact,
-        lineWidth: hitFlash,
-        detailAt: 32,
-        detailAlpha: 0.55,
-        detailWidth: 0.75,
+        lineWidth: 1.25 * hitFlash,
+        detailAlpha: 0.58,
+        detailWidth: 0.68,
       });
       ctx.restore();
 

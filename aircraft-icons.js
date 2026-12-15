@@ -1,7 +1,7 @@
 /*
- * Airplane Radar airframe classifier and renderer.
- * Maps ADS-B type designators, emitter categories, model text, and wake
- * data to one silhouette in icons/aircraft-shapes.js.
+ * Airplane Radar airframe resolver and renderer.
+ * Maps ADS-B type designators, emitter categories, model text, and wake data
+ * to class labels and measured top-down shapes in icons/aircraft-shapes.js.
  * No network access. No external assets.
  */
 (function () {
@@ -38,7 +38,7 @@
     [/^(MD11|DC10|L101|MD10)$/, "heavy-trijet"],
 
     // Widebody twins.
-    [/^(A30[0-9]|A31[0-9]|A33[0-9]|A35[0-9A-Z]|B76[0-9]|B77[0-9A-Z]|B78[0-9A-Z])$/, "heavy-twin"],
+    [/^(A30[0-9]|A310|A33[0-9]|A35[0-9A-Z]|B76[0-9]|B77[0-9A-Z]|B78[0-9A-Z])$/, "heavy-twin"],
 
     // Narrowbody quads.
     [/^(B46[0-9]|BA46|B146|B70[0-9]|B720|DC8|IL62|RJ[0-9]{2}|AVRO)$/, "narrow-quad"],
@@ -59,8 +59,8 @@
     [/^(C25[0-9A-Z]|C5[0-9]{2}|C56[0-9A-Z]|C68[0-9A-Z]|C6[0-9]{2}|C7[0-9]{2}|GLF[0-9]|GLEX|GALX|G[12][0-9]{2}|G[3-8][0-9]{2}|E50P|E55P|E545|E550|EA50|CL[0-9]{2}|BD[0-9]{2}|LJ[0-9]{2}|H25[0-9A-Z]|HA4T|HDJT|PC24|PRM1|FA[0-9]{2}|F2TH)$/, "bizjet"],
 
     // Turboprops.
-    [/^(AT[47][0-9]|DH8[0-9A-Z]|DHC6|DHC7|D328|C212|Y12|M28|MA60|MA6|AN24|AN30|L410|D228|Y7)$/, "turboprop-high"],
-    [/^(SF34|SB20|F50|B190|J41|BE9[0-9]|BE20|B200|B300|B350|C90|SW3|SW4|N24|N26|MU2|PA31T)$/, "turboprop-low"],
+    [/^(AT[47][0-9]|DH8[0-9A-Z]|DHC6|DHC7|D328|F50|C212|Y12|M28|MA60|MA6|AN24|AN30|L410|D228|Y7)$/, "turboprop-high"],
+    [/^(SF34|SB20|B190|J41|BE9[0-9]|BE20|B200|B300|B350|C90|SW3|SW4|N24|N26|MU2|PA31T)$/, "turboprop-low"],
     [/^(C208|PC6|PC12|TBM[0-9]|KODI|M600|PA46T)$/, "turboprop-single"],
 
     // Light twins.
@@ -117,8 +117,6 @@
     [/\b(SEAPLANE|FLOAT ?PLANE|AMPHIBIAN|ON FLOATS)\b/, "seaplane"],
   ];
 
-  const cache = new Map();
-
   function typeCode(ac) {
     return String((ac && (ac.t || ac.type)) || "").toUpperCase().trim();
   }
@@ -131,9 +129,9 @@
     return code ? TYPES[code] || null : null;
   }
 
-  function matchRules(code, rules) {
+  function matchRules(value, rules) {
     for (const [re, id] of rules) {
-      if (re.test(code)) return id;
+      if (re.test(value)) return id;
     }
     return "";
   }
@@ -145,11 +143,9 @@
     const info = infoFor(code);
     const engine = info ? String(info[2] || "") : "";
 
-    // Float equipment is unambiguous when the FAA engine code says so.
     if (/^[SA]/.test(engine) && !/HELI|ROTOR/.test(desc)) return "seaplane";
     if (/SEAPLANE|FLOAT ?PLANE|AMPHIBIAN|ON FLOATS/.test(desc) && !/HELI|ROTOR/.test(desc)) return "seaplane";
 
-    // Non-fixed-wing categories always win over a type-designator pattern.
     if (cat === "B1") return "glider";
     if (cat === "B2") return "balloon";
     if (cat === "B3") return "chute";
@@ -162,21 +158,13 @@
     id = matchRules(desc, DESC_RULES);
     if (id) return id;
 
-    if (cat === "B3") return "chute";
-    if (cat === "B2") return "balloon";
-    if (cat === "B1") return "glider";
-    if (cat === "B7") return "space";
-    if (cat === "A7") {
-      return /GYRO|AUTOGYRO/.test(desc) ? "gyro" : "heli";
-    }
+    if (cat === "A7") return /GYRO|AUTOGYRO/.test(desc) ? "gyro" : "heli";
     if (cat === "B6") {
       return /QUAD|MULTI|DJI|MAVIC|PHANTOM|INSPIRE|MATRICE|AUTEL|EVO/.test(desc)
         ? "drone-quad" : "drone-fixed";
     }
     if (cat === "B4") return "ultralight";
-    if (/^C[1-6]$/.test(cat)) return "ground";
 
-    // Engine count, wake, and class from the local FAA-derived table.
     const m = /^([LMH])(\d)([JTPE])$/.exec(engine);
     if (m) {
       const count = Number(m[2]);
@@ -201,30 +189,18 @@
       if (wake === "M") return "narrow-twin";
       return "light-single";
     }
-    return "narrow-twin";
+    return "unknown";
   }
+
+  const cache = new Map();
+  const paths = new Map();
 
   function classFor(ac) {
-    const code = typeCode(ac);
-    const cat = categoryCode(ac);
-    const desc = String((ac && (ac.desc || ac.model)) || "");
-    const key = `${code}|${cat}|${desc}`;
-    const hit = cache.get(key);
-    if (hit) return hit;
-    const id = classify(ac);
-    cache.set(key, id);
-    return id;
+    return resolve(ac).kind;
   }
+  const COMPACT_PX = 28;
+  const PLATE_PX = 64;
 
-  function get(id) {
-    return LIB.get(id);
-  }
-
-  function labelFor(id) {
-    return get(id).label;
-  }
-
-  const paths = new Map();
   let canPath = false;
   try {
     if (typeof Path2D !== "undefined") {
@@ -235,65 +211,211 @@
     canPath = false;
   }
 
-  function pathFor(d) {
-    if (!canPath) return null;
-    if (!paths.has(d)) paths.set(d, new Path2D(d));
-    return paths.get(d);
+  // Common families outside the local type table inherit a measured master.
+  const FAMILY_SHAPES = [
+    [/^A38/, "A388"], [/^A34/, "A343"], [/^A33[0-9]/, "A333"],
+    [/^A32[01]/, "A321"], [/^A32[0-9]/, "A320"], [/^A31[89]/, "A319"],
+    [/^A30[0-9]/, "A306"], [/^A35[0-9]/, "A359"],
+    [/^B74[0-9A-Z]/, "B744"], [/^B77[0-9A-Z]/, "B77W"], [/^B78[0-9A-Z]/, "B789"],
+    [/^B76[0-9A-Z]/, "B763"], [/^B75[0-9A-Z]/, "B752"], [/^B73[0-9A-Z]|^B3[7-9][A-Z]/, "B738"],
+    [/^BCS[13]/, "BCS3"], [/^CRJ[0-9X]/, "CRJ9"], [/^E1[79][05]|^E29[05]/, "E190"],
+    [/^E1[34][0-9]/, "E145"], [/^AT[47][0-9]/, "AT72"], [/^DH8[A-Z0-9]/, "DH8D"],
+    [/^C17$/, "C17"], [/^C130/, "C130"], [/^A400M?$/, "A400"], [/^C5M?$/, "C5"],
+    [/^K35/, "K35R"], [/^AN12/, "AN12"], [/^AN26/, "AN26"], [/^IL76|^IL78/, "IL76"],
+    [/^C208/, "C208"], [/^PC12/, "PC12"], [/^TBM/, "TBM9"],
+    [/^C1[5-9][0-9]|^C20[6-9]|^C21[0-9]/, "C172"],
+    [/^C25[0-9A-Z]/, "C25A"], [/^C5[69][0-9A-Z]/, "C56X"], [/^C68[0-9A-Z]/, "C68A"],
+    [/^GLF[0-9]/, "GLF6"], [/^GLEX$/, "GLEX"],
+  ];
+
+  function familyShape(code) {
+    if (!code) return "";
+    for (const [re, id] of FAMILY_SHAPES) {
+      if (re.test(code) && LIB.has(id)) return id;
+    }
+    return "";
   }
 
-  function strokeLayer(ctx, d, scale, width, alpha, color) {
-    if (!d) return;
-    const path = pathFor(d);
-    if (!path) return;
-    ctx.save();
-    ctx.globalAlpha *= alpha;
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width / scale;
-    ctx.stroke(path);
-    ctx.restore();
+  function shapeFor(ac) {
+    return resolve(ac).shape;
+  }
+
+  function resolve(ac) {
+    const code = typeCode(ac);
+    const cat = categoryCode(ac);
+    const desc = String((ac && (ac.desc || ac.model)) || "");
+    const key = `${code}|${cat}|${desc}`;
+    const hit = cache.get(key);
+    if (hit) return hit;
+    let kind = classify(ac);
+    if (kind !== "unknown" && !LIB.classLabels[kind]) kind = "narrow-twin";
+    let shape = "";
+    if (code && LIB.byType && LIB.byType[code]) shape = LIB.byType[code];
+    if (!shape && kind !== "unknown" && LIB.has(kind)) {
+      shape = familyShape(code) || kind;
+    }
+    if (!shape) shape = "narrow-twin";
+    const def = get(shape);
+    const out = {
+      kind,
+      shape,
+      label: labelFor(kind),
+      code: def.code || kind,
+    };
+    cache.set(key, out);
+    return out;
+  }
+
+  function get(id) {
+    return LIB.get(id);
+  }
+
+  function labelFor(id) {
+    if (!id || id === "unknown") return "CLASS UNKNOWN";
+    if (LIB.classLabels[id]) return LIB.classLabels[id];
+    const def = LIB.shapes[id];
+    return def && def.kind ? LIB.classLabels[def.kind] || "CLASS UNKNOWN" : "CLASS UNKNOWN";
+  }
+
+  function tierFor(sizePx) {
+    if (sizePx == null) return "plate";
+    if (sizePx < COMPACT_PX) return "compact";
+    if (sizePx < PLATE_PX) return "structural";
+    return "plate";
+  }
+
+  function levelName(level) {
+    if (typeof level === "string") return level;
+    if (level === 0) return "compact";
+    if (level === 1) return "structural";
+    return "plate";
+  }
+
+  function layersFor(id, tier) {
+    const def = get(id);
+    if (tier === "compact") return { body: def.tiers.compact.body, parts: def.tiers.compact.parts, lines: "", glass: "", windows: "" };
+    const f = def.tiers.full;
+    if (tier === "structural") return { body: f.body, parts: f.parts, lines: "", glass: "", windows: "" };
+    return f;
+  }
+
+  function markup(id, level) {
+    if (!id) return "";
+    const tier = levelName(level == null ? 2 : level);
+    const l = layersFor(id, tier);
+    let out = "";
+    if (l.body) out += `<path class="shape-body" d="${l.body}"/>`;
+    if (l.parts) out += `<path class="shape-parts" d="${l.parts}"/>`;
+    if (tier === "plate") {
+      if (l.glass) out += `<path class="shape-glass" d="${l.glass}"/>`;
+      if (l.lines) out += `<path class="shape-lines" d="${l.lines}"/>`;
+      if (l.windows) out += `<path class="shape-windows" d="${l.windows}"/>`;
+    }
+    return out;
+  }
+
+  function paint(svg, id, level) {
+    if (!svg) return;
+    svg.innerHTML = id ? markup(id, level) : "";
+  }
+
+  function pathFor(d) {
+    if (!canPath || !d) return null;
+    if (!paths.has(d)) paths.set(d, new Path2D(d));
+    return paths.get(d);
   }
 
   function draw(ctx, id, sizePx, opts) {
     const def = get(id);
     const o = opts || {};
+    const tier = o.tier || tierFor(sizePx);
+    const l = layersFor(def.id, tier);
     const scale = Math.max(0.01, sizePx / LIB.viewBox);
-    const body = pathFor(def.body);
+    const body = pathFor(l.body);
     if (!body) return false;
     const stroke = o.stroke || "#9adb9a";
     const fill = o.fill || "#102b18";
-    const outline = o.lineWidth == null ? 1 : o.lineWidth;
+    const partsFill = o.partsFill || (o.fill ? o.fill : "#1a4a2a");
+    const ink = o.detailStroke || "#6fb36f";
+    const linePx = Math.max(0.6, o.lineWidth == null ? (tier === "compact" ? 1.2 : 1.05) : o.lineWidth);
+    const detailPx = o.detailWidth == null ? 0.62 : o.detailWidth;
+    const detailAlpha = o.detailAlpha == null ? 0.62 : o.detailAlpha;
+    const lw = px => px / scale;
+
     ctx.save();
-    // Paths live on a 0..viewBox grid. Center the airframe on the current
-    // origin so scope rings and rotation share the same center.
     ctx.scale(scale, scale);
     ctx.translate(-LIB.viewBox / 2, -LIB.viewBox / 2);
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
-    // Stroke first at double width, then fill over the inner half. The fill
-    // covers every interior seam, so overlapping wings, nacelles, and
-    // stabilizers read as one solid airframe.
+
+    // Silhouette: stroke first, then fill over the inner half, so overlapping
+    // wings, fuselage, and tail merge into one closed contour.
     ctx.strokeStyle = stroke;
-    ctx.lineWidth = (outline * 2) / scale;
+    ctx.lineWidth = lw(linePx * 2);
     ctx.stroke(body);
     ctx.fillStyle = fill;
     ctx.fill(body);
-    if (sizePx >= (o.detailAt == null ? 30 : o.detailAt)) {
-      strokeLayer(ctx, def.detail, scale,
-        o.detailWidth == null ? 0.8 : o.detailWidth,
-        o.detailAlpha == null ? 0.62 : o.detailAlpha,
-        o.detailStroke || "#6fb36f");
+
+    const parts = pathFor(l.parts);
+    if (parts) {
+      ctx.fillStyle = partsFill;
+      ctx.fill(parts);
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lw(linePx * 0.82);
+      ctx.stroke(parts);
+    }
+
+    if (tier === "plate") {
+      const glass = pathFor(l.glass);
+      if (glass) {
+        ctx.save();
+        ctx.globalAlpha *= 0.24;
+        ctx.fillStyle = ink;
+        ctx.fill(glass);
+        ctx.restore();
+        ctx.save();
+        ctx.globalAlpha *= detailAlpha;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = lw(detailPx * 0.8);
+        ctx.stroke(glass);
+        ctx.restore();
+      }
+      const lines = pathFor(l.lines);
+      if (lines) {
+        ctx.save();
+        ctx.globalAlpha *= detailAlpha;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = lw(detailPx);
+        ctx.stroke(lines);
+        ctx.restore();
+      }
+      const windows = pathFor(l.windows);
+      if (windows) {
+        ctx.save();
+        ctx.globalAlpha *= detailAlpha * 1.1;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = lw(Math.max(0.8, detailPx * 1.5));
+        ctx.setLineDash([1.6, 4.4]);
+        ctx.stroke(windows);
+        ctx.restore();
+      }
     }
     ctx.restore();
     return true;
   }
 
-  function markup(id, level) {
-    const def = get(id);
-    const lvl = level == null ? 2 : level;
-    let out = `<path class="shape-body" d="${def.body}"/>`;
-    if (lvl >= 1) out += `<path class="shape-mid" d="${def.detail || ""}"/>`;
-    return out;
-  }
-
-  root.RADAR_ICONS = { classFor, labelFor, get, draw, markup, canPath };
+  root.RADAR_ICONS = {
+    classFor,
+    resolve,
+    shapeFor,
+    labelFor,
+    get,
+    draw,
+    markup,
+    paint,
+    tierFor,
+    canPath,
+    compactPx: COMPACT_PX,
+    platePx: PLATE_PX,
+  };
 })();
