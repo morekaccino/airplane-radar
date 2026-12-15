@@ -83,7 +83,7 @@
     [/^(SHUT|STS|SOYUZ|FALCON9|SPACE)$/, "space"],
 
     // Military transports and tankers.
-    [/^(C5|C5M|C17|C130|C130J|C141|K35R|KC10|KC46|KC135|A400|IL76|IL78|AN12|AN26|AN32|AN72|AN124|AN225|E3TF|E3CF|E6|E8|P8|C40|C32|C37|CN35|C160|C295|C27J|C23)$/, "military-transport"],
+    [/^(C5|C5M|C17|C130|C130J|C141|K35R|KC10|KC46|KC135|A400|A400M|IL76|IL78|AN12|AN26|AN32|AN72|AN124|AN225|E3TF|E3CF|E6|E8|P8|C40|C32|C37|CN35|C160|C295|C27J|C23)$/, "military-transport"],
 
     // Floatplanes and amphibians.
     [/^(DHC2|DHC3|DHC5|LA4|CL2T)$/, "seaplane"],
@@ -228,10 +228,10 @@
     [/^GLF[0-9]/, "GLF6"], [/^GLEX$/, "GLEX"],
   ];
 
-  function familyShape(code) {
+  function familyShape(code, kind) {
     if (!code) return "";
     for (const [re, id] of FAMILY_SHAPES) {
-      if (re.test(code) && LIB.has(id)) return id;
+      if (re.test(code) && LIB.has(id) && LIB.shapes[id].kind === kind) return id;
     }
     return "";
   }
@@ -250,11 +250,17 @@
     let kind = classify(ac);
     if (kind !== "unknown" && !LIB.classLabels[kind]) kind = "narrow-twin";
     let shape = "";
-    if (code && LIB.byType && LIB.byType[code]) shape = LIB.byType[code];
-    if (!shape && kind !== "unknown" && LIB.has(kind)) {
-      shape = familyShape(code) || kind;
+    // A category override (ground vehicle, balloon, seaplane conversion, and
+    // so on) must not be drawn with the broadcast type code's aircraft shape.
+    if (kind === "unknown") {
+      shape = "unknown";
+    } else if (code && LIB.byType[code] && LIB.shapes[code].kind === kind) {
+      shape = LIB.byType[code];
     }
-    if (!shape) shape = "narrow-twin";
+    if (!shape && kind !== "unknown") {
+      shape = familyShape(code, kind) || (LIB.has(kind) ? kind : "");
+    }
+    if (!shape) shape = "unknown";
     const def = get(shape);
     const out = {
       kind,

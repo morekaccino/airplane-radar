@@ -602,6 +602,15 @@
   [data-text="large"] .airframe-svg .shape-lines,
   [data-text="large"] .airframe-svg .shape-glass,
   [data-text="large"] .airframe-svg .shape-windows,
+  html[data-tier="micro"] .airframe-svg .shape-lines,
+  html[data-tier="micro"] .airframe-svg .shape-glass,
+  html[data-tier="micro"] .airframe-svg .shape-windows,
+  html[data-tier="tiny"] .airframe-svg .shape-lines,
+  html[data-tier="tiny"] .airframe-svg .shape-glass,
+  html[data-tier="tiny"] .airframe-svg .shape-windows,
+  html[data-tier="small"] .airframe-svg .shape-lines,
+  html[data-tier="small"] .airframe-svg .shape-glass,
+  html[data-tier="small"] .airframe-svg .shape-windows,
   html[data-tier="tablet-land"] .airframe-svg .shape-lines,
   html[data-tier="tablet-land"] .airframe-svg .shape-windows { display: none; }
 
@@ -4056,7 +4065,11 @@
 
   function paintAirframe(svg, id, level) {
     if (!svg) return;
-    svg.innerHTML = id ? RADAR_ICONS.markup(id, level == null ? 2 : level) : "";
+    const tier = level == null ? 2 : level;
+    const key = id ? tier + ":" + id : "";
+    if (svg.dataset.airframeKey === key) return;
+    svg.dataset.airframeKey = key;
+    svg.innerHTML = id ? RADAR_ICONS.markup(id, tier) : "";
   }
 
   function routeKeyFor(c) {
@@ -4963,8 +4976,10 @@
   }
 
   function shapeOf(c) {
-    if (!c) return "narrow-twin";
-    return c.shape || (c.t ? RADAR_ICONS.shapeFor(c) : c.kind) || "narrow-twin";
+    if (!c) return "unknown";
+    if (c.shape) return c.shape;
+    if (c.t || c.type || c.category || c.desc || c.model) return RADAR_ICONS.shapeFor(c);
+    return c.kind || "unknown";
   }
 
   function scopeIconSize(c) {

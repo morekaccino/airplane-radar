@@ -171,8 +171,23 @@ for (const code of Object.keys(TYPES)) {
 }
 
 const unknown = ICONS.resolve({ t: "ZZZZ", category: "", desc: "UNIDENTIFIED OBJECT" });
-if (unknown.kind !== "unknown" || unknown.label !== "CLASS UNKNOWN") fail("unknown type must not receive a guessed silhouette name");
-if (!LIB.has(unknown.shape)) fail("unknown type must still have a drawable fallback shape");
+if (unknown.kind !== "unknown" || unknown.shape !== "unknown" || unknown.label !== "CLASS UNKNOWN") {
+  fail("unknown type must use the neutral unknown shape and CLASS UNKNOWN label");
+}
+if (!LIB.has(unknown.shape)) fail("unknown type must still have a drawable shape");
+if (!ICONS.markup("unknown", 2).includes("shape-body")) fail("unknown shape markup is empty");
+
+// Emitter categories that override a type code must also override its drawing.
+const overrides = [
+  [{ t: "A320", category: "C2" }, "ground", "ground"],
+  [{ t: "A320", category: "B1" }, "glider", "glider"],
+  [{ t: "B738", category: "B2" }, "balloon", "balloon"],
+  [{ t: "DHC6", category: "A1", desc: "SEAPLANE ON FLOATS" }, "seaplane", "seaplane"],
+];
+for (const [ac, kind, shape] of overrides) {
+  const r = ICONS.resolve(ac);
+  if (r.kind !== kind || r.shape !== shape) fail(`override ${ac.t}/${ac.category || ac.desc}: ${r.kind}/${r.shape} != ${kind}/${shape}`);
+}
 
 const familyCases = [
   ["A389", "A388"], ["B73X", "B738"], ["B788", "B788"], ["A358", "A359"],

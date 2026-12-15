@@ -29,7 +29,8 @@ All art is original. Paths use the radar palette, `currentColor` for the keyline
 and no livery, logos, text, blur, or drop shadows. Scope contacts draw through
 `RADAR_ICONS.draw()`. HTML surfaces render `RADAR_ICONS.markup(id, level)`.
 `RADAR_ICONS.resolve(contact)` returns both the class label key (`kind`) and the
-measured drawing (`shape`).
+measured drawing (`shape`). Unknown contacts draw the neutral `unknown` plate
+and keep the label `CLASS UNKNOWN`.
 
 ### Integration
 

@@ -583,7 +583,7 @@ Rules:
 ### Static silhouettes
 
 - `icons/aircraft-shapes.js`: original top-down vector plates on a 128 x 128
-  grid. It holds 31 class planforms and 99 measured ICAO type planforms. Each
+  grid. It holds 32 class planforms and 99 measured ICAO type planforms. Each
   shape has a compact optical master and a full technical master with body,
   parts, glass, lines, and window layers.
 - `aircraft-icons.js`: classifier, shape resolver, tier selection, canvas

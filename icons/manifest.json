@@ -356,6 +356,17 @@
       "samples": "C17 / C5 / K35R"
     },
     {
+      "id": "unknown",
+      "code": null,
+      "label": "CLASS UNKNOWN",
+      "kind": "unknown",
+      "file": "icons/unknown.svg",
+      "viewBox": "0 0 128 128",
+      "scale": 0.9,
+      "spin": true,
+      "samples": "No reliable class or type"
+    },
+    {
       "id": "A19N",
       "code": "A19N",
       "label": "Airbus A319neo",

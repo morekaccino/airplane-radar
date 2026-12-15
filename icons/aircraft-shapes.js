@@ -611,8 +611,10 @@
     if (cfg.struts) addStruts(g, W, hw, wg, compact, cfg.strutX, cfg.strutY);
 
     if (!compact) {
-      addWingLines(g, W, hw, wg, compact);
-      addTailLines(g, W, hw, tl, compact);
+      if (cfg.lines !== false) {
+        addWingLines(g, W, hw, wg, compact);
+        addTailLines(g, W, hw, tl, compact);
+      }
       if (cfg.cockpit !== false) {
         const cy = cfg.cockpitY == null ? (cfg.tail.t ? 5.8 : 5.4) : cfg.cockpitY;
         addCockpit(g, hw, cy, cfg.cockpitScale || 1);
@@ -1269,8 +1271,8 @@
     CRJ9: rearJet(36.4, 24.85, 2.69, TIP.wl, { rearY: 0.77 }),
     CRJX: rearJet(39.13, 26.18, 2.69, TIP.split, { rearY: 0.775 }),
     E145: rearJet(29.87, 20.04, 2.28, TIP.small, { profile: "ttail", rearY: 0.76, wing: { y: 0.46, chord: 0.165, tipChord: 0.056 }, tail: { span: 0.37, chord: 0.062, y: 0.935 } }),
-    E170: jet(36.0, 26.0, 3.01, TIP.round, A({ wing: { y: 0.43, chord: 0.16, tipChord: 0.052, sweep: 23 }, tail: { t: false, y: 0.91, span: 0.35 }, xs: [0.33], podW: 0.051, winEnd: 65 })),
-    E75L: jet(36.25, 26.0, 3.01, TIP.round, A({ wing: { y: 0.43, chord: 0.16, tipChord: 0.052, sweep: 23 }, tail: { t: false, y: 0.91, span: 0.35 }, xs: [0.33], podW: 0.051, winEnd: 65 })),
+    E170: jet(29.9, 26.0, 3.01, TIP.round, A({ wing: { y: 0.43, chord: 0.17, tipChord: 0.056, sweep: 23 }, tail: { t: false, y: 0.91, span: 0.35 }, xs: [0.33], podW: 0.053, winEnd: 65 })),
+    E75L: jet(31.68, 26.0, 3.01, TIP.round, A({ wing: { y: 0.43, chord: 0.165, tipChord: 0.054, sweep: 23 }, tail: { t: false, y: 0.91, span: 0.35 }, xs: [0.33], podW: 0.052, winEnd: 65 })),
     E190: jet(36.24, 28.72, 3.01, TIP.round, A({ wing: { y: 0.43, chord: 0.16, tipChord: 0.052, sweep: 23 }, tail: { t: false, y: 0.91, span: 0.35 }, xs: [0.33], podW: 0.051, winEnd: 65 })),
     E195: jet(38.65, 28.72, 3.01, TIP.round, A({ wing: { y: 0.43, chord: 0.16, tipChord: 0.052, sweep: 23 }, tail: { t: false, y: 0.91, span: 0.35 }, xs: [0.33], podW: 0.051, winEnd: 65 })),
     E290: jet(36.2, 33.7, 3.01, TIP.rakeSmall, A({ wing: { y: 0.43, chord: 0.165, tipChord: 0.048, sweep: 24 }, tail: { t: false, y: 0.91, span: 0.34 }, xs: [0.32], podW: 0.054, podLen: 0.11, winEnd: 66 })),
@@ -1281,9 +1283,9 @@
     DH8D: propHigh(32.83, 28.42, 2.7, [0.405], 0.132, 6, { winEnd: 63 }),
     C172: lightSingle(8.28, 11.0, 1.1, { propDia: 0.23, blades: 2, wingY: 0.32, extra: { struts: true, strutX: 0.56, strutY: 53 } }),
     C182: lightSingle(8.84, 11.0, 1.1, { propDia: 0.22, blades: 2, wingY: 0.32, extra: { struts: true, strutX: 0.56, strutY: 52 } }),
-    C208: lightSingle(12.6, 15.87, 1.63, { power: "turboprop", propDia: 0.206, blades: 3, wingY: 0.34, cockpitY: 8.2, extra: { profile: "high", struts: true, strutX: 0.52, strutY: 55, winEnd: 60 } }),
+    C208: lightSingle(12.7, 15.87, 1.63, { power: "turboprop", propDia: 0.205, blades: 3, wingY: 0.34, cockpitY: 8.2, extra: { profile: "high", struts: true, strutX: 0.52, strutY: 55, winEnd: 60 } }),
     PC12: lightSingle(14.4, 16.28, 1.52, { power: "turboprop", propDia: 0.185, blades: 5, wingY: 0.42, cockpitY: 7.8, tTail: true, tip: TIP.wl, extra: { profile: "jet", winEnd: 60, xs: [0.3] } }),
-    TBM9: lightSingle(10.7, 12.68, 1.4, { power: "turboprop", propDia: 0.215, blades: 5, wingY: 0.43, cockpitY: 9, tip: TIP.wl, extra: { profile: "biz", winEnd: 54 } }),
+    TBM9: lightSingle(10.73, 12.83, 1.4, { power: "turboprop", propDia: 0.214, blades: 5, wingY: 0.43, cockpitY: 9, tip: TIP.wl, extra: { profile: "biz", winEnd: 54 } }),
     BE20: lightTwin(13.44, 16.61, 1.5, [0.31], 0.19, 4, { rear: false, tail: { t: true, y: 0.93, span: 0.36 }, xs: [0.33], propDia: 0.18, winEnd: 55 }),
     B350: lightTwin(14.22, 17.65, 1.5, [0.32], 0.185, 4, { tip: TIP.wl, wing: { tip: TIP.wl }, tail: { t: true, y: 0.93, span: 0.36 }, winEnd: 56 }),
     // Business jets
@@ -1292,7 +1294,7 @@
     C68A: jet(19.0, 22.05, 1.8, TIP.wl, bizJet(19.0, 22.05, { wing: { chord: 0.185, tipChord: 0.056, sweep: 17, tip: TIP.wl } })),
     GLF6: jet(30.4, 30.4, 2.6, TIP.wl, bizJet(30.4, 30.4, { wing: { y: 0.46, chord: 0.185, tipChord: 0.055, sweep: 28, tip: TIP.wlLong }, tail: { span: 0.36, chord: 0.07, sweep: 32 }, podW: 0.06, podLen: 0.145, winEnd: 62 })),
     GLEX: jet(30.4, 28.7, 2.6, TIP.wl, bizJet(30.4, 28.7, { wing: { y: 0.46, chord: 0.185, tipChord: 0.055, sweep: 27, tip: TIP.wlLong }, tail: { span: 0.36, chord: 0.07, sweep: 32 }, podW: 0.06, podLen: 0.145, winEnd: 62 })),
-    E55P: jet(15.9, 15.5, 1.5, TIP.wl, bizJet(15.9, 15.5, { wing: { chord: 0.19, tipChord: 0.058, sweep: 18, tip: TIP.wl }, podW: 0.06, podLen: 0.15 })),
+    E55P: jet(15.67, 15.9, 1.5, TIP.wl, bizJet(15.67, 15.9, { wing: { chord: 0.19, tipChord: 0.058, sweep: 18, tip: TIP.wl }, podW: 0.06, podLen: 0.15 })),
     CL30: jet(20.9, 19.2, 2.0, TIP.wl, bizJet(20.9, 19.2, { wing: { chord: 0.185, tipChord: 0.055, sweep: 25, tip: TIP.wl }, podW: 0.062, podLen: 0.15 })),
     FA7X: jet(19.4, 26.2, 2.3, TIP.wl, bizJet(19.4, 26.2, { wing: { y: 0.48, chord: 0.17, tipChord: 0.05, sweep: 26, tip: TIP.wlLong }, tail: { span: 0.34, y: 0.925 }, podW: 0.058, podLen: 0.145, tailEngine: true, tailEngineY: 0.875, winEnd: 58 })),
     // Military transports and tankers
@@ -1309,16 +1311,16 @@
     MD11: jet(61.6, 51.7, 6.0, TIP.wl, { profile: "ttail", xs: [0.32], podLen: 0.1, podW: 0.052, tailEngine: true, tailEngineY: 0.885, wing: { y: 0.43, chord: 0.155, tipChord: 0.047, sweep: 35, tip: TIP.wl }, tail: { t: true, y: 0.935, span: 0.31, chord: 0.072, tipChord: 0.026, sweep: 32 }, cockpitY: 5.4, winEnd: 65 }),
     DC10: jet(55.5, 50.4, 6.02, TIP.round, { profile: "ttail", xs: [0.32], podLen: 0.1, podW: 0.052, tailEngine: true, tailEngineY: 0.885, wing: { y: 0.43, chord: 0.155, tipChord: 0.047, sweep: 35, tip: TIP.round }, tail: { t: true, y: 0.935, span: 0.31, chord: 0.072, tipChord: 0.026, sweep: 32 }, cockpitY: 5.6, winEnd: 64 }),
     L101: jet(54.2, 47.3, 6.0, TIP.round, { profile: "ttail", xs: [0.32], podLen: 0.1, podW: 0.052, tailEngine: true, tailEngineY: 0.885, wing: { y: 0.43, chord: 0.155, tipChord: 0.048, sweep: 35, tip: TIP.round }, tail: { t: true, y: 0.935, span: 0.31, chord: 0.072, tipChord: 0.026, sweep: 32 }, cockpitY: 5.4, winEnd: 64 }),
-    B461: jet(28.6, 26.34, 3.2, TIP.small, { profile: "high", xs: [0.28, 0.50], podLen: 0.105, podW: 0.045, wing: { y: 0.36, chord: 0.15, tipChord: 0.052, sweep: 15, tip: TIP.small }, tail: { t: true, y: 0.94, span: 0.34, chord: 0.066, tipChord: 0.026, sweep: 28 }, cockpitY: 6.4, winEnd: 60 }),
+    B461: jet(26.16, 26.34, 3.2, TIP.small, { profile: "high", xs: [0.28, 0.50], podLen: 0.112, podW: 0.048, wing: { y: 0.36, chord: 0.16, tipChord: 0.056, sweep: 15, tip: TIP.small }, tail: { t: true, y: 0.94, span: 0.34, chord: 0.072, tipChord: 0.028, sweep: 28 }, cockpitY: 6.4, winEnd: 60 }),
     RJ85: jet(28.6, 26.34, 3.2, TIP.small, { profile: "high", xs: [0.28, 0.50], podLen: 0.105, podW: 0.045, wing: { y: 0.36, chord: 0.15, tipChord: 0.052, sweep: 15, tip: TIP.small }, tail: { t: true, y: 0.94, span: 0.34, chord: 0.066, tipChord: 0.026, sweep: 28 }, cockpitY: 6.4, winEnd: 60 }),
     F100: rearJet(35.53, 28.08, 3.24, TIP.small, { profile: "ttail", rearY: 0.755, winEnd: 62 }),
-    F70: rearJet(35.31, 28.08, 3.24, TIP.small, { profile: "ttail", rearY: 0.755, winEnd: 62 }),
+    F70: rearJet(30.91, 28.08, 3.24, TIP.small, { profile: "ttail", rearY: 0.755, winEnd: 62 }),
     F50: propHigh(25.6, 29.0, 2.7, [0.33], 0.142, 6, { tail: { t: false, y: 0.925, span: 0.35, chord: 0.068, tipChord: 0.028, sweep: 15 }, cockpitY: 7, winEnd: 62 }),
     SB20: propLow(27.28, 24.76, 2.4, [0.31], 0.145, 6, { tail: { t: false, y: 0.925, span: 0.35, chord: 0.066, tipChord: 0.027, sweep: 20 } }),
     D328: propHigh(21.11, 20.98, 2.2, [0.46], 0.158, 6, { profile: "ttail", winEnd: 60 }),
     SF34: propLow(19.73, 21.44, 2.2, [0.31], 0.165, 4, { tail: { t: false, y: 0.925, span: 0.35, chord: 0.07, tipChord: 0.028, sweep: 18 }, winEnd: 58 }),
     DHC6: propHigh(15.77, 19.81, 1.9, [0.37], 0.162, 3, { profile: "high", tail: { t: false, y: 0.92, span: 0.36, chord: 0.075, tipChord: 0.03, sweep: 15 }, cockpitY: 8.4, winEnd: 58 }),
-    B190: propLow(17.63, 16.61, 1.8, [0.32], 0.15, 4, { profile: "ttail", winEnd: 58 }),
+    B190: propLow(17.63, 17.67, 1.8, [0.32], 0.15, 4, { profile: "ttail", winEnd: 58 }),
     JS41: propLow(19.25, 18.29, 1.9, [0.32], 0.152, 5, { profile: "ttail", tail: { t: true, y: 0.93, span: 0.35, chord: 0.068, tipChord: 0.028, sweep: 24 }, winEnd: 58 }),
     SU95: jet(29.94, 27.8, 3.2, TIP.round, A({ wing: { y: 0.43, chord: 0.16, tipChord: 0.052, sweep: 27 }, tail: { t: false, y: 0.91, span: 0.35 }, xs: [0.32], podW: 0.052, winEnd: 64 })),
     A148: jet(29.13, 29.13, 3.1, TIP.round, A({ wing: { y: 0.43, chord: 0.16, tipChord: 0.052, sweep: 23 }, tail: { t: false, y: 0.91, span: 0.35 }, xs: [0.32], podW: 0.052, winEnd: 64 })),
@@ -1327,6 +1329,7 @@
   /* ---------------------------------------------------------------- fallbacks */
 
   const CLASS_PLAN = {
+    unknown: jet(37.6, 34.1, 3.6, TIP.plain, { power: "none", lines: false, cockpit: false, windows: false, wing: { y: 0.44, chord: 0.16, tipChord: 0.055, sweep: 25, tip: TIP.plain }, tail: { t: false, y: 0.92, span: 0.35, chord: 0.068, tipChord: 0.026, sweep: 24 } }),
     "heavy-quad": jet(70, 64, 6.2, TIP.wl, WIDE({ xs: [0.3, 0.51], wing: { sweep: 31, chord: 0.158 }, winEnd: 66 })),
     "heavy-twin": jet(63, 61, 6.0, TIP.wl, WIDE()),
     "heavy-trijet": jet(60, 50, 6.0, TIP.wl, { profile: "ttail", xs: [0.32], podLen: 0.1, podW: 0.052, tailEngine: true, wing: { y: 0.43, chord: 0.155, tipChord: 0.047, sweep: 35, tip: TIP.wl }, tail: { t: true, y: 0.935, span: 0.31, chord: 0.072, tipChord: 0.026, sweep: 32 } }),
@@ -1356,7 +1359,7 @@
     "light-twin": 0.89, "seaplane": 0.89, "fighter": 0.85, "bomber": 0.96, "flying-wing": 1,
     "heli": 0.93, "gyro": 0.86, "drone-quad": 0.74, "drone-fixed": 0.9, "glider": 0.98,
     "balloon": 0.86, "chute": 0.8, "ultralight": 0.86, "space": 0.94, "ground": 0.7,
-    "military-transport": 0.95,
+    "military-transport": 0.95, unknown: 0.9,
   };
 
   const CLASS_LABELS = {
@@ -1369,7 +1372,7 @@
     "flying-wing": "FLYING WING", "heli": "ROTORCRAFT", "gyro": "GYROCOPTER", "drone-quad": "MULTIROTOR",
     "drone-fixed": "FIXED-WING UAV", "glider": "GLIDER", "balloon": "BALLOON", "chute": "PARACHUTE",
     "ultralight": "ULTRALIGHT", "space": "SPACE VEHICLE", "ground": "SURFACE VEHICLE",
-    "military-transport": "MILITARY TRANSPORT",
+    "military-transport": "MILITARY TRANSPORT", unknown: "CLASS UNKNOWN",
   };
 
   // Class ownership for measured type shapes. The runtime classifier remains
@@ -1481,7 +1484,7 @@
     classLabels: CLASS_LABELS,
     scales: SCALES,
     get(id) {
-      return SHAPES[id] || SHAPES["narrow-twin"];
+      return SHAPES[id] || SHAPES.unknown || SHAPES["narrow-twin"];
     },
     has(id) { return !!SHAPES[id]; },
   };

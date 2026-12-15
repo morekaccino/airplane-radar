@@ -50,7 +50,7 @@ http://127.0.0.1:8000/?lat=40.64130&lon=-73.77810&hex=abb007&r=25
 - 30 original airframe silhouettes resolve from type, category, and model text. The scope, rows, flight strip, and preview use the same vector paths. Bodies use an opaque gradient, propellers use a clean spinner cone, and only structural detail appears at larger sizes.
 - Static airline, type, and registration data ships with the app. No extra API, key, or request for those tables.
 
-The full silhouette set is documented in [`docs/AIRFRAMES.md`](docs/AIRFRAMES.md). Open [`icons/index.html`](icons/index.html) to browse 31 class planforms and 99 measured type planforms at scope and card sizes. Open [`icons/card-icons.html`](icons/card-icons.html) to browse the 40 original card symbols and four engine glyphs. Sources, optical tiers, and research notes are in [`docs/ICONS.md`](docs/ICONS.md).
+The full silhouette set is documented in [`docs/AIRFRAMES.md`](docs/AIRFRAMES.md). Open [`icons/index.html`](icons/index.html) to browse 32 class planforms and 99 measured type planforms at scope and card sizes. Open [`icons/card-icons.html`](icons/card-icons.html) to browse the 40 original card symbols and four engine glyphs. Sources, optical tiers, and research notes are in [`docs/ICONS.md`](docs/ICONS.md).
 - Dialog, row, card, and canvas motion use short WAAPI and CSS transitions. Reduced motion is respected.
 - Shows distance, altitude, ground speed, vertical rate, squawk, position age, and tracked time.
 - Shows runway layouts for nearby airports and optional ground traffic.

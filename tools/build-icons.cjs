@@ -37,7 +37,7 @@ const CLASS_SAMPLES = {
   "drone-quad": "MAVIC / PHANTOM / B6", "drone-fixed": "MQ9 / RQ4 / TB2",
   glider: "DG / ASW / LS8", balloon: "BAL / CAMERON",
   chute: "B3", ultralight: "B4 / P92 / CTLS", space: "SHUT / B7",
-  ground: "C1-C6", "military-transport": "C17 / C5 / K35R",
+  ground: "C1-C6", "military-transport": "C17 / C5 / K35R", unknown: "No reliable class or type",
 };
 
 const SAMPLES = {};

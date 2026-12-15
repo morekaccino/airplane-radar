@@ -3,8 +3,8 @@
 The scope, traffic rows, traffic preview, and aircraft airframe panel share one
 library of top-down aircraft plates. Every plate is an original vector drawing
 on a 128 x 128 grid, nose up. The library holds 99 measured type planforms for
-the ICAO designators in `data.js` and 31 class planforms for fallback
-classification and non-fixed-wing categories.
+the ICAO designators in `data.js` and 32 class planforms for fallback
+classification, unknown contacts, and non-fixed-wing categories.
 
 No image files, icon fonts, or network requests are used at runtime.
 
@@ -55,16 +55,22 @@ Relative scope sizing still comes from the class scale (`RADAR_SHAPES.scales`).
 `RADAR_ICONS.classFor(contact)` stays available and returns `kind` (the label
 key). Resolution runs in this order:
 
-1. Exact ICAO type code in `RADAR_SHAPES.byType`.
-2. Known type family pattern in `FAMILY_SHAPES`, for live designators outside
-   the local table.
-3. Emitter category and local FAA-derived engine data, via the classifier.
-4. Class planform matching the resolved `kind`.
-5. `narrow-twin` as a drawable fallback.
+1. Resolve the class `kind` first, using float equipment, emitter category,
+   exact type rules, model text, and local FAA-derived engine data.
+2. If the kind is `unknown`, use the neutral `unknown` planform. No type code or
+   engine count is guessed.
+3. Use the exact ICAO type shape when its recorded class kind matches the
+   resolved kind.
+4. Try a matching family pattern in `FAMILY_SHAPES` whose class kind also
+   matches.
+5. Use the class planform for the resolved `kind`.
+6. Fall back to `unknown` if no class planform exists.
 
-Unknown contacts keep the label `CLASS UNKNOWN`. `labelFor("unknown")` never
-names a guessed class. Float equipment and emitter categories B1-B7 and C1-C6
-keep their priority over type rules.
+Unknown contacts keep the label `CLASS UNKNOWN` and draw the neutral
+`unknown` planform. `labelFor("unknown")` never names a guessed class. Float
+equipment and emitter categories B1-B7 and C1-C6 override a broadcast type
+code, so an A320 miscoded as C2 draws the ground vehicle and an aircraft
+reported on floats draws the seaplane.
 
 ## Optical tiers
 
@@ -136,14 +142,15 @@ Use `RADAR_ICONS.labelFor(kind)` for display labels.
 | `ultralight` | ULTRALIGHT | P92, CTLS, category B4 |
 | `space` | SPACE VEHICLE | Shuttle, category B7 |
 | `ground` | SURFACE VEHICLE | Category C1-C6 |
+| `unknown` | CLASS UNKNOWN | Neutral planform for unknown or unclassified contacts |
 
 ## Files
 
 - `icons/aircraft-shapes.js`: geometry builders, planform data for 99 types and
-  31 classes, `RADAR_SHAPES` registry.
+  32 classes, `RADAR_SHAPES` registry.
 - `aircraft-icons.js`: classifier, resolver, tier selection, canvas renderer,
   SVG markup, Path2D cache.
-- `icons/*.svg`: 31 class planforms.
+- `icons/*.svg`: 32 class planforms.
 - `icons/types/*.svg`: 99 measured type planforms.
 - `icons/manifest.json`: ID, code, label, kind, file, viewBox, scale, spin, and
   sample data.
