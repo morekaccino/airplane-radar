@@ -157,8 +157,9 @@ Use `RADAR_ICONS.labelFor(kind)` for display labels.
 - `icons/index.html`: filterable contact sheet, size ladder, scope simulation.
 - `icons/card-icons.html`: 40 card symbols and four engine glyphs.
 - `tools/build-icons.cjs`: writes the SVGs, manifest, and contact sheets.
-- `tools/check-icons.cjs`: validates geometry, resolution, markup tiers,
-  generated files, sprite IDs, and engine glyphs.
+- `tools/check-icons.cjs`: validates geometry, proportions, stretch order,
+  unknown and category-override resolution, markup tiers, generated files,
+  sprite IDs, and engine glyphs.
 
 Regenerate and validate:
 

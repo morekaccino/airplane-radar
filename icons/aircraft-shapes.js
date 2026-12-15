@@ -1323,7 +1323,7 @@
     B190: propLow(17.63, 17.67, 1.8, [0.32], 0.15, 4, { profile: "ttail", winEnd: 58 }),
     JS41: propLow(19.25, 18.29, 1.9, [0.32], 0.152, 5, { profile: "ttail", tail: { t: true, y: 0.93, span: 0.35, chord: 0.068, tipChord: 0.028, sweep: 24 }, winEnd: 58 }),
     SU95: jet(29.94, 27.8, 3.2, TIP.round, A({ wing: { y: 0.43, chord: 0.16, tipChord: 0.052, sweep: 27 }, tail: { t: false, y: 0.91, span: 0.35 }, xs: [0.32], podW: 0.052, winEnd: 64 })),
-    A148: jet(29.13, 29.13, 3.1, TIP.round, A({ wing: { y: 0.43, chord: 0.16, tipChord: 0.052, sweep: 23 }, tail: { t: false, y: 0.91, span: 0.35 }, xs: [0.32], podW: 0.052, winEnd: 64 })),
+    A148: jet(29.13, 28.91, 3.1, TIP.round, A({ wing: { y: 0.43, chord: 0.161, tipChord: 0.053, sweep: 23 }, tail: { t: false, y: 0.91, span: 0.35 }, xs: [0.32], podW: 0.052, winEnd: 64 })),
   };
 
   /* ---------------------------------------------------------------- fallbacks */
