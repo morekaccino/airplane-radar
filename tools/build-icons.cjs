@@ -40,10 +40,6 @@ const CLASS_SAMPLES = {
   ground: "C1-C6", "military-transport": "C17 / C5 / K35R", unknown: "No reliable class or type",
 };
 
-const SAMPLES = {};
-for (const code of Object.keys(TYPES)) SAMPLES[code] = TYPES[code][0];
-SAMPLES["military-transport"] = "C-17 / C-5 / KC-135";
-
 const CARD_MEANINGS = {
   "ci-dist": "distance / radar", "ci-alt": "altitude", "ci-gs": "ground speed",
   "ci-vs": "vertical rate", "ci-brg": "bearing / compass", "ci-sqk": "squawk code",
@@ -395,6 +391,7 @@ let cardSheet = `<!doctype html>
 <style>
   :root { color-scheme: dark; --bg:#000; --surface-1:#0a0f0a; --surface-2:#121614; --border:#233026; --border-strong:#35503d; --text-1:#c9f5c9; --text-2:#9adb9a; --text-3:#6fb36f; --signal:#00e05a; }
   * { box-sizing: border-box; }
+  .svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
   body { margin: 0; padding: 24px; background: var(--bg); color: var(--text-2);
     font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
   h1 { margin: 0 0 6px; font-size: 16px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-1); }
@@ -448,9 +445,8 @@ for (const key of Object.keys(ENGINES)) {
 }
 cardSheet += `
   </div>
-  <p class="note">Open this page from the repository so <code>../card-icons.js</code> and <code>../engine-icons.js</code> resolve.</p>
+  <p class="note">Open this page from the repository so <code>../card-icons.js</code> resolves.</p>
   <script src="../card-icons.js"></script>
-  <script src="../engine-icons.js"></script>
 </body>
 </html>
 `;

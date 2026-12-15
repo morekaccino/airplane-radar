@@ -111,6 +111,23 @@ for (const code of Object.keys(LIB.byType)) {
   if (code === "A319" && !(b.w < b.h)) fail("A319: length must exceed span");
 }
 
+// Same-family stretches must become longer, and therefore narrower in planform.
+const ratioOf = id => {
+  const b = parseBounds(LIB.shapes[id].tiers.full.body);
+  return b.w / b.h;
+};
+const stretchOrders = [
+  ["A319", "A320", "A321"], ["A332", "A333"], ["B788", "B789", "B78X"],
+  ["A359", "A35K"], ["E170", "E75L", "E190", "E195"], ["CRJ2", "CRJ7", "CRJ9", "CRJX"],
+];
+for (const order of stretchOrders) {
+  for (let i = 0; i + 1 < order.length; i++) {
+    if (!(ratioOf(order[i]) > ratioOf(order[i + 1]))) {
+      fail(`stretch order ${order[i]} -> ${order[i + 1]}: ${ratioOf(order[i]).toFixed(3)} <= ${ratioOf(order[i + 1]).toFixed(3)}`);
+    }
+  }
+}
+
 /* ---------------------------------------------------------------- classifier */
 
 const cases = [
@@ -192,7 +209,7 @@ for (const [ac, kind, shape] of overrides) {
 const familyCases = [
   ["A389", "A388"], ["B73X", "B738"], ["B788", "B788"], ["A358", "A359"],
   ["C130J", "C130"], ["C5M", "C5"], ["K35R", "K35R"], ["A400M", "A400"],
-  ["C25B", "C25A"], ["GLF5", "GLF6"], ["B739", "B739"],
+  ["C25B", "C25A"], ["GLF5", "GLF6"], ["B739", "B739"], ["E175", "E75L"], ["A318", "A319"],
 ];
 for (const [code, expected] of familyCases) {
   const got = ICONS.resolve({ t: code, category: "A3" }).shape;

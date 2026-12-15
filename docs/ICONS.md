@@ -91,7 +91,7 @@ change, so existing markup needs no edits.
 | `ci-age` | Age | Clock face and two hands |
 | `ci-phase` | Phase | Aircraft in climb attitude |
 | `ci-trend` | Trend | Two arrows pointing toward each other |
-| `ci-eta` | ETA | Open clock rim with an outbound arrival arrow |
+| `ci-eta` | ETA | Clock with open rim and diagonal arrow |
 | `ci-airport` | Airport | Control tower with cab, mast, and base |
 | `ci-runway` | Runway | Converging edges and centreline |
 | `ci-route` | Route | Two waypoints joined by a right-angle course |
@@ -169,9 +169,10 @@ node tools/check-icons.cjs
 ```
 
 `check-icons.cjs` validates path tokens, closed filled subpaths, viewBox bounds,
-centring, compact-tier layer rules, span and length proportions for measured
-types, all local type resolutions, classifier cases, sprite IDs, generated SVG
-files, and contact sheet credits.
+centring, compact-tier layer rules, span and length proportions and stretch
+order for measured types, all local type resolutions, category-override and
+unknown-contact handling, classifier cases, sprite IDs, generated SVG files,
+and contact sheet credits.
 
 Manual checks still cover the parts automation cannot judge:
 
@@ -193,4 +194,4 @@ trademark artwork is traced or redistributed. Aircraft names and ICAO type codes
 are factual references.
 
 The earlier Tabler Icons (MIT) and Lucide Icons (ISC) sprite has been replaced in
-full. Their license files are no longer part of the runtime icon path.
+full. Their license files are removed from the repository.
