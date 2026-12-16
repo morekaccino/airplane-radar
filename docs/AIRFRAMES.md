@@ -6,7 +6,41 @@ on a 128 x 128 grid, nose up. The library holds 99 measured type planforms for
 the ICAO designators in `data.js` and 32 class planforms for fallback
 classification, unknown contacts, and non-fixed-wing categories.
 
-No image files, icon fonts, or network requests are used at runtime.
+No image files, icon fonts, or network requests are used at runtime for the
+scope, rows, and preview. The inspector `AIRFRAME` tab adds an optional local
+3D model from `models/`.
+
+## 3D airframe stage
+
+`airframe-models.js` maps 243 ICAO type codes and class fallbacks to 98 local
+glTF models in `models/fr24`, `models/fam`, `models/nasa`, and `models/fg`.
+`airframe-3d.js` loads Three.js from `vendor/airframe-three.min.js` on first
+Airframe open, normalizes each model by bounding box (shortest axis up, longest
+axis fitted), replaces its materials with a green wireframe mesh over a dark
+green fill, and renders a slow turntable with all-angle drag orbit on a
+transparent canvas over a plain `--surface-2` stage. The existing SVG plate
+renders until the model is ready and remains the
+fallback for plate-only classes, missing models, load errors, and WebGL context
+loss.
+
+- Rotation: 0.42 rad/s whenever the Airframe tab is visible and the stage is on
+  screen, including under `prefers-reduced-motion`. Mouse, touch, and pen drags
+  change yaw and pitch through all angles, pause spin while pressed, and resume
+  on release. Double-click or double-tap resets the view. The canvas uses
+  `touch-action: none`; panel scrolling stays available outside the canvas.
+- Pausing: rAF stops only when the tab hides, the card closes, the stage leaves
+  the viewport, or the page hides.
+- Loading and reset: one model request per Airframe open. Closing or reopening
+  the panel, changing contact, or clearing selection hides the canvas, clears
+  the view, and discards the loaded model. Poll renders during an in-flight
+  load do not start a second fetch.
+- Mesh style: every model mesh uses a shared translucent dark-green fill,
+  faint triangle wireframe, and `#00e05a` crease edges. Textures, operator
+  liveries, and lighting-driven paint accents are not used.
+- Model credits and licenses: `models/CREDITS.md` and `models/licenses/`.
+- Upstream reference copies: `node tools/fetch-models.mjs` writes original
+  formats into `models/upstream/` without touching the committed glTF files.
+  FGMEMBERS conversions are committed in `models/fg`.
 
 ## Geometry
 

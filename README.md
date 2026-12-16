@@ -48,6 +48,7 @@ http://127.0.0.1:8000/?lat=40.64130&lon=-73.77810&hex=abb007&r=25
 - Laptops and desktops get a wide traffic table with a live preview pane and bearing rose.
 - Selected aircraft open an adaptive inspector: identity and state, a plain-language situation sentence, three primary readouts, relative radar, nearest airport, altitude profile, callsign route, and `OVERVIEW`, `AIRFRAME`, and `SIGNAL` tabs.
 - 131 original airframe plates resolve from type, category, and model text: 32 class planforms and 99 measured type planforms. The scope, rows, preview, and inspector use the same vector paths. Bodies use an opaque gradient, propellers use a clean spinner cone, and only structural detail appears at larger sizes.
+- The inspector `AIRFRAME` tab replaces the plate with a rotating 3D model from a local open-license library: 98 models and 243 ICAO type codes covering Airbus, Boeing, Cirrus, Cessna, regional, business, helicopter, military, and Russian aircraft. Models render as a green wireframe mesh over the transparent stage grid; the SVG plate remains the fallback. Models load on demand from `models/` and never call an external service.
 - Static airline, type, and registration data ships with the app. No extra API, key, or request for those tables.
 
 The full silhouette set is documented in [`docs/AIRFRAMES.md`](docs/AIRFRAMES.md). Open [`icons/index.html`](icons/index.html) to browse 32 class planforms and 99 measured type planforms at scope and card sizes. Open [`icons/card-icons.html`](icons/card-icons.html) to browse the 40 original card symbols and four engine glyphs. Sources, optical tiers, and research notes are in [`docs/ICONS.md`](docs/ICONS.md).
@@ -140,7 +141,9 @@ Airline icons come from [AirlineIcons](https://github.com/jack-jw/AirlineIcons).
 
 Airframe plates, engine glyphs, and the 40-symbol card sprite are original work for this project. The card sprite uses a 24 grid, 1.8 px stroke, and `currentColor`; it replaces the earlier Tabler and Lucide imports. Details, optical tiers, and research notes are in [`docs/ICONS.md`](docs/ICONS.md) and [`docs/AIRFRAMES.md`](docs/AIRFRAMES.md).
 
+3D airframe models come from open-license sources: [Flightradar24/fr24-3d-models](https://github.com/Flightradar24/fr24-3d-models) (GPL-2.0), [Ysurac/FlightAirMap-3dmodels](https://github.com/Ysurac/FlightAirMap-3dmodels) (GPL-2.0, derived from FGMEMBERS), [NASA Airborne Science 3D Models](https://airbornescience.nasa.gov/content/3D_Models_Gallery) (public domain), and converted packages from [FGMEMBERS](https://github.com/FGMEMBERS) (GPL-2.0/GPL-3.0). Per-model sources, changes, and license files are in [`models/CREDITS.md`](models/CREDITS.md) and `models/licenses/`. Three.js is vendored under the MIT license in `vendor/`.
+
 ADS-B coverage is best effort. Do not use this for navigation.
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT for the application code. See [LICENSE](LICENSE). Bundled 3D models keep their own open licenses listed in `models/CREDITS.md`.

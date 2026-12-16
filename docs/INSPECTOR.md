@@ -208,9 +208,35 @@ controls only.
 
 ### Airframe
 
-- 2.5D stage with planform grid, corner ticks, class silhouette, and caption
-  with class left and `TYPE` code right. Registration stays in the header;
-  wake and engines stay in the engineering grid. No duplicate stage tags.
+- 3D airframe stage with planform grid, corner ticks, rotating local glTF
+  model rendered as a green wireframe mesh over a dark green fill, and caption
+  with class left and `TYPE` code right. The canvas is transparent so the stage
+  grid shows through. The SVG plate shows until the model is ready and stays
+  as the fallback for plate-only classes, missing models, or WebGL errors.
+- Model resolution: exact ICAO type code, shape code or alias, class
+  representative, then SVG plate. The manifest covers 98 models and 243 type
+  codes, including Airbus, Boeing, Cirrus, Cessna, regional, business,
+  helicopter, military, and Russian types.
+- Mesh styling: original textures and materials are replaced at load time
+  with a shared translucent dark-green fill, faint triangle wireframe, and
+  `#00e05a` crease edges matching the radar palette. No operator liveries or
+  image accents.
+- Motion: continuous slow turntable whenever the Airframe tab is visible,
+  including under `prefers-reduced-motion`. Mouse, touch, and pen drags orbit
+  yaw and pitch through all angles, pause spin while pressed, and resume on
+  release. Double-click or double-tap resets the view. The canvas uses
+  `touch-action: none` so vertical finger drags tilt the model; panel scrolling
+  stays available outside the canvas. Loops pause only when the tab hides, the
+  card closes, the stage leaves the viewport, or the page hides.
+- Reset: closing and reopening the detail panel, changing contact, or clearing
+  selection discards the loaded model and view. The canvas hides immediately;
+  the SVG plate shows until the new model loads from a fresh single request.
+- Loading: the Three.js bundle (`vendor/airframe-three.min.js`) loads on first
+  Airframe open. Model files fetch from `models/` on demand; no network call
+  happens at page load or on each poll. WebGL context loss restores the model
+  and falls back to the plate while unavailable.
+- Registration stays in the header; wake and engines stay in the engineering
+  grid. No duplicate stage tags.
 - Identity block: full-width model row, then full-width operator row. Operator
   row has a 38 px logo, monogram, or neutral glyph tile; label, operator name
   in UI sans that wraps naturally, and country line with 16 px flag. Missing
