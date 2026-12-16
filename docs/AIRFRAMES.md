@@ -12,7 +12,7 @@ scope, rows, and preview. The inspector `AIRFRAME` tab adds an optional local
 
 ## 3D airframe stage
 
-`airframe-models.js` maps 243 ICAO type codes and class fallbacks to 98 local
+`airframe-models.js` maps 275 ICAO type codes and class fallbacks to 116 local
 glTF models in `models/fr24`, `models/fam`, `models/nasa`, and `models/fg`.
 `airframe-3d.js` loads Three.js from `vendor/airframe-three.min.js` on first
 Airframe open, normalizes each model by bounding box (shortest axis up, longest

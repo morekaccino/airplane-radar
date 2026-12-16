@@ -63,9 +63,14 @@ test("class resolution maps known classes and leaves plate-only classes alone", 
 test("type aliases and extra codes resolve", () => {
   const cases = {
     A20N: "a320", A35K: "a359", B38M: "b738", B77W: "b773", E75L: "e170",
-    CRJ7: "crj700", AT76: "at75", SR20: "sr22", SR22: "sr22", C172: "c172", TBM9: "pc12",
+    CRJ7: "crj700", AT76: "at75", SR20: "sr22", SR22: "sr22", C150: "c150", C152: "c152", C172: "c172",
+    TBM9: "pc12", B712: "b712", B722: "b722", L101: "l1011", A306: "a300", A310: "a300",
+    D328: "d328", C750: "c750", F16: "f16", F15: "f15", F18: "f18", A10: "a10", R44: "r44",
+    BE35: "be35", B430: "b430", AS50: "as50",
     BE20: "b200", DHC6: "dhc6", T134: "t134", TU54: "tu154", IL76: "il76", MD11: "md11",
     B707: "b707", DC8: "dc8", GLF6: "g550", C56X: "c561",
+    E45X: "e145", E550: "c750", E75S: "e170", F2TH: "fa50", GL7T: "g550", H25B: "c550",
+    LJ60: "c561", H500: "b407", C700: "c750",
   };
   for (const [type, expected] of Object.entries(cases)) {
     assert.equal(catalog.modelFor({ type }).id, expected, type);

@@ -214,9 +214,9 @@ controls only.
   grid shows through. The SVG plate shows until the model is ready and stays
   as the fallback for plate-only classes, missing models, or WebGL errors.
 - Model resolution: exact ICAO type code, shape code or alias, class
-  representative, then SVG plate. The manifest covers 98 models and 243 type
-  codes, including Airbus, Boeing, Cirrus, Cessna, regional, business,
-  helicopter, military, and Russian types.
+  representative, then SVG plate. The manifest covers 116 models and 275 type
+  codes, including Airbus, Boeing, Cirrus, Cessna 150/152/172, regional,
+  business, helicopter, military, and Russian types.
 - Mesh styling: original textures and materials are replaced at load time
   with a shared translucent dark-green fill, faint triangle wireframe, and
   `#00e05a` crease edges matching the radar palette. No operator liveries or

@@ -205,7 +205,7 @@
       const nodeName = obj.name || "";
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
       const matNames = mats.filter(Boolean).map((m) => m.name || "").join(" ");
-      if (/landing[_\s-]?cone|light[_\s-]?cone|shadow[_\s-]?map|^shadow$|shadow[_\s-]?plane|beacon[_\s-]?cone|navlight[_\s-]?cone/i.test(nodeName) ||
+      if (/landing[_\s-]?cone|landing[_\s-]?light|light[_\s-]?cone|taxi[_\s-]?light|shadow[_\s-]?map|^shadow$|shadow[_\s-]?plane|beacon[_\s-]?cone|navlight[_\s-]?cone/i.test(nodeName) ||
           /\blight_cone\b/i.test(matNames)) {
         remove.push(obj);
       }
