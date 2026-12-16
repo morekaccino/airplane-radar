@@ -139,13 +139,18 @@
   };
 
   function modelFor(info) {
-    const type = String((info && (info.type || info.shape)) || "").toUpperCase().trim();
-    const shape = String((info && info.shape) || "").toUpperCase().trim();
+    const type = String((info && info.type) || "").toUpperCase().trim();
+    const shapeRaw = String((info && info.shape) || "").trim();
+    const shape = shapeRaw.toUpperCase();
+    const shapeKey = shapeRaw.toLowerCase();
     const kind = String((info && info.kind) || "").trim();
-    let id = (type && TYPE_MODELS[type]) || (shape && TYPE_MODELS[shape]) || (kind && CLASS_MODELS[kind]) || null;
+    const shapeId = shape ? (TYPE_MODELS[shape] || CLASS_MODELS[shapeKey] || null) : null;
+    const kindId = kind ? (CLASS_MODELS[kind] || CLASS_MODELS[kind.toLowerCase()] || null) : null;
+    const typeId = type ? (TYPE_MODELS[type] || null) : null;
+    let id = shape ? shapeId : (kind ? kindId : typeId);
     if (id && !MODELS[id]) id = null;
     const model = id ? MODELS[id] : null;
-    const exact = Boolean(id && ((info.type && TYPE_MODELS[String(info.type).toUpperCase()] === id) || TYPE_MODELS[shape] === id));
+    const exact = Boolean(id && ((shape && TYPE_MODELS[shape] === id) || (!shape && !kind && type && TYPE_MODELS[type] === id)));
     return model ? { id, ...model, exact } : null;
   }
 

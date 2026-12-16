@@ -401,8 +401,10 @@ OVERVIEW tab:
   airline, great-circle progress rail with plane marker, percent, remaining
   distance, total distance. Chip reads `GREAT-CIRCLE EST.`; footnote carries
   callsign context caveat once. Progress uses spherical along-track projection
-  and caps at 99% while distance remains. Hide on 404. Pending line while
-  loading; amber limited line on 429.
+  with a distance-ratio fallback off the route arc, exact rail movement, and a
+  one-decimal percent capped at 99.9% until the destination. Hide on 404.
+  Pending line while loading; amber limited line on 429; visible failure line on
+  lookup error.
 
 AIRFRAME tab:
 

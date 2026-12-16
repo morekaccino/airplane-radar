@@ -1640,6 +1640,7 @@
   }
   .ci-secondary > span { display: inline-flex; align-items: baseline; gap: 5px; min-width: 0; white-space: nowrap; }
   .ci-sec-val { font-family: var(--font-data); font-size: 0.8125rem; line-height: 1.125rem; color: var(--text-1); }
+  .ci-sec-val.alert { color: var(--alert); }
 
   .ci-tabs {
     position: sticky; top: 0; z-index: 6;
@@ -1980,11 +1981,12 @@
   }
   .ci-route-pct { padding-bottom: 2px; font-family: var(--font-data); font-size: 0.875rem; line-height: 1.125rem; color: var(--signal); white-space: nowrap; }
   .ci-route-track { position: relative; height: 28px; margin: 12px 0 2px; }
-  .ci-route-rail { position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: var(--border-strong); transform: translateY(-50%); }
-  .ci-route-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: var(--signal); opacity: .8; }
+  .ci-route-rail { position: absolute; left: 11px; right: 11px; top: 50%; height: 2px; background: var(--border-strong); transform: translateY(-50%); }
+  .ci-route-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: var(--signal); opacity: .8; transition: width 420ms var(--ease-out); }
   .ci-route-plane {
-    position: absolute; top: 50%; left: 0%; width: 22px; height: 22px;
+    position: absolute; top: 50%; left: 11px; width: 22px; height: 22px;
     margin-left: -11px; margin-top: -11px; color: var(--signal);
+    transition: left 420ms var(--ease-out);
   }
   .ci-route-plane svg { display: block; width: 100%; height: 100%; fill: currentColor; stroke: var(--surface-1); stroke-width: .8px; transform: rotate(90deg); }
   .ci-route-meta {
@@ -2243,6 +2245,7 @@
   }
   .contact-toast:empty { display: none; }
   .contact-toast:not(:empty) { animation: ciToastIn 140ms var(--ease-out); }
+  .contact-toast[data-tone="error"] { color: var(--alert); }
   @keyframes ciToastIn { from { opacity: 0; transform: translateY(-4px); } }
 
   /* Phone landscape: two-column inspector when width allows, single column at 400% zoom */
@@ -2283,7 +2286,6 @@
     .ci-head { padding-left: 12px; padding-right: 12px; }
     [data-text="large"] .ci-flight { font-size: 1rem; line-height: 1.2; }
     [data-text="large"] .ci-type { font-size: 0.625rem; line-height: 1rem; }
-    [data-text="large"] .contact-meta { display: none; }
   }
   @container ci (max-width: 360px) {
     .ci-sentence { font-size: 0.875rem; line-height: 1.3rem; }
@@ -2323,7 +2325,9 @@
   [data-text="large"] .ci-tech-body,
   [data-text="large"] .ci-signal-grid { grid-template-columns: 1fr; }
   [data-text="large"] .ci-airport-main { flex-wrap: wrap; }
-  [data-text="large"] .tool-label { display: none; }
+  [data-text="large"] .contact-foot { flex-wrap: wrap; }
+  [data-text="large"] .contact-meta { flex: 1 1 100%; }
+  [data-text="large"] .contact-tools { margin-left: auto; }
   [data-text="large"] .ci-scroll { scrollbar-gutter: auto; }
   [data-text="large"] .ci-scroll { display: block; }
   [data-text="large"] .ci-now {
@@ -2587,9 +2591,9 @@
               <span class="ci-chart-current-label" id="selChartCurrentLabel" hidden></span>
               <span class="ci-chart-target-label" id="selChartTargetLabel" hidden></span>
               <div class="ci-chart-tip" id="selChartTip" hidden aria-hidden="true"></div>
-              <span class="sr-only" id="selChartAnnounce" aria-live="polite"></span>
               <div class="ci-chart-empty" id="selChartEmpty" hidden>NO HISTORY</div>
             </div>
+            <span class="sr-only" id="selChartAnnounce" aria-live="polite"></span>
             <div class="ci-chart-x" aria-hidden="true">
               <span id="selChartT0"></span>
               <span id="selChartT1"></span>
@@ -3478,6 +3482,11 @@
   let chartLayer = "alt";
   let chartModel = null;
   let chartHover = -1;
+  let chartSvgSig = "";
+  let chartTableSig = "";
+  let radarSvgSig = "";
+  let runwaySvgSig = "";
+  let badgeSig = "";
   let cardLastFocus = null;
   let brandKey = "";
   let accuracySig = "";
@@ -4210,8 +4219,23 @@
     return "";
   }
 
+  function privateOperatorLabel(value) {
+    return /^PRIVATE(?:\s+OWNER)?$/i.test(String(value || "").trim());
+  }
+
   function operatorFor(c) {
-    return c.ownOp || airlineFor(c) || (c.reg && c.flight === c.reg ? "PRIVATE" : "");
+    const own = String(c.ownOp || "").trim();
+    if (own) return privateOperatorLabel(own) ? "PRIVATE" : own;
+    const airline = airlineFor(c);
+    if (airline) return airline;
+    return c.reg && c.flight === c.reg ? "PRIVATE" : "";
+  }
+
+  function isPrivateContact(c, operator) {
+    if (privateOperatorLabel(operator)) return true;
+    if (!METRICS || !c) return false;
+    const kind = METRICS.callsignKind(c, CALLSIGN_OPTS);
+    return Boolean(kind && kind.id === "private");
   }
 
   function airlineCodeFor(c) {
@@ -4563,14 +4587,12 @@
     let layerNote = "";
     if (missingLayers.length === 3) {
       layerNote = "History layers start after two local samples.";
-    } else if (missingLayers.length === 1) {
-      layerNote = missingLayers[0] === "alt"
-        ? "ALT needs track history or two local samples."
-        : `${missingLayers[0] === "gs" ? "SPD" : "DIST"} needs two local samples from this selection.`;
-    } else if (missingLayers.length === 2) {
-      layerNote = missingLayers.includes("alt")
-        ? "ALT needs track history or two local samples."
-        : "SPD and DIST need two local samples from this selection.";
+    } else if (missingLayers.length) {
+      const notes = [];
+      if (missingLayers.includes("alt")) notes.push("ALT needs track history or two local samples.");
+      if (missingLayers.includes("gs")) notes.push("SPD needs two local samples from this selection.");
+      if (missingLayers.includes("dist")) notes.push("DIST needs two local samples from this selection.");
+      layerNote = notes.join(" ");
     }
     setText(el.selLayerNote, layerNote);
     el.selLayerNote.hidden = !layerNote;
@@ -4591,9 +4613,9 @@
       const spanLabel = series.spanMin >= 1 ? String(Math.round(series.spanMin)) : "<1";
       note = `${spanLabel} MIN \u00b7 ${series.source}`;
     } else if (layer === "alt") {
-      if (c.history === "loading") note = "LOADING HISTORY";
+      if (series.count === 1) note = "BUILDING \u00b7 1 SAMPLE";
+      else if (c.history === "loading") note = "LOADING HISTORY";
       else if (c.history === "limited") note = "TRACK LIMITED";
-      else if (series.count === 1) note = "BUILDING \u00b7 1 SAMPLE";
       else note = "NO HISTORY";
     } else {
       note = "NO LOCAL SAMPLES";
@@ -4613,10 +4635,10 @@
     if (empty) {
       let msg = "NO TRACK HISTORY";
       if (layer === "alt") {
-        if (c.history === "loading") msg = "LOADING TRACK HISTORY";
+        if (series.count === 1) msg = "BUILDING PROFILE \u00b7 1 SAMPLE";
+        else if (c.history === "loading") msg = "LOADING TRACK HISTORY";
         else if (c.history === "limited") msg = "TRACK LIMITED \u00b7 NO LOCAL SAMPLES YET";
         else if (c.history === "none") msg = "NO TRACK HISTORY";
-        else if (series.count === 1) msg = "BUILDING PROFILE \u00b7 1 SAMPLE";
         else msg = "BUILDING PROFILE \u00b7 NEED 2+ SAMPLES";
       } else {
         msg = "KEEP AIRCRAFT SELECTED TO COLLECT LOCAL SAMPLES";
@@ -4636,7 +4658,11 @@
       el.selTableToggle.setAttribute("aria-expanded", "false");
       el.selTableToggle.textContent = "DATA TABLE";
       el.selHistoryTableWrap.hidden = true;
-      el.selHistoryRows.replaceChildren();
+      if (chartTableSig || el.selHistoryRows.childElementCount) {
+        chartTableSig = "";
+        el.selHistoryRows.replaceChildren();
+      }
+      chartSvgSig = "";
       setText(el.selChartAnnounce, "");
       return;
     }
@@ -4681,7 +4707,11 @@
     let meta = `${series.source} \u00b7 ${spanLabel} MIN \u00b7 ${series.count} PTS \u00b7 ${fmt.unit}`;
     if (layer === "alt" && c.navAlt != null) meta += ` \u00b7 MCP ${fmtAlt(c.navAlt)}`;
     setText(el.selHistoryMeta, meta);
-    buildHistoryTable(series, layer, fmt);
+    const tableSig = `${layer}|${fmt.unit}|${series.points.map(p => `${p.t}:${p.value}`).join(",")}`;
+    if (tableSig !== chartTableSig) {
+      chartTableSig = tableSig;
+      buildHistoryTable(series, layer, fmt);
+    }
     setText(el.selChartYMax, fmt.axis(max));
     setText(el.selChartYMin, fmt.axis(min));
     setText(el.selChartUnit, fmt.unit);
@@ -4729,7 +4759,10 @@
     svg += `<circle class="ci-chart-hover-dot" cx="0" cy="0" r="4" hidden></circle>`;
     svg += `<circle class="ci-chart-dot" cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="3.4"></circle>`;
     el.selChart.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    el.selChart.innerHTML = svg;
+    if (chartSvgSig !== svg) {
+      chartSvgSig = svg;
+      el.selChart.innerHTML = svg;
+    }
     if (targetY != null) {
       setText(el.selChartTargetLabel, `MCP ${fmtAltShort(c.navAlt)}`);
       el.selChartTargetLabel.style.top = `${Math.max(10, Math.min(H - 10, targetY)).toFixed(1)}px`;
@@ -4883,7 +4916,11 @@
       scale = Math.max(1.5, Math.min(rangeNm, dist * 4.5));
     }
     const CX = 100, CY = 100, R = 80;
-    const rcNm = c.rc != null && Number.isFinite(Number(c.rc)) ? Math.max(0, Number(c.rc) / 1852) : null;
+    const rcValue = c.rc != null && Number.isFinite(Number(c.rc)) ? Number(c.rc) : null;
+    const rcNm = rcValue != null && rcValue > 0 ? rcValue / 1852 : null;
+    const rcLabel = rcNm != null
+      ? (METRICS && METRICS.formatRcNm ? METRICS.formatRcNm(rcNm) : fmtDist(rcNm))
+      : "";
     let rcOverflow = false;
     const pos = (d, b) => {
       const r = (Math.min(d, scale) / scale) * R;
@@ -4910,9 +4947,10 @@
       if (inside) {
         svg += `<circle class="ci-radar-pulse" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="11"></circle>`;
       }
-      const track = c.track != null && Number.isFinite(Number(c.track)) ? Number(c.track) : bearing;
+      const track = c.track != null && Number.isFinite(Number(c.track)) ? Number(c.track) : null;
       const shape = shapeOf(c);
-      svg += `<g class="ci-radar-plane" transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${track.toFixed(1)}) scale(0.18) translate(-64 -64)">` +
+      const rot = track != null ? `rotate(${track.toFixed(1)}) ` : "";
+      svg += `<g class="ci-radar-plane" transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) ${rot}scale(0.18) translate(-64 -64)">` +
         `${RADAR_ICONS.markup(shape, 0)}</g>`;
       if (!c.ground && c.gs != null && c.track != null && Number(c.gs) > 5) {
         const vecNm = Math.min(scale, Number(c.gs) / 30);
@@ -4940,7 +4978,8 @@
     let cpaInfo = "";
     if (motion && motion.closing && motion.cpaNm != null && motion.cpaMin != null && motion.cpaMin <= 60 &&
         c.lat != null && c.lon != null && c.gs != null && c.track != null) {
-      const dx = (c.lon - HOME.lon) * 60 * Math.cos(HOME.lat * D2R);
+      const dLon = (((c.lon - HOME.lon + 180) % 360) + 360) % 360 - 180;
+      const dx = dLon * 60 * Math.cos(HOME.lat * D2R);
       const dy = (c.lat - HOME.lat) * 60;
       const tH = motion.cpaMin / 60;
       const speed = Number(c.gs);
@@ -4971,7 +5010,10 @@
       aptInfo = ` Nearest airport ${apt.code} ${fmtDist(apt.nm)} ${compass(apt.bearing)}.`;
     }
     svg += `<circle class="ci-radar-home-ring" cx="${CX}" cy="${CY}" r="6.5"></circle><circle class="ci-radar-home" cx="${CX}" cy="${CY}" r="2.6"></circle>`;
-    el.selRadarSvg.innerHTML = svg;
+    if (radarSvgSig !== svg) {
+      radarSvgSig = svg;
+      el.selRadarSvg.innerHTML = svg;
+    }
     if (el.selRadarCpaKey) el.selRadarCpaKey.hidden = !cpaShown;
     if (el.selRadarRcWrap) {
       if (rcNm == null) {
@@ -4979,19 +5021,20 @@
         setText(el.selRadarRc, "");
       } else {
         el.selRadarRcWrap.hidden = false;
-        setText(el.selRadarRc, rcOverflow ? `>${fmtDist(scale)}` : fmtDist(rcNm));
+        setText(el.selRadarRc, rcOverflow ? `>${fmtDist(scale)}` : rcLabel);
         el.selRadarRcWrap.title = "Reported containment radius";
       }
     }
     const widget = el.selRadar.closest(".ci-radar-widget");
     if (widget) widget.dataset.state = state;
     const scaled = Math.abs(scale - rangeNm) > 0.05;
-    const scaleChip = nm => `${fmtNum(nm)} ${unit}`.toUpperCase();
+    const u = unitSys();
+    const scaleChip = nm => `${fmtNum(nm * u.dist)} ${u.distLabel}`.toUpperCase();
     setText(el.selRangeChip, scaled ? `SCALE ${scaleChip(scale)}` : `RANGE ${scaleChip(rangeNm)}`);
     const pad = n => String(Math.round(n)).padStart(3, "0");
     setText(el.selRadarBrg, `${compass(bearing)} ${pad(bearing)}\u00b0`);
     setText(el.selRadarTrk, c.track != null ? `${pad(Number(c.track))}\u00b0` : "\u2014");
-    const rcInfo = rcNm == null ? "" : ` Position containment radius ${fmtDist(rcNm)}${rcOverflow ? ", exceeds view scale" : ""}.`;
+    const rcInfo = rcNm == null ? "" : ` Position containment radius ${rcLabel}${rcOverflow ? ", exceeds view scale" : ""}.`;
     const stateText = state === "stale" ? " Position may be stale." : state === "alert" ? " Alert state." : "";
     el.selRadar.setAttribute("aria-label",
       `Relative radar, scale ${fmtDist(scale)}.${markerInfo}${aptInfo}${rcInfo}${cpaInfo}${stateText}`);
@@ -5008,7 +5051,10 @@
       el.selAirportState.dataset.tone = "";
       el.selAirportState.hidden = true;
       if (runwayBox) runwayBox.hidden = true;
-      el.selRunwaySvg.innerHTML = "";
+      if (runwaySvgSig) {
+        runwaySvgSig = "";
+        el.selRunwaySvg.innerHTML = "";
+      }
       setText(el.selRunwayLabel, "");
       el.selAirportCard.setAttribute("aria-label", "Nearest airport data unavailable.");
       return;
@@ -5022,6 +5068,11 @@
     setText(el.selAirportName, apt.name || "NEAREST AIRPORT");
     el.selAirport.title = apt.name || "";
     let sub = `${fmtDist(apt.nm)} \u00b7 ${compass(apt.bearing)} ${pad(apt.bearing)}\u00b0`;
+    const estimate = motion && motion.closing && motion.cpaNm != null && motion.cpaMin != null && motion.cpaMin <= 60
+      ? motion.cpaNm <= 0.5
+        ? ` \u00b7 EST. OVERHEAD ${METRICS.formatEta(motion.cpaMin)}`
+        : ` \u00b7 EST. CPA ${fmtDist(motion.cpaNm)} \u00b7 ${METRICS.formatEta(motion.cpaMin)}`
+      : "";
     if (final) {
       setText(el.selAirportState, `FINAL ${rwyEnd}`);
       el.selAirportState.dataset.tone = "live";
@@ -5031,14 +5082,11 @@
     } else if (apt.runway) {
       setText(el.selAirportState, `RWY ${apt.runway.id}`);
       el.selAirportState.dataset.tone = "";
-      if (motion && motion.closing && motion.cpaNm != null && motion.cpaMin != null && motion.cpaMin <= 60) {
-        sub += motion.cpaNm <= 0.5
-          ? ` \u00b7 EST. OVERHEAD ${METRICS.formatEta(motion.cpaMin)}`
-          : ` \u00b7 EST. CPA ${fmtDist(motion.cpaNm)} \u00b7 ${METRICS.formatEta(motion.cpaMin)}`;
-      }
+      sub += estimate;
     } else {
       setText(el.selAirportState, "NO RUNWAY");
       el.selAirportState.dataset.tone = "";
+      sub += estimate;
     }
     setText(el.selAirportSub, keepUnits(sub));
     if (apt.runway) {
@@ -5049,10 +5097,17 @@
       svg += '<line class="ci-runway-threshold" x1="49" y1="10" x2="63" y2="10"></line>';
       svg += '<line class="ci-runway-threshold" x1="49" y1="46" x2="63" y2="46"></line>';
       svg += "</g>";
-      el.selRunwaySvg.innerHTML = svg;
+      if (runwaySvgSig !== svg) {
+        runwaySvgSig = svg;
+        el.selRunwaySvg.innerHTML = svg;
+      }
       setText(el.selRunwayLabel, `RWY ${apt.runway.id} \u00b7 ${pad(heading)}\u00b0`);
     } else {
-      el.selRunwaySvg.innerHTML = '<ellipse class="ci-runway-empty" cx="56" cy="28" rx="22" ry="10"></ellipse>';
+      const emptySvg = '<ellipse class="ci-runway-empty" cx="56" cy="28" rx="22" ry="10"></ellipse>';
+      if (runwaySvgSig !== emptySvg) {
+        runwaySvgSig = emptySvg;
+        el.selRunwaySvg.innerHTML = emptySvg;
+      }
       setText(el.selRunwayLabel, "NO RUNWAY DATA");
     }
     el.selAirportCard.setAttribute("aria-label",
@@ -5065,7 +5120,7 @@
     const chips = [];
     const emergency = emergencyText(c);
     if (emergency) chips.push({ text: emergency, icon: "alert", cls: "alert" });
-    else if (c.alert) chips.push({ text: "ALERT", icon: "alert", cls: "warn" });
+    else if (c.alert) chips.push({ text: "ALERT", icon: "alert", cls: "alert" });
     if (c.spi) chips.push({ text: "IDENT", icon: "ident", cls: "live" });
     if (c.ground) chips.push({ text: c.gs != null && c.gs < 25 ? "TAXI" : "GROUND", icon: "ground", cls: "" });
     const kind = METRICS ? METRICS.callsignKind(c, CALLSIGN_OPTS) : null;
@@ -5075,15 +5130,19 @@
       chips.push({ text: "PRIVATE", icon: "pin", cls: "" });
     }
     if (statusState === "limited") chips.push({ text: "LIMITED", icon: "stale", cls: "warn" });
+    const limit = tier === "micro" ? 1 : tier === "tiny" || tier === "small" ? 2 : 4;
+    const shown = chips.slice(0, limit);
+    const sig = `${limit}|${chips.length}|${shown.map(chip => `${chip.text}\u0001${chip.icon}\u0001${chip.cls}`).join("\u0002")}`;
+    if (sig === badgeSig) return;
+    badgeSig = sig;
     if (!chips.length) {
       el.selBadges.hidden = true;
       el.selBadges.replaceChildren();
       return;
     }
     el.selBadges.hidden = false;
-    const limit = tier === "micro" ? 1 : tier === "tiny" || tier === "small" ? 2 : 4;
     const frag = document.createDocumentFragment();
-    for (const chip of chips.slice(0, limit)) {
+    for (const chip of shown) {
       const node = document.createElement("span");
       node.className = "contact-badge" + (chip.cls ? ` ${chip.cls}` : "");
       node.innerHTML = `<svg class="ci" aria-hidden="true"><use href="#ci-${chip.icon}"></use></svg><span></span>`;
@@ -5175,6 +5234,7 @@
       setText(el.selDataRoute, routeLabel(rec));
       if (rec && rec.state === "loading") setPending("LOOKING UP CALLSIGN ROUTE");
       else if (rec && rec.state === "limited") setPending("ROUTE LOOKUP LIMITED \u00b7 ADS-B DB RATE LIMIT", "warn");
+      else if (rec && rec.state === "error") setPending("ROUTE LOOKUP FAILED \u00b7 ADS-B DB UNAVAILABLE", "warn");
       else setPending("");
       return;
     }
@@ -5206,21 +5266,24 @@
     const endA = el.selOrigin.closest(".ci-route-end");
     const endB = el.selDest.closest(".ci-route-end");
     if (prog) {
-      const pct = Math.max(0, Math.min(100, prog.percent));
-      const leftPct = Math.max(2, Math.min(98, pct));
-      setText(el.selRoutePct, `${pct}%`);
-      el.selRouteFill.style.width = `${leftPct}%`;
-      el.selRoutePlane.style.left = `${leftPct}%`;
+      const fraction = Math.max(0, Math.min(1, Number(prog.fraction) || 0));
+      const exactPct = fraction * 100;
+      const arrived = prog.percent >= 100;
+      const pct = arrived ? 100 : Math.min(99.9, Math.round(exactPct * 10) / 10);
+      const pctText = arrived ? "100%" : `${pct.toFixed(1)}%`;
+      setText(el.selRoutePct, pctText);
+      el.selRouteFill.style.width = `${(fraction * 100).toFixed(3)}%`;
+      el.selRoutePlane.style.left = `calc(11px + (100% - 22px) * ${fraction.toFixed(6)})`;
       setText(el.selRouteRemain, keepUnits(`${fmtDist(prog.remainingNm)} TO GO`));
       setText(el.selRouteDist, totalNm != null ? keepUnits(`${fmtDist(totalNm)} TOTAL`) : "");
       if (endA) endA.setAttribute("aria-label", `Origin ${oCode} ${origin.city || origin.name || ""}`.trim());
       if (endB) endB.setAttribute("aria-label", `Destination ${dCode} ${dest.city || dest.name || ""}`.trim());
       el.selRoute.setAttribute("aria-label",
-        `Route ${oCode} to ${dCode}, ${pct} percent complete, ${fmtDist(prog.remainingNm)} remaining. Callsign context from ADS-B DB.`);
+        `Route ${oCode} to ${dCode}, ${pctText} complete, ${fmtDist(prog.remainingNm)} remaining. Callsign context from ADS-B DB.`);
     } else {
       setText(el.selRoutePct, "\u2014");
       el.selRouteFill.style.width = "0%";
-      el.selRoutePlane.style.left = "0%";
+      el.selRoutePlane.style.left = "11px";
       setText(el.selRouteRemain, "");
       setText(el.selRouteDist, totalNm != null ? keepUnits(`${fmtDist(totalNm)} TOTAL`) : "");
       if (endA) endA.removeAttribute("aria-label");
@@ -5277,7 +5340,7 @@
 
   function brandMonogram(c, operator) {
     const name = String(operator || "").trim();
-    if (!name || name.toUpperCase() === "PRIVATE") return "";
+    if (!name || privateOperatorLabel(name) || isPrivateContact(c, name)) return "";
     const words = name.toUpperCase().replace(/[^A-Z0-9 ]+/g, " ").split(/\s+/).filter(Boolean);
     if (!words.length) return "";
     if (words.length >= 2) return words[0][0] + words[1][0];
@@ -5286,15 +5349,16 @@
 
   function renderBrand(c, operator) {
     const loaded = Boolean(window.RADAR_OPERATOR_LOGOS);
-    const code = operatorLogoCodeFor(c);
-    const key = `${code}|${operator}|${loaded}`;
+    const privateContact = isPrivateContact(c, operator);
+    const code = privateContact ? "" : operatorLogoCodeFor(c);
+    const key = `${code}|${operator}|${loaded}|${privateContact ? "p" : "o"}`;
     if (key === brandKey) return;
     brandKey = key;
     const svg = code ? operatorLogoMap()[code] : "";
     const mono = svg ? "" : brandMonogram(c, operator);
     const paintTile = node => {
       if (!node) return;
-      node.classList.toggle("monogram", !svg);
+      node.classList.toggle("monogram", !svg && Boolean(mono));
       node.classList.toggle("glyph", !svg && !mono);
       if (svg) node.innerHTML = svg;
       else if (mono) node.textContent = mono;
@@ -5323,9 +5387,9 @@
       entries.push({ label, value: String(value), title });
     };
     add("NIC", c.nic, "Navigation integrity category");
-    if (c.rc != null && Number.isFinite(Number(c.rc))) {
-      const nm = Number(c.rc) / 1852;
-      add("RC", `${nm < 1 ? nm.toFixed(1) : Math.round(nm)} NM`, "Containment radius");
+    const rc = c.rc != null && Number.isFinite(Number(c.rc)) ? Number(c.rc) : null;
+    if (rc != null && rc > 0 && METRICS && METRICS.formatRcNm) {
+      add("RC", METRICS.formatRcNm(rc / 1852), "Containment radius");
     }
     add("NACP", c.nacP, "Navigation accuracy category, position");
     add("NACV", c.nacV, "Navigation accuracy category, velocity");
@@ -5446,7 +5510,13 @@
     if (el.selTechDetails) el.selTechDetails.open = false;
     if (el.selGlossary) el.selGlossary.open = false;
     if (el.selChartTip) el.selChartTip.hidden = true;
+    if (typeof clearCardToast === "function") clearCardToast();
     accuracySig = "";
+    badgeSig = "";
+    chartSvgSig = "";
+    chartTableSig = "";
+    radarSvgSig = "";
+    runwaySvgSig = "";
     cardAnnouncedHex = "";
     cardAnnouncedState = "";
     if (el.selAirframeStage) {
@@ -5646,9 +5716,13 @@
     el.selAltDir.className = "vital-dir" + (vsDir ? ` ${vsDir}` : "");
     let altSub = "";
     if (c.ground) altSub = "ON GROUND";
-    else if (c.vs != null) {
-      altSub = Math.abs(c.vs) < 100 ? "LEVEL" : `${c.vs > 0 ? "\u25b2" : "\u25bc"} ${fmtInt(Math.abs(c.vs) * units.vs)} ${units.vsLabel}`;
-      if (c.navAlt != null && c.alt != null && Math.abs(c.navAlt - c.alt) > 300) altSub += ` \u00b7 MCP ${fmtAlt(c.navAlt)}`;
+    else {
+      if (c.vs != null) {
+        altSub = Math.abs(c.vs) < 100 ? "LEVEL" : `${c.vs > 0 ? "\u25b2" : "\u25bc"} ${fmtInt(Math.abs(c.vs) * units.vs)} ${units.vsLabel}`;
+      }
+      if (c.navAlt != null && c.alt != null && Math.abs(c.navAlt - c.alt) > 300) {
+        altSub += `${altSub ? " \u00b7 " : ""}MCP ${fmtAlt(c.navAlt)}`;
+      }
     }
     setText(el.selAltSub, keepUnits(altSub));
 
@@ -5733,12 +5807,13 @@
     const wake = info && info[1] ? info[1] : "";
     const engineText = engineLabel(c) || "";
     const typeCode = c.type ? String(c.type).toUpperCase() : (kind === "unknown" ? "TYPE UNKNOWN" : "TYPE --");
-    const opReported = Boolean(operator && operator !== "PRIVATE");
+    const opPrivate = isPrivateContact(c, operator);
+    const opReported = Boolean(operator && !privateOperatorLabel(operator));
 
     setText(el.selClass, airframe);
     setText(el.selStageType, typeCode);
     setText(el.selModel, model);
-    setText(el.selOperator, opReported ? operator : (operator === "PRIVATE" ? "PRIVATE OWNER" : "OPERATOR NOT REPORTED"));
+    setText(el.selOperator, opReported ? operator : (privateOperatorLabel(operator) || opPrivate ? "PRIVATE OWNER" : "OPERATOR NOT REPORTED"));
     el.selOperator.dataset.empty = opReported ? "false" : "true";
     renderBrand(c, operator);
     setText(el.selCountry, country);
@@ -5784,8 +5859,12 @@
     Array.from(el.selSignalMeter.children).forEach((node, i) => node.classList.toggle("on", i < bars));
     el.selSignalMeter.title = signal ? `Received signal ${signal}` : "Signal not reported";
     let signalPlain = "No position accuracy fields reported.";
-    if (c.rc != null && Number.isFinite(Number(c.rc))) {
-      signalPlain = `Reported position within ${fmtDist(Math.max(0, Number(c.rc)) / 1852)}${c.nic != null ? ` \u00b7 NIC ${c.nic}` : ""}.`;
+    const rcValue = c.rc != null && Number.isFinite(Number(c.rc)) ? Number(c.rc) : null;
+    const rcText = rcValue != null && rcValue > 0 && METRICS && METRICS.formatRcNm
+      ? METRICS.formatRcNm(rcValue / 1852)
+      : "";
+    if (rcText) {
+      signalPlain = `Reported position within ${rcText}${c.nic != null ? ` \u00b7 NIC ${c.nic}` : ""}.`;
     } else if (c.nic != null) {
       signalPlain = `Position integrity reported as NIC ${c.nic}.`;
     }
@@ -5797,7 +5876,7 @@
     setData(el.selDataRoute, routeLabel(routeRec));
     setData(el.selDataVersion, c.version ? `v${c.version}` : "");
     setData(el.selDataNic, c.nic);
-    setData(el.selDataRc, c.rc != null ? `${fmtInt(c.rc)} m` : "");
+    setData(el.selDataRc, rcValue != null && rcValue > 0 ? `${fmtInt(rcValue)} m` : "");
     setData(el.selDataNacP, c.nacP);
     setData(el.selDataNacV, c.nacV);
     setData(el.selDataSil, c.sil);
@@ -5945,10 +6024,21 @@
     }
   }
 
-  function showCardToast(text) {
-    setText(el.selToast, text);
+  function clearCardToast() {
     clearTimeout(cardToastTimer);
-    cardToastTimer = setTimeout(() => setText(el.selToast, ""), 1800);
+    cardToastTimer = 0;
+    setText(el.selToast, "");
+    if (el.selToast) el.selToast.dataset.tone = "";
+  }
+
+  function showCardToast(text, tone = "ok") {
+    setText(el.selToast, text);
+    if (el.selToast) el.selToast.dataset.tone = tone === "error" ? "error" : "";
+    clearTimeout(cardToastTimer);
+    cardToastTimer = setTimeout(() => {
+      setText(el.selToast, "");
+      if (el.selToast) el.selToast.dataset.tone = "";
+    }, 1800);
   }
 
   function selectedSummary() {
@@ -5958,21 +6048,23 @@
     const rec = key ? routeCache.get(key) : null;
     let route = "";
     if (rec && rec.state === "ok" && rec.data && rec.data.origin && rec.data.destination) {
-      const o = rec.data.origin.icao || rec.data.origin.iata || "----";
-      const d = rec.data.destination.icao || rec.data.destination.iata || "----";
+      const o = rec.data.origin.iata || rec.data.origin.icao || "----";
+      const d = rec.data.destination.iata || rec.data.destination.icao || "----";
       route = `${o}>${d}`;
     }
-    return `${c.flight} ${typeModel(c) || contactType(c)} ${c.reg || ""} HEX ${c.hex.toUpperCase()} ${route} ${altText(c)} ${c.gs != null ? fmtSpeed(c.gs) : ""} ${compass(c.bearing)} ${fmtDist(c.distNm)}`
+    const typePart = typeModel(c) || contactType(c);
+    const regPart = c.reg && !String(typePart).toUpperCase().includes(String(c.reg).toUpperCase()) ? c.reg : "";
+    return `${c.flight} ${typePart} ${regPart} HEX ${c.hex.toUpperCase()} ${route} ${altText(c)} ${c.gs != null ? fmtSpeed(c.gs) : ""} ${compass(c.bearing)} ${fmtDist(c.distNm)}`
       .replace(/\s+/g, " ").trim();
   }
 
   el.selCopy.addEventListener("click", async () => {
     const ok = await copyText(selectedSummary());
-    showCardToast(ok ? "COPIED SUMMARY" : "COPY FAILED");
+    showCardToast(ok ? "COPIED SUMMARY" : "COPY FAILED", ok ? "ok" : "error");
   });
   el.selShare.addEventListener("click", async () => {
     const ok = await copyText(location.href);
-    showCardToast(ok ? "COPIED LINK" : "COPY FAILED");
+    showCardToast(ok ? "COPIED LINK" : "COPY FAILED", ok ? "ok" : "error");
   });
 
   let consoleSig = "";
@@ -6317,6 +6409,8 @@
         delay = Number.isFinite(retry) && retry > 0 ? Math.min(300, retry) * 1000 : 20000;
         setStatus("limited", "LIMITED");
         outcome = "limited";
+        pollDelayMs = delay;
+        nextPollAt = Date.now() + delay;
         renderTraffic(true);
       } else {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -6325,6 +6419,8 @@
         lastDataAt = Date.now();
         setStatus("live", "LIVE");
         outcome = "ok";
+        pollDelayMs = delay;
+        nextPollAt = Date.now() + delay;
         if (pendingSelectHex) {
           if (contacts.has(pendingSelectHex)) {
             const hex = pendingSelectHex;
@@ -6342,10 +6438,10 @@
       if (seq !== pollSeq) return "stale";
       setStatus("dead", "NO SIGNAL");
       showFileHint();
+      pollDelayMs = delay;
+      nextPollAt = Date.now() + delay;
       renderTraffic(true);
     }
-    pollDelayMs = delay;
-    nextPollAt = Date.now() + delay;
     pollTimer = setTimeout(poll, delay);
     return outcome;
   }
@@ -6379,12 +6475,16 @@
         if (seq !== airportSeq) return;
         airports = Array.isArray(list) ? list : [];
         el.airportState.hidden = true;
+        const current = selected ? contacts.get(selected) : null;
+        if (current) renderContactCard(current);
       })
       .catch(() => {
         if (seq !== airportSeq) return;
         airports = [];
         el.airportState.hidden = false;
         setText(el.airportState, "AIRPORTS OFFLINE");
+        const current = selected ? contacts.get(selected) : null;
+        if (current) renderContactCard(current);
       });
   }
 
@@ -7361,6 +7461,7 @@
       setHome(lat, lon);
       return;
     }
+    if (master && rangeChanged && selected) setUrlHex(selected);
     if (master && rangeChanged) loadAirports();
     if (master && (rangeChanged || pollChanged || groundChanged)) {
       clearTimeout(pollTimer);

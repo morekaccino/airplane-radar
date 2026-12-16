@@ -30,8 +30,14 @@
   let currentInfo = null;
   let shownKey = "";
   let loadingKey = "";
+  let failedKey = "";
   let loadSeq = 0;
   let pending = false;
+
+  const motionQuery = typeof root.matchMedia === "function"
+    ? root.matchMedia("(prefers-reduced-motion: reduce)")
+    : null;
+  let reducedMotion = Boolean(motionQuery && motionQuery.matches);
 
   let yaw = -0.62;
   let pitch = 0;
@@ -134,7 +140,7 @@
   }
 
   function needsLoop() {
-    return Boolean(renderer && scene && active && visible && !document.hidden && !dragging);
+    return Boolean(renderer && scene && active && visible && !document.hidden && !dragging && !reducedMotion);
   }
 
   function renderNow() {
@@ -161,7 +167,7 @@
     if (!needsLoop()) return;
     const dt = Math.min(0.05, Math.max(0.001, (t - lastT) / 1000));
     lastT = t;
-    if (!dragging) yaw += dt * SPIN_RATE;
+    if (!dragging && !reducedMotion) yaw += dt * SPIN_RATE;
     renderNow();
     raf = requestAnimationFrame(tick);
   }
@@ -312,6 +318,7 @@
     if (!info || !info.model) { fallbackPlate(); return; }
     const token = ++loadSeq;
     loadingKey = currentKey;
+    failedKey = "";
     if (stage) {
       stage.classList.add("is-loading");
       stage.classList.remove("is-3d-error");
@@ -350,6 +357,7 @@
         if (token !== loadSeq) return;
         loadingKey = "";
         if (String(err && err.message) === "superseded") return;
+        failedKey = currentKey;
         if (stage) stage.dataset.error = String((err && err.message) || err);
         fallbackPlate();
       });
@@ -370,11 +378,16 @@
       return;
     }
     if (shownKey === key) {
-      // Model already displayed; keep spinning.
+      // Model already displayed; keep spinning and keep the label current.
+      refreshLabel((info && info.label) || "Aircraft");
       if (active) kick();
       return;
     }
     if (active && loadingKey === key) return;
+    if (active && failedKey === key) {
+      fallbackPlate();
+      return;
+    }
     if (!active) {
       // Prepare label now; load only when the Airframe tab opens.
       loadSeq++;
@@ -391,7 +404,7 @@
   function setActive(flag) {
     active = Boolean(flag);
     if (active) {
-      if (currentKey && shownKey !== currentKey) {
+      if (currentKey && shownKey !== currentKey && failedKey !== currentKey) {
         if (loadingKey !== currentKey) startShow();
       } else {
         kick();
@@ -432,6 +445,17 @@
       pitch = 0;
       kick();
     };
+    if (motionQuery && motionQuery.addEventListener) {
+      motionQuery.addEventListener("change", (e) => {
+        reducedMotion = Boolean(e.matches);
+        if (reducedMotion) {
+          if (raf) { cancelAnimationFrame(raf); raf = 0; }
+          renderNow();
+        } else {
+          kick();
+        }
+      });
+    }
     const stopDrag = (e, cancelled) => {
       if (!dragState) return;
       if (e && e.pointerId != null && e.pointerId !== dragState.id) return;
@@ -504,6 +528,7 @@
   function reset() {
     loadSeq++;
     loadingKey = "";
+    failedKey = "";
     active = false;
     pending = false;
     shownKey = "";

@@ -1,0 +1,88 @@
+/*
+ * Source-contract guards for inspector UI behavior that is otherwise only
+ * covered by browser QA. Run: node --test tests/ui-contract.test.cjs
+ */
+"use strict";
+
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.join(__dirname, "..");
+const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const airframe3d = fs.readFileSync(path.join(root, "airframe-3d.js"), "utf8");
+
+test("alert and toast states have distinct styling", () => {
+  assert.match(html, /\.ci-sec-val\.alert\s*\{[^}]*var\(--alert\)/);
+  assert.match(html, /\.contact-toast\[data-tone="error"\]\s*\{[^}]*var\(--alert\)/);
+  assert.match(html, /showCardToast\(ok \? "COPIED SUMMARY" : "COPY FAILED", ok \? "ok" : "error"\)/);
+  assert.match(html, /function clearCardToast\(\)/);
+  assert.match(html, /clearCardToast\(\);/);
+});
+
+test("chart live region is outside the role=img chart container", () => {
+  const wrap = html.indexOf('class="ci-chart-wrap"');
+  const wrapEnd = html.indexOf("</div>", html.indexOf('id="selChartEmpty"', wrap));
+  const live = html.indexOf('id="selChartAnnounce"');
+  assert.ok(wrap >= 0 && wrapEnd > wrap && live > wrapEnd, "live region must follow the chart wrapper");
+  assert.doesNotMatch(html.slice(wrap, wrapEnd), /id="selChartAnnounce"/);
+});
+
+test("route rail uses exact fraction and an end inset", () => {
+  assert.match(html, /\.ci-route-rail\s*\{[^}]*left:\s*11px;[^}]*right:\s*11px;/);
+  assert.match(html, /\.ci-route-fill\s*\{[^}]*transition:\s*width/);
+  assert.match(html, /\.ci-route-plane\s*\{[^}]*transition:\s*left/);
+  assert.match(html, /calc\(11px \+ \(100% - 22px\)/);
+});
+
+test("copy summary avoids duplicate registration and prefers IATA route codes", () => {
+  const start = html.indexOf("function selectedSummary()");
+  const end = html.indexOf("el.selCopy.addEventListener", start);
+  const body = html.slice(start, end);
+  assert.match(body, /rec\.data\.origin\.iata \|\| rec\.data\.origin\.icao/);
+  assert.match(body, /rec\.data\.destination\.iata \|\| rec\.data\.destination\.icao/);
+  assert.match(body, /!String\(typePart\)\.toUpperCase\(\)\.includes\(String\(c\.reg\)\.toUpperCase\(\)\)/);
+});
+
+test("feed refresh updates the countdown state before rendering", () => {
+  const start = html.indexOf("async function poll(");
+  const end = html.indexOf("let placeSeq", start);
+  const body = html.slice(start, end);
+  const next = body.indexOf("nextPollAt = Date.now() + delay");
+  const render = body.indexOf("renderTraffic(true)", next);
+  assert.ok(next >= 0 && render > next, "nextPollAt must be written before renderTraffic");
+});
+
+test("settings range change refreshes the copied link and airport load re-renders the card", () => {
+  assert.match(html, /if \(master && rangeChanged && selected\) setUrlHex\(selected\);/);
+  const start = html.indexOf("function loadAirports()");
+  const end = html.indexOf("function setHome(", start);
+  const body = html.slice(start, end);
+  assert.ok((body.match(/renderContactCard\(current\)/g) || []).length >= 2);
+});
+
+test("route failure is visible and alert chips use alert styling", () => {
+  assert.match(html, /ROUTE LOOKUP FAILED/);
+  assert.match(html, /c\.alert\) chips\.push\(\{ text: "ALERT", icon: "alert", cls: "alert" \}\)/);
+});
+
+test("airframe stage suppresses retries and auto-spin under reduced motion", () => {
+  assert.match(airframe3d, /failedKey = currentKey/);
+  assert.match(airframe3d, /active && failedKey === key/);
+  assert.match(airframe3d, /!reducedMotion/);
+  assert.match(airframe3d, /prefers-reduced-motion: reduce/);
+});
+
+test("profile states and missing layer notes cover every disabled layer", () => {
+  assert.match(html, /if \(series\.count === 1\) msg = "BUILDING PROFILE \\u00b7 1 SAMPLE"/);
+  assert.match(html, /if \(missingLayers\.includes\("alt"\)\) notes\.push/);
+  assert.match(html, /if \(missingLayers\.includes\("gs"\)\) notes\.push/);
+  assert.match(html, /if \(missingLayers\.includes\("dist"\)\) notes\.push/);
+});
+
+test("200% text keeps footer metadata and wide tool labels", () => {
+  assert.doesNotMatch(html, /\[data-text="large"\] \.contact-meta\s*\{\s*display:\s*none/);
+  assert.doesNotMatch(html, /\[data-text="large"\] \.tool-label\s*\{\s*display:\s*none/);
+  assert.match(html, /\[data-text="large"\] \.contact-foot\s*\{\s*flex-wrap:\s*wrap/);
+});

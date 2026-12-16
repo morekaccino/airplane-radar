@@ -25,7 +25,7 @@ test("module surface: browser global and CommonJS export agree", () => {
     "haversineNm", "bearingDeg", "angularDiff", "phase", "motion", "distanceTrend",
     "nearestAirport", "aircraftAge", "callsignKind", "sourceInfo", "accuracyInfo",
     "profileFromTrack", "profileStats", "routeDistanceNm", "speedTrend", "historySeries",
-    "routeProgress", "formatEta", "formatAge",
+    "routeProgress", "formatEta", "formatAge", "formatRcNm",
   ]) assert.equal(typeof M[name], "function", name);
 });
 
@@ -96,6 +96,25 @@ test("motion: slow and invalid targets stay null", () => {
   assert.equal(bad.closing, false);
 });
 
+test("motion: missing GS or track gives no trend", () => {
+  const noGs = M.motion({ lat: 0.1, lon: 0, gs: null, track: 90 }, HOME);
+  assert.equal(noGs.rangeRateKt, null);
+  assert.equal(noGs.closing, false);
+  const noTrack = M.motion({ lat: 0.1, lon: 0, gs: 120, track: null }, HOME);
+  assert.equal(noTrack.rangeRateKt, null);
+  assert.equal(noTrack.cpaNm, null);
+});
+
+test("motion: matches across the antimeridian", () => {
+  const home = { lat: 0, lon: 179.9 };
+  const closing = M.motion({ lat: 0, lon: -179.9, gs: 120, track: 270 }, home);
+  near(closing.rangeRateKt, 120, 1e-6, "closing rate across dateline");
+  assert.equal(closing.closing, true);
+  const opening = M.motion({ lat: 0, lon: -179.9, gs: 120, track: 90 }, home);
+  near(opening.rangeRateKt, -120, 1e-6, "opening rate across dateline");
+  assert.equal(opening.closing, false);
+});
+
 test("motion: overhead is false past 60 minutes", () => {
   const m = M.motion({ lat: 100 / 60, lon: 0, gs: 50, track: 180 }, HOME);
   near(m.etaMin, 120, 1e-6, "eta");
@@ -121,15 +140,15 @@ test("distanceTrend: closing, opening, gaps, nulls", () => {
 });
 
 test("nearestAirport: nearest threshold, heading, alignment", () => {
-  const ap = M.nearestAirport({ lat: 0, lon: 0.02, alt: 3000 }, [AIRPORT]);
+  const ap = M.nearestAirport({ lat: 0, lon: 0.08, alt: 3000 }, [AIRPORT]);
   assert.equal(ap.code, "KTST");
-  near(ap.nm, 1.2, 0.01, "airport distance");
+  near(ap.nm, 4.8, 0.01, "airport distance");
   near(ap.bearing, 270, 0.01, "airport bearing");
   assert.equal(ap.runway.end, "he");
   assert.equal(ap.runway.id, "09/27");
   near(ap.runway.delta, 0, 0.01, "delta");
   near(ap.runway.thresholdNm, 1.8, 0.01, "threshold");
-  near(ap.runway.heading, 90, 0.01, "runway heading");
+  near(ap.runway.heading, 270, 0.01, "runway heading");
   assert.equal(ap.runway.aligned, true);
 });
 
@@ -219,6 +238,9 @@ test("accuracyInfo: levels and RC conversion", () => {
   assert.equal(M.accuracyInfo({}).label, "UNKNOWN");
   assert.equal(M.accuracyInfo({ nic: 8, rc: 3704 }).detail, "NIC 8 \u00b7 RC 2 NM");
   assert.equal(M.accuracyInfo({ nic: 8 }).detail, "NIC 8");
+  assert.equal(M.accuracyInfo({ nic: 9, rc: 75 }).detail, "NIC 9 \u00b7 RC <0.1 NM");
+  assert.equal(M.accuracyInfo({ nic: 0, rc: 0 }).detail, "NIC 0");
+  assert.equal(M.accuracyInfo({ nic: 0, rc: 0 }).level, "unknown");
 });
 
 test("profileFromTrack: filter, clamp, sort, dedupe", () => {
@@ -372,14 +394,24 @@ test("routeProgress: along-track fraction, off-track projection, clamping", () =
   assert.equal(almost.percent, 99, "never shows 100 with distance remaining");
   assert.ok(almost.remainingNm > 0.1);
 
+  const closest = M.routeProgress(origin, dest, { latitude: 0, longitude: 9.999 });
+  assert.equal(closest.percent, 99, "still caps at 99 while distance remains");
+  assert.ok(closest.remainingNm > 0);
+
+  const arrived = M.routeProgress(origin, dest, { latitude: 0, longitude: 10 });
+  assert.equal(arrived.percent, 100, "reaches 100 only at destination");
+  assert.equal(arrived.remainingNm, 0);
+
   const before = M.routeProgress(origin, dest, { latitude: 0, longitude: -2 });
-  assert.equal(before.fraction, 0);
+  near(before.fraction, 1 / 7, 1e-6, "before-origin distance ratio");
   assert.equal(before.beforeOrigin, true);
+  assert.equal(before.percent, 14);
+  assert.ok(before.remainingNm > 0);
   const after = M.routeProgress(origin, dest, { latitude: 0, longitude: 12 });
-  assert.equal(after.fraction, 1);
-  assert.equal(after.percent, 100);
+  near(after.fraction, 6 / 7, 1e-6, "after-destination distance ratio");
   assert.equal(after.afterDestination, true);
-  assert.equal(after.remainingNm, 0);
+  assert.equal(after.percent, 86);
+  assert.ok(after.remainingNm > 0);
 
   const dateline = M.routeProgress(
     { latitude: 0, longitude: 175 },

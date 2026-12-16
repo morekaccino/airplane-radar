@@ -78,6 +78,13 @@ test("type aliases and extra codes resolve", () => {
   assert.equal(catalog.modelFor({ type: "ZZZZ" }), null);
 });
 
+test("resolved class override prevents mismatched 3D models", () => {
+  assert.equal(catalog.modelFor({ type: "A320", shape: "ground", kind: "ground" }), null);
+  assert.equal(catalog.modelFor({ type: "C208", shape: "seaplane", kind: "seaplane" }).id, "dhc6");
+  assert.equal(catalog.modelFor({ type: "B738", shape: "balloon", kind: "balloon" }), null);
+  assert.equal(catalog.modelFor({ type: "A320", shape: "A320", kind: "narrow-twin" }).id, "a320");
+});
+
 test("catalog exposes model resolution only", () => {
   assert.equal(typeof catalog.modelFor, "function");
   assert.equal(catalog.liveryFor, undefined);

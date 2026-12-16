@@ -48,7 +48,7 @@ OVERVIEW
   Vertical profile: layer controls, chart, stats, table, source meta
   Route: origin/destination, progress, remaining, caveat
 AIRFRAME
-  2.5D airframe stage + tags, spec list, footnote
+  3D airframe stage with SVG plate fallback, tags, spec list, footnote
 SIGNAL
   Source and signal summary, accuracy sentence and chips, onboard selections,
   field definitions disclosure, technical fields disclosure
@@ -200,10 +200,13 @@ controls only.
 
 - Show only when origin and destination exist.
 - Origin and destination use IATA when present, else ICAO, with city names.
-- Progress uses spherical along-track projection. Percent caps at 99 while any
-  distance remains, 100 only at the destination.
-- Pending state while loading. Amber limited note on 429. Hidden on 404 or no
-  callsign key.
+- Progress uses spherical along-track projection. Off-track positions before
+  origin or past destination fall back to the along-route distance ratio instead
+  of pinning at 0% or 100%. The rail and marker use the exact fraction. Percent
+  shows one decimal and caps at 99.9 while any distance remains; 100 only at the
+  destination. Values refresh with every feed poll and manual refresh.
+- Pending state while loading and a failure line on lookup error. Amber limited
+  note on 429. Hidden on 404 or no callsign key.
 - Note states great-circle estimate and callsign context, not a clearance.
 
 ### Airframe
@@ -221,10 +224,11 @@ controls only.
   with a shared translucent dark-green fill, faint triangle wireframe, and
   `#00e05a` crease edges matching the radar palette. No operator liveries or
   image accents.
-- Motion: continuous slow turntable whenever the Airframe tab is visible,
-  including under `prefers-reduced-motion`. Mouse, touch, and pen drags orbit
-  yaw and pitch through all angles, pause spin while pressed, and resume on
-  release. Double-click or double-tap resets the view. The canvas uses
+- Motion: slow turntable whenever the Airframe tab is visible and motion is
+  allowed. Under `prefers-reduced-motion`, the model renders a static view and
+  only moves on user drag. Mouse, touch, and pen drags orbit yaw and pitch
+  through all angles, pause spin while pressed, and resume on release.
+  Double-click or double-tap resets the view. The canvas uses
   `touch-action: none` so vertical finger drags tilt the model; panel scrolling
   stays available outside the canvas. Loops pause only when the tab hides, the
   card closes, the stage leaves the viewport, or the page hides.
@@ -254,7 +258,8 @@ controls only.
 - Source and version, verdict, five-bar RSSI meter, position age, message age,
   message count.
 - Plain sentence translates RC or NIC: `Reported position within 0.1 NM · NIC
-  8.` Falls back to NIC or missing message. The old explanatory paragraph is
+  8.` RC below 0.1 NM reads `<0.1 NM`; zero or missing RC falls back to NIC or
+  the missing message. Chips omit zero RC. The old explanatory paragraph is
   removed; the definitions disclosure owns term definitions.
 - Accuracy chips omit missing values. `SIL TYPE` formats `PER HOUR` and
   `PER SAMPLE` with spaces.
@@ -374,7 +379,8 @@ frame would leave the panel invisible.
 - Keep hover index across poll refreshes.
 - Route requests happen once per callsign selection, cached by server.
 - Static metadata only from local files. No new network dependency.
-- No dependency for charts, animation, or 3D.
+- No new dependency for charts, animation, or the optional local 3D stage. The
+  Three.js runtime and models are vendored locally and load only on demand.
 - Every text node update goes through `setText` so identical values avoid DOM
   churn.
 
@@ -387,8 +393,8 @@ Target budget:
 
 ## 12. Rejected ideas
 
-- **WebGL aircraft models:** no type-accurate local assets. Generic 3D models
-  misidentify aircraft and add dependency cost. Use the 2.5D class silhouette.
+- **Generic 3D aircraft models:** misleading when not type-accurate. Use only
+  the curated local model library with SVG plate fallback.
 - **Photos or operator APIs:** require external services, keys, or rate limits.
 - **Dual-axis altitude and speed chart:** hurts graphical perception. Layers
   are clearer.

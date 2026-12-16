@@ -76,19 +76,21 @@
     const lat = num(c && c.lat), lon = num(c && c.lon);
     const hlat = num(home && home.lat), hlon = num(home && home.lon);
     const out = {
-      rangeRateKt: 0, closing: false, etaMin: null,
+      rangeRateKt: null, closing: false, etaMin: null,
       cpaNm: null, cpaMin: null, overhead: false,
     };
     if (lat == null || lon == null || hlat == null || hlon == null) return out;
-    const dx = (lon - hlon) * NM_PER_DEG * Math.cos(hlat * D2R);
+    if (gs == null || track == null) return out;
+    const dLon = (((lon - hlon + 180) % 360) + 360) % 360 - 180;
+    const dx = dLon * NM_PER_DEG * Math.cos(hlat * D2R);
     const dy = (lat - hlat) * NM_PER_DEG;
     const range = Math.hypot(dx, dy);
-    const speed = gs == null ? 0 : gs;
-    const vx = track == null ? 0 : speed * Math.sin(track * D2R);
-    const vy = track == null ? 0 : speed * Math.cos(track * D2R);
+    const speed = gs;
+    const vx = speed * Math.sin(track * D2R);
+    const vy = speed * Math.cos(track * D2R);
     out.rangeRateKt = range > 0 ? -(dx * vx + dy * vy) / range : 0;
     out.closing = out.rangeRateKt > 0;
-    if (speed >= 1 && track != null) {
+    if (speed >= 1) {
       const t = Math.max(0, -(dx * vx + dy * vy) / (speed * speed));
       out.cpaNm = Math.hypot(dx + vx * t, dy + vy * t);
       out.cpaMin = t * 60;
@@ -124,7 +126,7 @@
         const nearNm = haversineNm(lat, lon, near[0], near[1]);
         if (!Number.isFinite(nearNm)) continue;
         if (pick && nearNm >= pick.thresholdNm) continue;
-        const heading = bearingDeg(far[0], far[1], near[0], near[1]);
+        const heading = bearingDeg(near[0], near[1], far[0], far[1]);
         const delta = angularDiff(bearingDeg(lat, lon, near[0], near[1]), heading);
         pick = { id: rw.id, aligned: false, delta, thresholdNm: nearNm, end, heading };
       }
@@ -210,16 +212,23 @@
     return { id: "unknown", label: "UNKNOWN", detail };
   }
 
+  function formatRcNm(nm) {
+    const value = num(nm);
+    if (value == null || value <= 0) return "";
+    if (value < 0.1 - 1e-9) return "<0.1 NM";
+    return (value < 1 ? value.toFixed(1) : String(Math.round(value))) + " NM";
+  }
+
   function accuracyInfo(c) {
     const nic = num(c && c.nic);
     const rc = num(c && c.rc);
+    const rcNm = rc != null && rc > 0 ? rc / METERS_PER_NM : null;
     const level = nic != null && nic >= 8 ? "high"
       : nic != null && nic >= 5 ? "medium"
         : nic != null && nic >= 1 ? "low" : "unknown";
     let detail = "NIC " + (nic == null ? "--" : String(nic));
-    if (rc != null) {
-      const nm = rc / METERS_PER_NM;
-      detail += " \u00b7 RC " + (nm < 1 ? nm.toFixed(1) : String(Math.round(nm))) + " NM";
+    if (rcNm != null) {
+      detail += " \u00b7 RC " + formatRcNm(rcNm);
     }
     return { level, label: level.toUpperCase(), detail };
   }
@@ -375,7 +384,10 @@
     };
     const a = toVec(origin), b = toVec(dest), p = toVec(pos);
     if (!a || !b || !p) return null;
-    const totalNm = haversineNm(latOf(origin), lonOf(origin), latOf(dest), lonOf(dest));
+    const oLat = latOf(origin), oLon = lonOf(origin);
+    const dLat = latOf(dest), dLon = lonOf(dest);
+    const pLat = latOf(pos), pLon = lonOf(pos);
+    const totalNm = haversineNm(oLat, oLon, dLat, dLon);
     if (!Number.isFinite(totalNm) || totalNm <= 0.001) return null;
     const cross = (u, v) => [
       u[1] * v[2] - u[2] * v[1],
@@ -391,27 +403,33 @@
     const proj = [p[0] - nHat[0] * dPn, p[1] - nHat[1] * dPn, p[2] - nHat[2] * dPn];
     const projLen = Math.hypot(proj[0], proj[1], proj[2]);
     const totalAngle = Math.atan2(Math.hypot(...cross(a, b)), dot(a, b));
-    if (!(totalAngle > 1e-9) || projLen < 1e-9) {
-      return {
-        fraction: 0, percent: 0, totalNm,
-        progressNm: 0, remainingNm: totalNm,
-        beforeOrigin: false, afterDestination: false,
-      };
-
-    }
+    if (!(totalAngle > 1e-9) || projLen < 1e-9) return null;
     const pHat = [proj[0] / projLen, proj[1] / projLen, proj[2] / projLen];
     const along = Math.atan2(dot(cross(a, pHat), nHat), dot(a, pHat));
     const raw = along / totalAngle;
-    const fraction = Math.max(0, Math.min(1, raw));
-    const percent = fraction >= 0.9999 ? 100 : Math.min(99, Math.round(fraction * 100));
+    const beforeOrigin = raw < 0;
+    const afterDestination = raw > 1;
+    const toDestNm = haversineNm(pLat, pLon, dLat, dLon);
+    let fraction;
+    if (beforeOrigin || afterDestination) {
+      const fromOriginNm = haversineNm(oLat, oLon, pLat, pLon);
+      const span = fromOriginNm + toDestNm;
+      fraction = Number.isFinite(span) && span > 1e-9
+        ? Math.max(0, Math.min(1, fromOriginNm / span))
+        : Math.max(0, Math.min(1, raw));
+    } else {
+      fraction = Math.max(0, Math.min(1, raw));
+    }
+    const atDestination = toDestNm <= 1e-6;
+    const percent = atDestination ? 100 : Math.min(99, Math.round(fraction * 100));
     return {
       fraction,
       percent,
       totalNm,
       progressNm: totalNm * fraction,
       remainingNm: totalNm * (1 - fraction),
-      beforeOrigin: raw < 0,
-      afterDestination: raw > 1,
+      beforeOrigin,
+      afterDestination,
     };
   }
 
@@ -439,7 +457,7 @@
     haversineNm, bearingDeg, angularDiff, phase, motion, distanceTrend,
     nearestAirport, aircraftAge, callsignKind, sourceInfo, accuracyInfo,
     profileFromTrack, profileStats, routeDistanceNm, speedTrend, historySeries,
-    routeProgress, formatEta, formatAge,
+    routeProgress, formatEta, formatAge, formatRcNm,
   };
   root.RADAR_METRICS = API;
   if (typeof module !== "undefined" && module.exports) module.exports = API;

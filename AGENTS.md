@@ -193,8 +193,9 @@ line, tabs, tab content, footer.
     progress, remaining and total distance. Hide on 404. Show a pending line
     while loading and a limited note on 429. Label route data as callsign
     context, not a clearance.
-- AIRFRAME tab: 2.5D airframe stage with class silhouette, planform grid,
-  corner ticks, restrained pointer tilt, class and type-code caption. Identity
+- AIRFRAME tab: 3D airframe stage with local models and SVG class silhouette
+  fallback, planform grid, corner ticks, restrained pointer tilt, class and
+  type-code caption. Turntable stops under reduced motion. Identity
   block: full-width model row, then full-width operator row with 38 px logo or
   glyph, operator name, and country with flag. Engineering grid: wake, engines
   with two-tone icon, build year and age, category. Omit missing fields;
@@ -364,12 +365,19 @@ Handle upstream limits gracefully:
 - `data.js`: static aircraft reference tables.
 - `card-metrics.js`: pure phase, trend, CPA, airport, age, source, profile,
   route progress, and history series helpers.
+- `airframe-models.js`: local glTF catalog, type aliases, and resolved-class
+  mapping for the 3D stage.
+- `airframe-3d.js`: on-demand Three.js loader, wireframe mesh styling,
+  turntable, drag orbit, WebGL fallback, and reduced-motion behavior.
+- `vendor/airframe-three.min.js`: local Three.js and glTF loader bundle.
+- `models/`: local open-license aircraft models and credits.
 - `card-icons.js`: 40-symbol original card icon sprite.
 - `engine-icons.js`: four two-tone engine glyphs.
 - `icons/aircraft-shapes.js`: class and measured type planforms.
 - `docs/ICONS.md`: icon system, research notes, and licensing.
 - `docs/AIRFRAMES.md`: planform library and optical tiers.
 - `tests/card-metrics.test.cjs`: unit tests for the metrics module.
+- `tests/airframe-models.test.cjs`: model catalog and class-override tests.
 - `tz.js`: timezone lookup.
 - `serve.py`: static server and upstream proxy.
 - `docs/DESIGN.md`: full design system and QA checklist.
