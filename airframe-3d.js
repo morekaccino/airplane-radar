@@ -511,6 +511,9 @@
     currentInfo = null;
     yaw = -0.62;
     pitch = 0;
+    if (dragState && canvas && canvas.hasPointerCapture && canvas.hasPointerCapture(dragState.id)) {
+      try { canvas.releasePointerCapture(dragState.id); } catch (_) {}
+    }
     dragging = false;
     dragState = null;
     lastTap = null;

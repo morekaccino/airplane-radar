@@ -859,6 +859,10 @@
     .traffic-filter-row { flex-wrap: wrap; }
     #trafficAltFilter { flex: 1 1 100%; }
   }
+  @media (max-height: 360px) {
+    .traffic-tools { position: static; top: auto; padding: 0 0 6px; gap: 6px; }
+    .traffic-dialog .traffic-foot { padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+  }
 
   .range-dialog {
     width: min(400px, calc(100vw - 32px));
