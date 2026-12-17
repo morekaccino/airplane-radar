@@ -118,7 +118,7 @@
     --body-fs: 1rem; --body-lh: 1.5rem;
     --section-fs: 0.75rem; --section-lh: 1rem;
     --edge: 20px; --header-pad: 14px; --panel-w: 720px;
-    --rail-w: 8.75rem; --row-h: 44px;
+    --rail-w: 10.625rem; --row-h: 44px;
   }
   html[data-tier="laptop"] {
     --label-fs: 0.75rem; --label-lh: 1rem;
@@ -216,6 +216,7 @@
     gap: 12px; min-width: 0;
   }
   .title {
+    margin: 0;
     font-family: var(--font-data); font-size: var(--title-fs); line-height: var(--title-lh);
     font-weight: 600; letter-spacing: .12em; color: var(--text-1);
     min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -262,7 +263,6 @@
   }
   #rangeLabel, #count, #clock { color: var(--text-1); font-weight: 500; }
   #count { font-size: var(--value-fs); line-height: var(--value-lh); }
-  html[data-tier="micro"] .meta-label { display: none; }
   html[data-tier="micro"] .clock-sep,
   html[data-tier="micro"] #clock,
   html[data-tier="tiny"] .clock-sep,
@@ -297,8 +297,14 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   #nearestRest { color: var(--text-2); font-size: var(--data-fs); }
-  html[data-tier="micro"] #nearestRest,
-  html[data-tier="tiny"] #nearestRest { display: none; }
+  html[data-tier="micro"] .nearest-main {
+    flex-wrap: wrap; gap: 0 4px; white-space: normal; text-overflow: clip;
+    line-height: 1.15rem;
+  }
+  html[data-tier="micro"] #nearestRest { display: inline; }
+  html[data-tier="micro"] #nearestRest::before { content: "\00a0"; }
+  html[data-tier="micro"] #trafficOpen { padding: 0 10px; gap: 6px; }
+  html[data-tier="micro"] #trafficOpen .bar-label { display: none; }
 
   .bar-actions {
     display: flex; align-items: center; gap: 8px; flex: 0 0 auto;
@@ -587,8 +593,15 @@
     letter-spacing: .08em; text-transform: uppercase;
   }
   .btn:hover { border-color: var(--text-3); color: var(--text-1); }
-  .btn.primary { background: var(--signal); border-color: var(--signal); color: #031008; }
-  .btn.primary:hover { background: #2ef07c; border-color: #2ef07c; }
+  .btn.primary {
+    background: var(--surface-2); border-color: var(--signal); color: var(--signal);
+    font-weight: 700; box-shadow: inset 0 0 0 1px rgba(0, 224, 90, .16);
+  }
+  .btn.primary:hover {
+    background: rgba(0, 224, 90, .12); border-color: var(--signal); color: var(--text-1);
+  }
+  .btn.primary:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
   .btn.wide { width: 100%; }
   .actions { display: flex; justify-content: flex-end; gap: 8px; }
   .actions .btn { flex: 1 1 0; min-height: 48px; }
@@ -748,9 +761,16 @@
   .traffic-preview {
     flex-direction: column; gap: 16px; min-height: 0; padding: 16px;
     background: var(--surface-1); border: 1px solid var(--border);
-    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
-    scrollbar-color: var(--border-strong) transparent;
+    overflow: hidden;
   }
+  .preview-scroll {
+    flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 16px;
+    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent; margin: -2px; padding: 2px;
+  }
+  .preview-scroll > * { flex: none; }
+  .preview-scroll::-webkit-scrollbar { width: 8px; }
+  .preview-scroll::-webkit-scrollbar-thumb { background: var(--border-strong); }
   .preview-head {
     display: grid; gap: 4px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
   }
@@ -784,7 +804,7 @@
   }
   .preview-stat span.alert { color: var(--alert); }
   .preview-rose {
-    position: relative; flex: 0 0 auto; width: 180px; height: 180px; margin: auto;
+    position: relative; flex: 0 0 auto; width: 180px; height: 180px; margin: 0 auto;
     border: 1px solid var(--border); border-radius: 50%;
     background: radial-gradient(circle, rgba(0, 224, 90, .04), transparent 68%);
   }
@@ -988,10 +1008,12 @@
   [data-input="touch"] #cursorGroup { display: none; }
 
   [data-console="rail"] .traffic-row { padding: 0 8px; }
-  html[data-tier="tablet-land"] [data-console="rail"] .row-flight,
-  html[data-tier="tablet-land"] [data-console="rail"] .row-dist { font-size: 0.8125rem; line-height: 1.0625rem; }
-  html[data-tier="tablet-land"] [data-console="rail"] .row-type,
-  html[data-tier="tablet-land"] [data-console="rail"] .row-alt { font-size: 0.625rem; line-height: 0.8125rem; }
+  html[data-tier="tablet-land"][data-console="rail"] .row-icon { display: none; }
+  html[data-tier="tablet-land"][data-console="rail"] .row-type-sqk { display: none; }
+  html[data-tier="tablet-land"][data-console="rail"] .row-flight,
+  html[data-tier="tablet-land"][data-console="rail"] .row-dist { font-size: 0.8125rem; line-height: 1.0625rem; }
+  html[data-tier="tablet-land"][data-console="rail"] .row-type,
+  html[data-tier="tablet-land"][data-console="rail"] .row-alt { font-size: 0.625rem; line-height: 0.8125rem; }
 
   /* Phones without a console keep the nearest readout in the bar. */
   [data-console="none"][data-hud="bars"] .bar-actions { flex: 0 0 auto; }
@@ -1006,7 +1028,7 @@
   .dialog-credit { letter-spacing: .01em; }
 
   .dot.acquiring { background: transparent; border: 2px solid var(--text-3); box-shadow: none; }
-  html[data-tier="tablet-land"] { --rail-w: 8.125rem; }
+  html[data-tier="tablet-land"] { --rail-w: 10.625rem; }
   [data-dialog="float"] .settings-dialog .dialog-head { cursor: grab; touch-action: none; }
   [data-dialog="float"] .settings-dialog .dialog-head:active { cursor: grabbing; }
   .settings-dialog .dialog-head { user-select: none; }
@@ -1205,12 +1227,15 @@
       "head head"
       "nav body"
       "foot foot";
-    height: min(720px, calc(100dvh - 64px));
+    height: auto;
     max-height: calc(100dvh - 64px);
   }
   [data-dialog="sheet"][data-tier="laptop"] .settings-dialog { grid-template-columns: 220px minmax(0, 1fr); }
   [data-dialog="sheet"][data-tier="desktop"] .settings-dialog { grid-template-columns: 240px minmax(0, 1fr); }
-  [data-dialog="sheet"][data-tier="wide"] .settings-dialog { grid-template-columns: 260px minmax(0, 1fr); height: min(760px, calc(100dvh - 80px)); }
+  [data-dialog="sheet"][data-tier="wide"] .settings-dialog { grid-template-columns: 260px minmax(0, 1fr); }
+  [data-dialog="sheet"] .settings-dialog .dialog-foot .actions { justify-content: flex-end; }
+  [data-dialog="sheet"] .settings-dialog .dialog-foot .actions .btn { flex: 0 0 132px; min-width: 112px; }
+  [data-dialog="sheet"] .settings-dialog .dialog-foot .err { text-align: right; }
 
   [data-dialog="sheet"][data-tier="tablet-land"] .settings-dialog .dialog-head,
   [data-dialog="sheet"][data-tier="laptop"] .settings-dialog .dialog-head,
@@ -1363,6 +1388,15 @@
     [data-dialog="full"] .settings-dialog .dialog-credit { display: none; }
   }
 
+  @media (max-height: 820px) and (min-width: 1200px) {
+    .traffic-preview { gap: 10px; padding: 12px; }
+    .preview-scroll { gap: 10px; }
+    .preview-head { padding-bottom: 8px; }
+    .preview-airframe { padding-bottom: 8px; }
+    .preview-airframe .airframe-svg { width: 76px; height: 76px; }
+    .preview-grid { gap: 8px 12px; }
+    .preview-rose { width: 124px; height: 124px; }
+  }
   @media (max-height: 720px) and (min-width: 1200px) {
     .preview-rose { display: none; }
     .preview-meta { margin-top: auto; }
@@ -1372,8 +1406,10 @@
   html[data-card="dock"] { --card-w: 440px; }
   html[data-tier="tablet-land"] { --card-w: 400px; }
   html[data-tier="laptop"] { --card-w: 420px; }
-  html[data-tier="desktop"] { --card-w: 480px; }
-  html[data-tier="wide"] { --card-w: 560px; }
+  html[data-tier="desktop"] { --card-w: 540px; }
+  html[data-tier="wide"] { --card-w: 620px; }
+  html[data-tier="laptop"] { --rail-w: 200px; }
+  html[data-tier="wide"] { --rail-w: 400px; }
 
   .airframe-svg { color: var(--signal); overflow: visible; }
 
@@ -1583,6 +1619,10 @@
   }
   .ci-scroll::-webkit-scrollbar { width: 8px; height: 0; }
   .ci-scroll::-webkit-scrollbar-thumb { background: var(--border-strong); }
+  .ci-scroll.fade-bottom {
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 20px), transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 20px), transparent 100%);
+  }
 
   .ci-now {
     padding: 16px var(--ci-pad);
@@ -1698,8 +1738,8 @@
   .ci-chip[data-tone="alert"] { color: var(--alert); border-color: rgba(255, 122, 122, .45); }
 
   .ci-situation-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-  @container ci (min-width: 600px) {
-    .ci-situation-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  @container ci (min-width: 440px) {
+    .ci-situation-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); }
   }
   .ci-widget {
     display: flex; flex-direction: column; gap: 12px; min-width: 0;
@@ -1785,7 +1825,13 @@
     .ci-radar-meta { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; }
     .ci-radar-legend { justify-content: flex-start; }
   }
-  @container apt (max-width: 210px) {
+  @container rw (max-width: 250px) {
+    .ci-radar-stage { width: min(100%, 132px); }
+    .ci-radar-meta { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 10px; }
+    .ci-radar-side { align-items: center; }
+    .ci-radar-legend { justify-content: center; }
+  }
+  @container apt (max-width: 230px) {
     .ci-airport-main { flex-wrap: wrap; align-items: flex-start; gap: 6px; }
     .ci-airport-copy { flex: 1 1 100%; }
     .ci-runway {
@@ -2293,6 +2339,9 @@
   }
 
   /* 200% text */
+  [data-text="large"][data-hud="bars"] .title {
+    font-size: 0.6875rem; letter-spacing: .06em;
+  }
   [data-text="large"] .ci-head { align-items: flex-start; }
   [data-text="large"] .ci-af-engineering { grid-template-columns: 1fr; }
   [data-text="large"] .ci-af-operator { align-items: start; }
@@ -2304,7 +2353,10 @@
   [data-text="large"] .ci-vital-value { font-size: 1.75rem; line-height: 1.2; white-space: normal; overflow-wrap: anywhere; }
   [data-text="large"] .ci-vital-sub { white-space: normal; }
   [data-text="large"] .ci-secondary { gap: 6px 14px; }
-  [data-text="large"] .ci-tabs { display: flex; flex-wrap: wrap; overflow: visible; padding: 0 4px; }
+  [data-text="large"] .ci-tabs {
+    display: flex; flex-wrap: wrap; overflow: visible; padding: 0 4px;
+    order: -1; flex: 0 0 auto; position: sticky; top: 0;
+  }
   [data-text="large"] .ci-tab { flex: 1 1 auto; padding: 0 12px; min-height: 48px; }
   [data-text="large"] .ci-tab .ci { display: none; }
   [data-text="large"] .ci-radar-inner {
@@ -2328,8 +2380,8 @@
   [data-text="large"] .contact-foot { flex-wrap: wrap; }
   [data-text="large"] .contact-meta { flex: 1 1 100%; }
   [data-text="large"] .contact-tools { margin-left: auto; }
-  [data-text="large"] .ci-scroll { scrollbar-gutter: auto; }
-  [data-text="large"] .ci-scroll { display: block; }
+  [data-text="large"] .ci-scroll { scrollbar-gutter: auto; display: flex; flex-direction: column; }
+  [data-text="large"] .ci-now, [data-text="large"] .ci-panels { flex: 0 0 auto; width: 100%; }
   [data-text="large"] .ci-now {
     position: static; border-right: 0; border-bottom: 1px solid var(--border);
   }
@@ -2398,7 +2450,7 @@
 <div class="hud" id="hud">
   <header class="hud-top">
     <div class="brand-row">
-      <div class="title">AIRPLANE RADAR</div>
+      <h1 class="title">AIRPLANE RADAR</h1>
       <div class="status-line" id="statusLine">
         <span id="dot" class="dot"></span><span id="status">ACQUIRING</span>
       </div>
@@ -2432,7 +2484,7 @@
       <span class="meta-label">NEAREST</span>
       <span class="nearest-main"><span id="nearestMain">NO CONTACT</span><span id="nearestRest"></span></span>
     </button>
-    <div class="hud-credit">DATA <a href="https://opendata.adsb.fi" target="_blank" rel="noopener">ADSB.FI</a> &middot; <a href="https://opensky-network.org" target="_blank" rel="noopener">OPENSKY</a> &middot; <a href="https://www.adsbdb.com" target="_blank" rel="noopener">ADS-BDB</a> &middot; PLACE &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OPENSTREETMAP CONTRIBUTORS</a></div>
+    <div class="hud-credit">Data <a href="https://opendata.adsb.fi" target="_blank" rel="noopener">adsb.fi</a> &middot; <a href="https://opensky-network.org" target="_blank" rel="noopener">OpenSky</a> &middot; <a href="https://www.adsbdb.com" target="_blank" rel="noopener">adsbdb</a> &middot; Place &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
     <div class="bar-actions">
       <button class="bar-btn" id="trafficOpen" type="button" aria-haspopup="dialog" aria-controls="trafficDialog" aria-label="Open traffic list">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>
@@ -2855,7 +2907,7 @@
         </span>
       </label>
       <div class="preset-row" id="settingsRangePresets" role="group" aria-label="Range presets"></div>
-      <div class="hint">1 TO 150 NM. THE UNIT ALSO SETS SPEED, ALTITUDE, AND VERTICAL RATE.</div>
+      <div class="hint">1 to 150 NM. The unit also sets speed, altitude, and vertical rate.</div>
       <label class="field">SWEEP RPM
         <input id="rpmInput" type="number" inputmode="numeric" min="1" max="30" step="1" aria-describedby="settingsErr">
       </label>
@@ -2873,7 +2925,7 @@
           <option value="off">OFF</option>
         </select>
       </label>
-      <div class="hint">AUTO KEEPS THE NEAREST LABELS AND THE SELECTED AIRCRAFT.</div>
+      <div class="hint">Auto keeps the nearest labels and the selected aircraft.</div>
       <div class="hint" id="airportState" aria-live="polite" hidden></div>
     </section>
     <section class="group" id="locGroup" data-section="station" aria-label="Station settings">
@@ -2892,18 +2944,18 @@
       </div>
       <button class="btn wide" id="geoBtn" type="button">USE MY LOCATION</button>
       <div class="hint" id="geoMsg"></div>
-      <div class="hint">DECIMAL DEGREES. PRESS APPLY TO MOVE THE STATION.</div>
+      <div class="hint">Decimal degrees. Press Apply to move the station.</div>
     </section>
     <section class="group" id="advGroup" data-section="advanced" aria-label="Advanced settings">
       <label class="field narrow">POLL SECONDS
         <input id="pollInput" type="number" inputmode="numeric" min="5" max="60" step="1" aria-describedby="settingsErr">
       </label>
-      <div class="hint">SLOWER POLLING REDUCES UPSTREAM LOAD. HISTORY REQUESTS ARE CACHED.</div>
+      <div class="hint">Slower polling reduces upstream load. History requests are cached.</div>
       <div class="source-grid" aria-label="Data sources">
         <span>ADSB.FI</span><span>OPENSKY</span><span>OURAIRPORTS</span><span>OPENSTREETMAP</span><span>ADS-BDB</span>
       </div>
-      <div class="hint">ALL SOURCES ARE FREE AND KEYLESS.</div>
-      <div class="hint">AIRLINE DATA &copy; OPENFLIGHTS (ODbL) &middot; TYPE DATA FAA ACD.</div>
+      <div class="hint">All sources are free and keyless.</div>
+      <div class="hint">Airline data &copy; OpenFlights (ODbL) &middot; Type data FAA ACD.</div>
     </section>
     <section class="group" id="cursorGroup" data-section="cursor" aria-label="Cursor settings">
       <div class="check-grid check-grid-three">
@@ -2911,7 +2963,7 @@
         <label class="check"><input type="checkbox" id="showBearing"><span class="ui-check" aria-hidden="true"></span>BEARING</label>
         <label class="check"><input type="checkbox" id="showDistance"><span class="ui-check" aria-hidden="true"></span>DISTANCE</label>
       </div>
-      <div class="hint">HOVER THE SCOPE TO SHOW THE SELECTED READOUTS.</div>
+      <div class="hint">Hover the scope to show the selected readouts.</div>
     </section>
     <aside class="settings-aside" id="settingsAside" aria-label="Live scope summary">
       <div class="settings-mini" aria-hidden="true">
@@ -2933,9 +2985,9 @@
         <div><span class="meta-label">TRACKS</span><span id="asideTracks">0</span></div>
         <div><span class="meta-label">STATUS</span><span id="asideStatus">LIVE</span></div>
       </div>
-      <p class="hint">THE MINI SCOPE ECHOES RANGE, SWEEP, AND LIVE TRACK COUNT.</p>
+      <p class="hint">The mini scope echoes range, sweep, and live track count.</p>
     </aside>
-    <div class="dialog-credit">DATA <a href="https://opendata.adsb.fi" target="_blank" rel="noopener">ADSB.FI</a> &middot; <a href="https://opensky-network.org" target="_blank" rel="noopener">OPENSKY</a> &middot; <a href="https://www.adsbdb.com" target="_blank" rel="noopener">ADS-BDB</a> &middot; PLACE &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OPENSTREETMAP CONTRIBUTORS</a></div>
+    <div class="dialog-credit">Data <a href="https://opendata.adsb.fi" target="_blank" rel="noopener">adsb.fi</a> &middot; <a href="https://opensky-network.org" target="_blank" rel="noopener">OpenSky</a> &middot; <a href="https://www.adsbdb.com" target="_blank" rel="noopener">adsbdb</a> &middot; Place &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
   </div>
   <div class="dialog-foot">
     <div class="err" id="settingsErr" role="alert"></div>
@@ -2964,7 +3016,7 @@
       <button class="range-step" id="rangePlus" type="button" aria-label="Increase range">+</button>
     </div>
     <div class="range-presets" id="rangePresets" role="group" aria-label="Range presets"></div>
-    <p class="range-hint">PINCH THE SCOPE TO CHANGE RANGE.</p>
+    <p class="range-hint">Pinch the scope to change range.</p>
   </div>
   <div class="dialog-foot">
     <div class="actions"><button class="btn primary" id="rangeDone" type="button">DONE</button></div>
@@ -3007,34 +3059,36 @@
       <button class="btn" id="trafficClearFilters" type="button" hidden>CLEAR FILTERS</button>
     </div>
     <aside class="traffic-preview" id="trafficPreview" aria-label="Aircraft preview">
-      <div class="preview-head">
-        <div class="preview-flight" id="previewFlight">NO AIRCRAFT</div>
-        <div class="preview-type" id="previewType">FOCUS OR POINT AT A ROW</div>
-      </div>
-      <div class="preview-airframe">
-        <div class="preview-airframe-copy">
-          <span class="meta-label">AIRFRAME</span>
-          <span class="preview-class" id="previewClass">--</span>
+      <div class="preview-scroll">
+        <div class="preview-head">
+          <div class="preview-flight" id="previewFlight">NO AIRCRAFT</div>
+          <div class="preview-type" id="previewType">FOCUS OR POINT AT A ROW</div>
         </div>
-        <svg class="airframe-svg" id="previewShape" viewBox="0 0 128 128" aria-hidden="true"></svg>
+        <div class="preview-airframe">
+          <div class="preview-airframe-copy">
+            <span class="meta-label">AIRFRAME</span>
+            <span class="preview-class" id="previewClass">--</span>
+          </div>
+          <svg class="airframe-svg" id="previewShape" viewBox="0 0 128 128" aria-hidden="true"></svg>
+        </div>
+        <div class="preview-grid">
+          <div class="preview-stat"><span class="meta-label">DIST</span><span id="previewDist">--</span></div>
+          <div class="preview-stat"><span class="meta-label">ALT</span><span id="previewAlt">--</span></div>
+          <div class="preview-stat"><span class="meta-label">GS</span><span id="previewGs">--</span></div>
+          <div class="preview-stat"><span class="meta-label">VS</span><span id="previewVs">--</span></div>
+          <div class="preview-stat"><span class="meta-label">BRG</span><span id="previewBrg">--</span></div>
+          <div class="preview-stat"><span class="meta-label">SQK</span><span id="previewSqk">--</span></div>
+        </div>
+        <div class="preview-rose" aria-hidden="true">
+          <span class="rose-letter rose-n">N</span>
+          <span class="rose-letter rose-e">E</span>
+          <span class="rose-letter rose-s">S</span>
+          <span class="rose-letter rose-w">W</span>
+          <span class="rose-needle" id="previewNeedle"></span>
+          <span class="rose-hub"></span>
+        </div>
+        <div class="preview-meta" id="previewMeta"></div>
       </div>
-      <div class="preview-grid">
-        <div class="preview-stat"><span class="meta-label">DIST</span><span id="previewDist">--</span></div>
-        <div class="preview-stat"><span class="meta-label">ALT</span><span id="previewAlt">--</span></div>
-        <div class="preview-stat"><span class="meta-label">GS</span><span id="previewGs">--</span></div>
-        <div class="preview-stat"><span class="meta-label">VS</span><span id="previewVs">--</span></div>
-        <div class="preview-stat"><span class="meta-label">BRG</span><span id="previewBrg">--</span></div>
-        <div class="preview-stat"><span class="meta-label">SQK</span><span id="previewSqk">--</span></div>
-      </div>
-      <div class="preview-rose" aria-hidden="true">
-        <span class="rose-letter rose-n">N</span>
-        <span class="rose-letter rose-e">E</span>
-        <span class="rose-letter rose-s">S</span>
-        <span class="rose-letter rose-w">W</span>
-        <span class="rose-needle" id="previewNeedle"></span>
-        <span class="rose-hub"></span>
-      </div>
-      <div class="preview-meta" id="previewMeta"></div>
       <button class="btn primary" id="previewSelect" type="button" disabled>SELECT AIRCRAFT</button>
     </aside>
   </div>
@@ -3520,7 +3574,7 @@
     micro: {
       bars: true, console: "none", dialog: "full", rings: 3, spokes: 30, labels: "min",
       airports: false, airportLabels: false, airportLimit: 0,
-      icon: 0.95, labelPx: 12, ringPx: 10, airportPx: 10,
+      icon: 0.70, labelPx: 11, ringPx: 10, airportPx: 10,
     },
     tiny: {
       bars: true, console: "bottom", dialog: "full", rings: 3, spokes: 30, labels: "min",
@@ -3558,7 +3612,7 @@
       icon: 1.08, labelPx: 14, ringPx: 12, airportPx: 11,
     },
     laptop: {
-      bars: false, pad: 26, console: "none", dialog: "sheet", rings: 5, spokes: 10, labels: "all", labelLimit: 12,
+      bars: false, pad: 26, console: "rail", consoleCount: 8, dialog: "sheet", rings: 5, spokes: 10, labels: "all", labelLimit: 12,
       airports: true, airportLabels: true, airportLimit: 24, airportLabelLimit: 8,
       icon: 1.15, labelPx: 14, ringPx: 12, airportPx: 11,
     },
@@ -3568,7 +3622,7 @@
       icon: 1.15, labelPx: 15, ringPx: 12, airportPx: 12,
     },
     wide: {
-      bars: false, pad: 26, console: "rail", consoleCount: 12, dialog: "sheet", rings: 5, spokes: 10, labels: "all", labelLimit: 16,
+      bars: false, pad: 26, console: "rail", consoleCount: 14, dialog: "sheet", rings: 5, spokes: 10, labels: "all", labelLimit: 16,
       airports: true, airportLabels: true, airportLimit: 24, airportLabelLimit: 12,
       icon: 1.25, labelPx: 16, ringPx: 13, airportPx: 13,
     },
@@ -3635,6 +3689,14 @@
     renderTraffic();
   }
 
+  function readCssPx(name, fallback) {
+    const rootStyle = getComputedStyle(document.documentElement);
+    const raw = rootStyle.getPropertyValue(name).trim();
+    const value = parseFloat(raw);
+    if (!Number.isFinite(value)) return fallback;
+    return raw.endsWith("rem") ? value * (parseFloat(rootStyle.fontSize) || 16) : value;
+  }
+
   function measure() {
     const rootPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     document.documentElement.dataset.text = rootPx >= 20 ? "large" : "normal";
@@ -3659,6 +3721,7 @@
     document.documentElement.style.setProperty("--header-height", `${Math.round(topRect.height)}px`);
     document.documentElement.style.setProperty("--bar-height", `${Math.round(botRect.height)}px`);
 
+    const railReserved = tierCfg.console === "rail";
     if (tierCfg.bars) {
       const top = topRect.bottom + 6;
       const bottom = botRect.top - 6;
@@ -3668,6 +3731,18 @@
       const cy = (top + bottom) / 2;
       const R = Math.max(30, Math.min((right - left) / 2, (bottom - top) / 2) - 2);
       view = { cx, cy, R, top, bottom, left, right };
+    } else if (railReserved &&
+        w - readCssPx("--rail-w", 190) - readCssPx("--edge", 14) - 14 >= 280) {
+      // Center the scope inside the area left of the traffic rail, not behind it.
+      const railW = readCssPx("--rail-w", 190);
+      const edge = readCssPx("--edge", 14);
+      const left = 6;
+      const right = w - railW - edge - 8;
+      const pad = tierCfg.pad || 26;
+      const cx = (left + right) / 2;
+      const cy = h / 2;
+      const R = Math.max(40, Math.min((right - left) / 2, h / 2) - pad);
+      view = { cx, cy, R, top: 0, bottom: h, left, right };
     } else {
       const cx = w / 2;
       const cy = h / 2;
@@ -3675,6 +3750,34 @@
       view = { cx, cy, R, top: 0, bottom: h, left: 0, right: w };
     }
     updateConsoleLayout();
+    if (consoleMode === "bottom" && consoleRows > 0) {
+      // Keep the scope centered in the band above the bottom console.
+      const rowH = readCssPx("--row-h", 44);
+      const consoleH = consoleRows * rowH + 2;
+      const consoleGap = tierCfg.bars ? 8 : 8;
+      const consoleBottom = tierCfg.bars ? botRect.height + 8 : 8;
+      const consoleTop = h - consoleBottom - consoleH;
+      const limit = Math.max(60, consoleTop - (tierCfg.bars ? 10 : 6));
+      if (tierCfg.bars) {
+        const top = topRect.bottom + 6;
+        const bottom = Math.max(top + 60, limit);
+        const left = 6;
+        const right = w - 6;
+        const cx = (left + right) / 2;
+        const cy = (top + bottom) / 2;
+        const R = Math.max(30, Math.min((right - left) / 2, (bottom - top) / 2) - 2);
+        view = { cx, cy, R, top, bottom, left, right };
+      } else {
+        const left = 6;
+        const right = w - 6;
+        const top = 6;
+        const cx = (left + right) / 2;
+        const cy = (top + limit) / 2;
+        const pad = tierCfg.pad || 26;
+        const R = Math.max(40, Math.min(w / 2 - pad, (limit - top) / 2) - 2);
+        view = { cx, cy, R, top: 0, bottom: h, left: 0, right: w };
+      }
+    }
     updateHudZones();
     positionDialogs();
   }
@@ -4060,8 +4163,8 @@
       c.seenAt = now;
       c.ground = ground;
       c.flight = (ac.flight || "").trim() || hex.toUpperCase();
-      c.alt = typeof ac.alt_baro === "number" ? ac.alt_baro : null;
-      c.altGeom = numOrNull(ac.alt_geom);
+      c.alt = typeof ac.alt_baro === "number" ? Math.max(0, ac.alt_baro) : null;
+      c.altGeom = (() => { const g = numOrNull(ac.alt_geom); return g == null ? null : Math.max(0, g); })();
       c.navAlt = numOrNull(ac.nav_altitude_mcp);
       c.navHeading = numOrNull(ac.nav_heading);
       c.navQnh = numOrNull(ac.nav_qnh);
@@ -4148,17 +4251,22 @@
     cargo: ["FDX", "UPS", "GTI", "CLX", "BOX", "ABX", "ATN", "CKS", "GSS", "PAC", "NCA", "CKK", "CAO", "CSS"],
     military: ["RCH", "PAT", "SAM", "EVAC", "JAKE", "SPAR", "CONVOY", "TITAN"],
   };
-  (function loadOperatorLogos() {
+  let operatorLogosState = "idle";
+  function loadOperatorLogos() {
+    if (operatorLogosState !== "idle" || window.RADAR_OPERATOR_LOGOS) return;
+    operatorLogosState = "loading";
     const script = document.createElement("script");
     script.src = "operator-logos.js";
     script.async = true;
     script.onload = () => {
+      operatorLogosState = "ready";
       brandKey = "";
       const contact = selected ? contacts.get(selected) : null;
       if (contact) renderContactCard(contact);
     };
+    script.onerror = () => { operatorLogosState = "idle"; };
     document.head.appendChild(script);
-  })();
+  }
   const ENGINE_KIND = { J: "JET", T: "TURBOPROP", P: "PISTON", E: "ELECTRIC" };
   const ENGINE_ICONS = window.RADAR_ENGINE_ICONS || {};
 
@@ -4641,7 +4749,7 @@
         else if (c.history === "none") msg = "NO TRACK HISTORY";
         else msg = "BUILDING PROFILE \u00b7 NEED 2+ SAMPLES";
       } else {
-        msg = "KEEP AIRCRAFT SELECTED TO COLLECT LOCAL SAMPLES";
+        msg = "Keep aircraft selected to collect local samples.";
       }
       setText(el.selChartEmpty, msg);
       el.selChartEmpty.hidden = false;
@@ -4872,7 +4980,10 @@
       if (phase.id === "climb" || phase.id === "descend") {
         const verb = phase.id === "climb" ? "Climbing" : "Descending";
         const vs = c.vs != null && Math.abs(c.vs) >= 100 ? ` at ${fmtInt(Math.abs(c.vs) * s.vs)} ${s.vsLabel}` : "";
-        const target = c.navAlt != null && c.alt != null && Math.abs(c.navAlt - c.alt) > 300 ? ` toward ${fmtAlt(c.navAlt)}` : "";
+        const targetAbove = c.navAlt != null && c.alt != null && c.navAlt - c.alt > 300;
+        const targetBelow = c.navAlt != null && c.alt != null && c.alt - c.navAlt > 300;
+        const target = (phase.id === "climb" && targetAbove) || (phase.id === "descend" && targetBelow)
+          ? ` toward ${fmtAlt(c.navAlt)}` : "";
         parts.push(`${verb}${vs}${target}`);
       } else if (phase.id === "approach") {
         const rwy = apt && apt.runway && apt.runway.aligned ? ` runway ${runwayEndId(apt.runway)}` : "";
@@ -5348,6 +5459,7 @@
   }
 
   function renderBrand(c, operator) {
+    loadOperatorLogos();
     const loaded = Boolean(window.RADAR_OPERATOR_LOGOS);
     const privateContact = isPrivateContact(c, operator);
     const code = privateContact ? "" : operatorLogoCodeFor(c);
@@ -5450,6 +5562,13 @@
     signal: ["tabSignal", "panelSignal"],
   };
 
+  function updateCardScrollFade() {
+    const sc = el.ciScroll;
+    if (!sc) return;
+    const more = sc.scrollHeight - sc.scrollTop - sc.clientHeight > 4;
+    sc.classList.toggle("fade-bottom", more);
+  }
+
   function showCardTab(name, opts = {}) {
     if (!CARD_TABS[name]) name = "overview";
     const from = cardTab;
@@ -5473,8 +5592,18 @@
     }
     if (window.RADAR_AIRFRAME_3D) window.RADAR_AIRFRAME_3D.setActive(name === "airframe");
     if (from !== name) {
-      if (el.ciScroll) el.ciScroll.scrollTop = 0;
       const panel = el[CARD_TABS[name][1]];
+      if (el.ciScroll) {
+        if (document.documentElement.dataset.text === "large" && panel && !panel.hidden) {
+          const scRect = el.ciScroll.getBoundingClientRect();
+          const panelRect = panel.getBoundingClientRect();
+          const tabH = el.cardTabs ? el.cardTabs.getBoundingClientRect().height : 0;
+          el.ciScroll.scrollTop = Math.max(0, el.ciScroll.scrollTop + panelRect.top - scRect.top - tabH);
+        } else {
+          el.ciScroll.scrollTop = 0;
+        }
+      }
+      requestAnimationFrame(updateCardScrollFade);
       if (!reducedMotion && panel && panel.animate) {
         panel.animate([
           { opacity: 0.75, translate: "0 4px" },
@@ -6066,6 +6195,7 @@
     const ok = await copyText(location.href);
     showCardToast(ok ? "COPIED LINK" : "COPY FAILED", ok ? "ok" : "error");
   });
+  if (el.ciScroll) el.ciScroll.addEventListener("scroll", updateCardScrollFade, { passive: true });
 
   let consoleSig = "";
   let sheetSig = "";
@@ -6126,6 +6256,7 @@
         animateCardIn(el.contactCard);
         syncScrim();
       }
+      requestAnimationFrame(updateCardScrollFade);
     } else {
       const cardWasOpen = !el.contactCard.hidden;
       el.contactCard.hidden = true;
@@ -6180,8 +6311,9 @@
     }
 
     const near = list[0] || null;
-    setText(el.nearestMain, near ? `${compass(near.bearing)} ${fmtDist(near.distNm)}` : "NO CONTACT");
-    setText(el.nearestRest, near ? `\u00a0\u00b7 ${near.flight} \u00b7 ${altText(near)}` : "");
+    const compactNearest = tier === "micro";
+    setText(el.nearestMain, near ? (compactNearest ? near.flight : `${compass(near.bearing)} ${fmtDist(near.distNm)}`) : "NO CONTACT");
+    setText(el.nearestRest, near ? (compactNearest ? `\u00b7 ${compass(near.bearing)} ${fmtDist(near.distNm)}` : `\u00a0\u00b7 ${near.flight} \u00b7 ${altText(near)}`) : "");
     el.nearestOpen.disabled = !near;
 
     const summaryKey = `${list.length}|${near ? near.hex : ""}`;
@@ -6729,7 +6861,10 @@
       wanted = sortedLabels;
     } else {
       wanted = sortedLabels.filter(({ c }, i) =>
-        c.hex === selected || (tierCfg.labels === "min" ? c === nearest : i < labelBudget)
+        c.hex === selected ||
+        (tierCfg.labels === "min"
+          ? (tier !== "micro" && c === nearest)
+          : i < labelBudget)
       );
     }
     wanted.sort((a, b) => {

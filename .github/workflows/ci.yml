@@ -16,8 +16,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Compile server
         run: python -m py_compile serve.py
+      - name: Python tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Node tests
+        run: node --test tests/card-metrics.test.cjs tests/airframe-models.test.cjs tests/ui-contract.test.cjs
+      - name: Icon contract
+        run: node tools/check-icons.cjs
       - name: Smoke test
         run: |
           python serve.py &

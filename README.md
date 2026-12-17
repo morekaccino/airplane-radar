@@ -45,8 +45,9 @@ http://127.0.0.1:8000/?lat=40.64130&lon=-73.77810&hex=abb007&r=25
 - Draws aircraft in range, with a fading sweep trail and labels.
 - Select a track from the scope, the nearest-contact console, or the full traffic list.
 - Search traffic by flight, type, registration, or hex. Filter by air or ground and by altitude band.
-- Laptops and desktops get a wide traffic table with a live preview pane and bearing rose.
-- Selected aircraft open an adaptive inspector: identity and state, a plain-language situation sentence, three primary readouts, relative radar, nearest airport, altitude profile, callsign route, and `OVERVIEW`, `AIRFRAME`, and `SIGNAL` tabs.
+- Laptops and desktops get a wide traffic table with a live preview pane, bearing rose, and a compact primary action at every dialog height.
+- The main screen keeps a right traffic rail from tablet landscape upward: 3 rows on landscape, 8 on laptops, 10 on desktop, and 14 on wide screens. The scope centers in the space beside the rail.
+- Selected aircraft open an adaptive inspector: identity and state, a plain-language situation sentence, three primary readouts, relative radar and nearest airport side by side on roomy cards, altitude profile, callsign route, and `OVERVIEW`, `AIRFRAME`, and `SIGNAL` tabs. Tabs wrap and pin to the top of the scroll region at 200% text.
 - 131 original airframe plates resolve from type, category, and model text: 32 class planforms and 99 measured type planforms. The scope, rows, preview, and inspector use the same vector paths. Bodies use an opaque gradient, propellers use a clean spinner cone, and only structural detail appears at larger sizes.
 - The inspector `AIRFRAME` tab replaces the plate with a rotating 3D model from a local open-license library: 116 models and 275 ICAO type codes covering Airbus, Boeing, Cirrus, Cessna (including dedicated 150 and 152 models), regional, business, helicopter, military, and Russian aircraft. Models render as a green wireframe mesh over the transparent stage grid; the SVG plate remains the fallback. Models load on demand from `models/` and never call an external service.
 - Static airline, type, and registration data ships with the app. No extra API, key, or request for those tables.
@@ -77,7 +78,7 @@ serve.py (standard library)
         +-- Nominatim        place name
 ```
 
-The server exists because the data sources do not allow direct browser calls. It also keeps upstream rate limits and CORS out of the front end.
+The server exists because the data sources do not allow direct browser calls. It also keeps upstream rate limits and CORS out of the front end. Static requests are limited to an explicit allowlist of front-end assets, directory listings are disabled, and every response carries security headers, gzip compression for text assets, and ETag revalidation.
 
 ## Screen sizes
 
@@ -91,18 +92,18 @@ The interface has ten width classes plus a landscape variant. Each class sets it
 | `phone` | 375–429 px | bars, four rings, three-row traffic console, clock shown |
 | `large` | 430–599 px | bars, four rings, three-row traffic console, roomiest phone spacing |
 | `tablet` | 600–899 px | top corners, bottom traffic console, five rings, airport codes |
-| `tablet-land` | 900–1199 px | right traffic rail, five rings |
-| `laptop` | 1200–1599 px | four corners, wide traffic table, sidebar settings |
-| `desktop` | 1600–2199 px | four corners, wider table and preview, right traffic rail, sidebar settings |
-| `wide` | 2200 px and up | four corners, widest table and settings, larger type and icons |
+| `tablet-land` | 900–1199 px | four corners, right rail 3 rows, five rings, sidebar settings |
+| `laptop` | 1200–1599 px | four corners, right rail 8 rows, wide traffic table, sidebar settings |
+| `desktop` | 1600–2199 px | four corners, right rail 10 rows, wider table and preview, sidebar settings |
+| `wide` | 2200 px and up | four corners, right rail 14 rows, widest table and settings, larger type and icons |
 
 A landscape phone (height 500 px or less) uses `phone-land`: the HUD moves into two side rails, the scope takes the full height, the traffic console sits in the right rail, and settings use horizontal section tabs with a two-column form.
 
 On touch screens, primary controls are at least 44 px tall. A tap selects a contact within 40 px. The nearest-contact console and the full traffic list give every aircraft a DOM row, keyboard access, and a reliable tap target. Row order freezes while a row has focus, and the focused row pauses its own live values. Phone labels are limited to the nearest and selected tracks. Hover cursor data is hidden. Settings open full screen on phones, as a compact sheet with horizontal section tabs on tablets, and with a left section sidebar on laptops and desktops. Full-screen settings include a section jump bar; the RANGE sheet is compact at every size.
 
-The large-screen settings pane includes a live mini scope with range, sweep, track count, and status. The selected-aircraft card is a flight strip: a three-column status rail, three large readouts, a secondary telemetry line, a one-line callsign route, and three animated drawers for altitude, airframe, and data. The refresh button sits beside the close button, polls the feed immediately, and restarts the countdown.
+The large-screen settings pane includes a live mini scope with range, sweep, track count, and status; the dialog fits its content and keeps Cancel and Apply right-aligned and compact. The selected-aircraft card is a tabbed inspector: header identity and state, a plain-language situation sentence, three large readouts, a secondary telemetry line, then `OVERVIEW`, `AIRFRAME`, and `SIGNAL`. On docked and tablet cards the relative radar and nearest airport sit side by side. The refresh button sits beside the close button, polls the feed immediately, and restarts the countdown. Primary actions use an outlined signal treatment instead of a solid green fill.
 
-Text and line height use rem units, so the HUD and dialogs respond to the browser text size. At 200% text, the contact card widens where space allows, the status rail stacks, vitals stay in three columns, drawer summaries hide, and details and data use one column. The meta row wraps, and the phone and tablet side rails drop out when the remaining gutter cannot hold them. Dialogs scroll rather than clip. `prefers-reduced-motion` stops sweep, path, and drawer animation.
+Text and line height use rem units, so the HUD and dialogs respond to the browser text size. At 200% text, the contact card widens where space allows, tabs move to the top of the scroll region and wrap, vitals stack, radar and data grids become one column, and the meta row wraps. Dialogs scroll rather than clip, and the scroll edge fades when more content is below. `prefers-reduced-motion` stops sweep, path, and panel animation.
 
 The chrome uses a green-tinted neutral palette. Saturated green marks only live state, selection, and interaction; the scope keeps the full CRT treatment. The nearest card, traffic console, and error states use text and shape, not color alone.
 
@@ -137,7 +138,7 @@ Airline names are derived from [OpenFlights airlines.dat](https://openflights.or
 
 Country flags come from [Twemoji](https://github.com/twitter/twemoji) under CC-BY 4.0. They ship in `flags.js` and render in a two-tone green filter, so no flag request is made per aircraft.
 
-Airline icons come from [AirlineIcons](https://github.com/jack-jw/AirlineIcons). Additional airline marks come from [static-airlines](https://github.com/milzer-tech/static-airlines) and the [airline-logos dataset](https://github.com/sexym0nk3y/airline-logos) for Iran Air. They ship in `operator-logos.js`, which loads asynchronously and tints every mark to the app's green palette. Carriers with no square mark use a three-letter monogram. Airline names and marks remain trademarks of their owners and are used for identification only. The icon sources state no license; treat the marks as trademarks and get permission before commercial redistribution.
+Airline icons come from [AirlineIcons](https://github.com/jack-jw/AirlineIcons). Additional airline marks come from [static-airlines](https://github.com/milzer-tech/static-airlines) and the [airline-logos dataset](https://github.com/sexym0nk3y/airline-logos) for Iran Air. They ship in `operator-logos.js`, which loads on the first aircraft selection and tints every mark to the app's green palette. Carriers with no square mark use a three-letter monogram. Airline names and marks remain trademarks of their owners and are used for identification only. The icon sources state no license; treat the marks as trademarks and get permission before commercial redistribution.
 
 Airframe plates, engine glyphs, and the 40-symbol card sprite are original work for this project. The card sprite uses a 24 grid, 1.8 px stroke, and `currentColor`; it replaces the earlier Tabler and Lucide imports. Details, optical tiers, and research notes are in [`docs/ICONS.md`](docs/ICONS.md) and [`docs/AIRFRAMES.md`](docs/AIRFRAMES.md).
 

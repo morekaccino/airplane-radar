@@ -5,6 +5,7 @@ Run:  python serve.py
 Then: http://127.0.0.1:8000
 """
 import csv
+import gzip
 import http.server
 import io
 import json
@@ -49,6 +50,64 @@ ROUTE_NEG_TTL = 600.0
 ROUTE_LOCK = threading.Lock()
 ROUTE_CACHE = {}
 CALLSIGN_RE = re.compile(r"^[A-Z0-9]{2,8}$")
+
+STATIC_FILES = frozenset({
+    "index.html", "data.js", "flags.js", "operator-logos.js",
+    "aircraft-icons.js", "card-metrics.js", "card-icons.js",
+    "engine-icons.js", "airframe-models.js", "airframe-3d.js",
+    "tz.js", "favicon.svg",
+})
+STATIC_DIRS = frozenset({"icons", "vendor", "models"})
+STATIC_TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".txt": "text/plain; charset=utf-8",
+    ".md": "text/markdown; charset=utf-8",
+    ".glb": "model/gltf-binary",
+    ".gltf": "model/gltf+json",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+}
+COMPRESSIBLE_SUFFIXES = frozenset({".html", ".js", ".json", ".svg", ".txt", ".md"})
+CONTENT_SECURITY_POLICY = (
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data: blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; "
+    "font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+)
+
+
+def static_relative_path(raw_path):
+    """Return a whitelisted relative path, or None for anything private or unexpected."""
+    path_only = urllib.parse.urlsplit(raw_path).path
+    try:
+        decoded = urllib.parse.unquote(path_only)
+    except (UnicodeDecodeError, ValueError):
+        return None
+    if "\x00" in decoded or "\\" in decoded:
+        return None
+    rel = decoded.lstrip("/")
+    if rel in ("", "index.html"):
+        return "index.html"
+    if not rel or rel.endswith("/"):
+        return None
+    parts = rel.split("/")
+    if any(not part or part in (".", "..") or part.startswith(".") for part in parts):
+        return None
+    if len(parts) == 1:
+        return rel if rel in STATIC_FILES else None
+    return rel if parts[0] in STATIC_DIRS else None
+
+
+def static_file(raw_path):
+    rel = static_relative_path(raw_path)
+    if rel is None:
+        return None
+    target = (ROOT / rel).resolve()
+    if target == ROOT or ROOT not in target.parents or not target.is_file():
+        return None
+    return target
 
 
 def int_field(value):
@@ -325,7 +384,47 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.airports()
         if self.path.startswith("/place"):
             return self.place()
-        return super().do_GET()
+        return self.serve_static(False)
+
+    def do_HEAD(self):
+        if self.path == "/health":
+            return self.reply(200, b"", cache_control="no-store", head_only=True)
+        return self.serve_static(True)
+
+    def serve_static(self, head_only=False):
+        target = static_file(self.path)
+        if target is None:
+            return self.reply(404, b'{"ok":false,"error":"not found"}')
+        stat = target.stat()
+        suffix = target.suffix.lower()
+        etag = f'W/"{stat.st_mtime_ns:x}-{stat.st_size:x}"'
+        inm = self.headers.get("If-None-Match", "")
+        if inm and any(tag.strip() in (etag, "*") for tag in inm.split(",")):
+            self.send_response(304)
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("ETag", etag)
+            self._cache_control_sent = True
+            self.end_headers()
+            return
+        data = target.read_bytes()
+        compressible = suffix in COMPRESSIBLE_SUFFIXES and len(data) > 1024
+        accept = (self.headers.get("Accept-Encoding") or "").lower()
+        use_gzip = compressible and "gzip" in accept
+        body = gzip.compress(data, compresslevel=6) if use_gzip else data
+        self.send_response(200)
+        self.send_header("Content-Type", STATIC_TYPES.get(suffix, "application/octet-stream"))
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Last-Modified", self.date_time_string(int(stat.st_mtime)))
+        self.send_header("ETag", etag)
+        self.send_header("Cache-Control", "no-cache")
+        if compressible:
+            self.send_header("Vary", "Accept-Encoding")
+        if use_gzip:
+            self.send_header("Content-Encoding", "gzip")
+        self._cache_control_sent = True
+        self.end_headers()
+        if not head_only:
+            self.wfile.write(body)
 
     def airports(self):
         query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
@@ -453,17 +552,25 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def end_headers(self):
         if not getattr(self, "_cache_control_sent", False):
             self.send_header("Cache-Control", "no-cache")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Permissions-Policy", "camera=(), microphone=(), payment=(), usb=()")
+        self.send_header("Content-Security-Policy", CONTENT_SECURITY_POLICY)
         super().end_headers()
 
-    def reply(self, status, body, headers=None, cache_control="no-store"):
+    def reply(self, status, body, headers=None, cache_control="no-store", content_type="application/json", head_only=False):
         self.send_response(status)
-        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Type", content_type)
         self.send_header("Cache-Control", cache_control)
         self._cache_control_sent = True
         for name, value in (headers or {}).items():
             self.send_header(name, value)
+        if not head_only:
+            self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        if not head_only:
+            self.wfile.write(body)
 
     def log_message(self, fmt, *args):
         try:

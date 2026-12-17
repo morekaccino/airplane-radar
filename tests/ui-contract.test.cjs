@@ -86,3 +86,73 @@ test("200% text keeps footer metadata and wide tool labels", () => {
   assert.doesNotMatch(html, /\[data-text="large"\] \.tool-label\s*\{\s*display:\s*none/);
   assert.match(html, /\[data-text="large"\] \.contact-foot\s*\{\s*flex-wrap:\s*wrap/);
 });
+
+test("200% text tabs pin before the scroll body and wrap", () => {
+  assert.match(html, /\[data-text="large"\] \.ci-tabs\s*\{[^}]*order:\s*-1/);
+  assert.match(html, /\[data-text="large"\] \.ci-tabs\s*\{[^}]*flex-wrap:\s*wrap/);
+  assert.match(html, /\[data-text="large"\] \.ci-scroll\s*\{[^}]*display:\s*flex/);
+  assert.match(html, /dataset\.text === "large"[\s\S]{0,300}el\.ciScroll\.scrollTop = Math\.max/);
+});
+
+test("primary actions use an outlined signal treatment", () => {
+  const start = html.indexOf(".btn.primary {");
+  const end = html.indexOf("}", start);
+  const rule = html.slice(start, end);
+  assert.match(rule, /background:\s*var\(--surface-2\)/);
+  assert.match(rule, /border-color:\s*var\(--signal\)/);
+  assert.doesNotMatch(rule, /background:\s*var\(--signal\)/);
+});
+
+test("micro keeps labels and nearest flight identity", () => {
+  assert.doesNotMatch(html, /html\[data-tier="micro"\] \.meta-label\s*\{\s*display:\s*none/);
+  assert.match(html, /const compactNearest = tier === "micro"/);
+  assert.match(html, /tier !== "micro" && c === nearest/);
+});
+
+test("situation sentence only names a target in the direction of travel", () => {
+  const start = html.indexOf("function buildSituationSentence");
+  const end = html.indexOf("function basePlaceName", start);
+  const body = html.slice(start, end);
+  assert.match(body, /phase\.id === "climb" && targetAbove/);
+  assert.match(body, /phase\.id === "descend" && targetBelow/);
+  assert.match(html, /Math\.max\(0, ac\.alt_baro\)/);
+});
+
+test("large-screen rails include laptop, tablet-land, and the scope rail reserve", () => {
+  assert.match(html, /console: "rail", consoleCount: 8/);
+  assert.match(html, /consoleCount: 14/);
+  assert.match(html, /railReserved/);
+  assert.match(html, /html\[data-tier="laptop"\] \{ --rail-w: 200px; \}/);
+  assert.match(html, /html\[data-tier="wide"\] \{ --rail-w: 400px; \}/);
+});
+
+test("traffic preview keeps the select action outside the scrolling body", () => {
+  const start = html.indexOf('<aside class="traffic-preview"');
+  const end = html.indexOf("</aside>", start);
+  const preview = html.slice(start, end);
+  const scrollStart = preview.indexOf('class="preview-scroll"');
+  const metaEnd = preview.indexOf('id="previewMeta"');
+  const select = preview.indexOf('id="previewSelect"');
+  assert.ok(scrollStart > 0 && metaEnd > scrollStart && select > metaEnd, "select action follows the scrolling body");
+  assert.match(html, /\.preview-scroll\s*\{[^}]*overflow-y:\s*auto/);
+});
+
+test("active scroll region fades its lower edge", () => {
+  assert.match(html, /\.ci-scroll\.fade-bottom\s*\{[^}]*mask-image:\s*linear-gradient/);
+  assert.match(html, /function updateCardScrollFade\(\)/);
+});
+
+test("Dockerfile copies every runtime asset in the page", () => {
+  const dockerfile = fs.readFileSync(path.join(root, "Dockerfile"), "utf8");
+  for (const asset of [
+    "index.html", "data.js", "flags.js", "operator-logos.js", "aircraft-icons.js",
+    "card-metrics.js", "card-icons.js", "engine-icons.js", "airframe-models.js",
+    "airframe-3d.js", "serve.py", "tz.js", "favicon.svg", "icons", "vendor", "models",
+  ]) {
+    const copied = dockerfile.split(/\r?\n/)
+      .filter(line => line.startsWith("COPY "))
+      .some(line => line.split(/\s+/).includes(asset));
+    assert.ok(copied, `${asset} must be copied`);
+  }
+  assert.doesNotMatch(dockerfile, /COPY licenses/);
+});

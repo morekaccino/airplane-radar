@@ -127,7 +127,8 @@ controls only.
 
 - Deterministic, no network, no model.
 - Uses phase, vertical rate, target, distance, bearing, place name, closure,
-  and CPA.
+  and CPA. Names a target altitude only when it lies in the direction of
+  travel. Negative barometric altitudes clamp to 0 FT before display.
 - Place name comes from `#placeName` when loaded: `1.6 NM NE of Queens`.
   Falls back to no suffix when unavailable.
 - Overhead and CPA are labeled `projected`.
@@ -310,8 +311,10 @@ controls only.
   keyboard, copy toast.
 - Targets: 44 px minimum for buttons, tabs, layer controls, table toggle,
   summary rows. Close never clips.
-- 200% text: single-column vitals, chart stats, radar, grids; tabs wrap; chart
-  margins adapt; no horizontal scroll.
+- 200% text: single-column vitals, chart stats, radar, grids; tabs move to the
+  top of the scroll region, wrap, and pin there; switching tabs scrolls the
+  active panel directly below them; chart margins adapt; no horizontal scroll.
+  The scroll region fades its lower edge while more content remains below.
 - 400% zoom: 1280x1024 becomes 320x256 CSS pixels; phone-land under 600 px
   falls back to single-column full-screen scroll with phone-land typography.
 - Forced colors: borders CanvasText, surfaces Canvas, active states Highlight,
@@ -329,17 +332,17 @@ controls only.
 | tablet | sheet | Bottom sheet, up to 680 px, 88dvh, focus trap |
 | tablet-land | dock | 400 px right inspector |
 | laptop | dock | 420 px |
-| desktop | dock | 480 px |
-| wide | dock | 560 px |
+| desktop | dock | 540 px |
+| wide | dock | 620 px |
 
 Container queries:
 
 - `ci` (card): logo hides under 300 px card width; two-column situation grid
-  at 600 px and above; engineering facts use four columns at 440 px content
+  at 440 px and above; engineering facts use four columns at 440 px content
   width and one column at 200% text.
-- `rw` (radar widget): row layout at 251 px content width and above; column
-  below.
-- `apt` (airport widget): stacked compact layout under 211 px content width.
+- `rw` (radar widget): row layout at 251 px content width and above; below
+  that the stage caps at 132 px and the meta row wraps.
+- `apt` (airport widget): stacked compact layout under 231 px content width.
 
 ## 9. Spacing, alignment, and typography
 

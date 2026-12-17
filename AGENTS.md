@@ -112,17 +112,20 @@ The tier function is `window.radarTierFor(w, h)` in `index.html`.
 | `large` | 430-599 | Bars, 4 rings, three console rows |
 | `phone-land` | landscape, h <= 500, w <= 1200 | Right rail, full-height scope, settings tabs |
 | `tablet` | 600-899 | Corner HUD, bottom console, horizontal settings tabs |
-| `tablet-land` | 900-1199 | Right rail, settings sidebar |
-| `laptop` | 1200-1599 | No console, wide traffic table, settings sidebar |
-| `desktop` | 1600-2199 | Right rail, wider table, settings sidebar |
-| `wide` | >= 2200 | Widest rail, table, and settings |
+| `tablet-land` | 900-1199 | Right rail (3 rows), settings sidebar |
+| `laptop` | 1200-1599 | Right rail (8 rows), wide traffic table, settings sidebar |
+| `desktop` | 1600-2199 | Right rail (10 rows), wider table, settings sidebar |
+| `wide` | >= 2200 | Right rail (14 rows), widest table and settings |
 
 ### HUD
 
 - Two-row header, maximum six items.
 - Brand and live status on row one.
 - Place, range, track count, and clock on row two.
-- Clock is hidden on micro, tiny, and small.
+- Clock is hidden on micro, tiny, and small. Keep RANGE and TRACKS labels
+  visible on micro so counts never appear unlabelled.
+- On micro the nearest readout shows flight identity and bearing/distance on
+  two lines; the traffic button drops its word label but keeps the count.
 - Coordinates live in Settings, not the header.
 - At 200% text, the meta row wraps on bar tiers and status text may hide on
   tiny and micro while the status dot remains.
@@ -133,12 +136,17 @@ The tier function is `window.radarTierFor(w, h)` in `index.html`.
 - Phones and tablet portrait: bottom console, three rows when space allows,
   one row on short screens.
 - Phone landscape and tablet landscape: right rail, three rows.
-- Desktop and wide: right rail, 10 and 12 rows.
-- Laptop: no rail. The full table is the primary list.
+- Laptop: right rail, 8 rows. Desktop: 10 rows. Wide: 14 rows.
+- Center the scope inside the space beside the rail; never hide the rail when
+  that space exists. Tablet-land keeps its rail down to 900 px wide. Phone-land
+  drops the rail only when the band left of it falls under 280 px, including
+  400% zoom at 320x256.
 - The full traffic dialog is always reachable.
 - Desktop table columns: aircraft, distance/altitude, ground speed, vertical
   rate, bearing, squawk. A 320-400 px preview pane shows the focused or hovered
-  row, a bearing rose, and a select action.
+  row, a bearing rose, and a select action. The preview body scrolls inside the
+  pane while `SELECT AIRCRAFT` stays visible at the bottom. At short laptop
+  heights the preview uses compact spacing so the action and rose stay in view.
 - Filters: free text over flight, type, registration, hex, squawk; AIR/GND;
   altitude band. Row order freezes while a row has focus. The focused row
   pauses its own live values.
@@ -146,7 +154,7 @@ The tier function is `window.radarTierFor(w, h)` in `index.html`.
 ### Selected aircraft inspector
 
 The selected card is an adaptive aircraft inspector. The overview answers
-identity, state, proximity, history, and route without opening a drawer. Deeper
+identity, state, proximity, history, and route without switching tabs. Deeper
 reference data lives in two tabs.
 
 Reading order: identity header, situation sentence, three vitals, secondary
@@ -159,13 +167,18 @@ line, tabs, tab content, footer.
   callsign-like initials.
 - Situation sentence: one plain-language line built from phase, target
   altitude, distance, bearing, and overhead or CPA projection. Prefix stale
-  values with `Last known:`.
+  values with `Last known:`. Print `toward {target}` only when the target lies
+  in the direction of travel. Negative barometric altitudes clamp to 0 FT.
 - Vitals: altitude with trend arrow, vertical rate, and MCP target; ground
   speed with optional local trend; distance with bearing and closing, opening,
   or steady trend. Units live in the labels.
 - Secondary line: track, squawk, phase.
 - Tabs: `OVERVIEW`, `AIRFRAME`, `SIGNAL`. One panel visible at a time. Arrow
   keys, Home, and End move between tabs. New contact returns to OVERVIEW.
+  On docked and tablet cards the relative radar and nearest airport share a
+  row; at 200% text the tabs pin to the top of the scroll region, wrap across
+  rows, and switching tabs scrolls the active panel below them.
+- The scroll region fades its lower edge while more content remains below.
 - OVERVIEW:
   - Relative radar: home centre, selected aircraft at scaled bearing and
     distance, accuracy halo only when RC is reported, two-minute track vector,
@@ -220,21 +233,25 @@ line, tabs, tab content, footer.
 - Modes follow tier: micro through large and phone-land use a full-screen modal
   with scrim, inert background, focus trap, and focus restore; tablet uses a
   bottom-anchored modal sheet up to 680 px; tablet-land (400 px), laptop
-  (420 px), desktop (480 px), and wide (560 px) use a non-modal docked right
+  (420 px), desktop (540 px), and wide (620 px) use a non-modal docked right
   inspector. Phone-land at 600 px or wider uses a two-column layout: sticky
   situation column and scrolling tab content. Narrower landscape viewports,
   including 400% zoom at 320x256, use one full-screen column.
 - Reset card scroll, active tab, chart layer, table, technical disclosure, and
   airframe tilt when the contact changes. Never clip the close button.
 - At 200% text, widen docked and sheet cards where space allows, stack vitals,
-  radar, chart stats, and data grids to one column, wrap tabs to multiple rows,
-  and wrap identity lines. No horizontal page or card scrolling.
+  radar, chart stats, and data grids to one column, move tabs to the top of the
+  scroll region and wrap them, and wrap identity lines. No horizontal page or
+  card scrolling.
 
 ### Settings
 
 The settings panel follows operating-system settings patterns:
 
 - One active section at a time. Draft values survive section switches.
+- Settings dialogs fit their content height on laptop and larger. Footer
+  actions align right at a compact width; primary actions use an outlined
+  signal treatment, never a solid green fill.
 - Laptop and larger: left sidebar, active item has a signal bar, icon, label,
   and chevron. The sidebar footer shows station and local time.
 - Tablet 600-899: horizontal tabs.
@@ -379,7 +396,10 @@ Handle upstream limits gracefully:
 - `tests/card-metrics.test.cjs`: unit tests for the metrics module.
 - `tests/airframe-models.test.cjs`: model catalog and class-override tests.
 - `tz.js`: timezone lookup.
-- `serve.py`: static server and upstream proxy.
+- `serve.py`: static server and upstream proxy. Static responses are limited to
+  an allowlist of front-end assets, deny source files, private paths, and
+  directory listings, send security headers, compress text with gzip, and
+  support ETag revalidation. `operator-logos.js` loads on first selection.
 - `docs/DESIGN.md`: full design system and QA checklist.
 - `docs/INSPECTOR.md`: inspector anatomy, widget contracts, state matrix,
   accessibility map, motion, teaching exercises, and Definition of Done.

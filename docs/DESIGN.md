@@ -197,10 +197,13 @@ Long values use ellipsis, not wrapping, inside data rows.
 | large | 430-599 | 3 rows bottom | Full-screen tabs | Nearest only |
 | phone-land | landscape h <= 500 | Right rail | Full-screen tabs | Nearest only |
 | tablet | 600-899 | Bottom console | Horizontal tabs | 8 |
-| tablet-land | 900-1199 | Right rail | Sidebar 200 px | 10 |
-| laptop | 1200-1599 | None | Sidebar 220 px | 12 |
+| tablet-land | 900-1199 | Right rail 3 rows | Sidebar 200 px | 10 |
+| laptop | 1200-1599 | Right rail 8 rows | Sidebar 220 px | 12 |
 | desktop | 1600-2199 | Right rail 10 rows | Sidebar 240 px | 14 |
-| wide | >= 2200 | Right rail 12 rows | Sidebar 260 px | 16 |
+| wide | >= 2200 | Right rail 14 rows | Sidebar 260 px | 16 |
+
+The scope centers inside the area left of the rail. Tablet-land keeps its rail
+from 900 px wide, laptop adds 8 rows, and wide uses a 400 px rail.
 
 Settings dialog widths: tablet 700, tablet-land 940, laptop 1000, desktop 1120,
 wide 1400 px.
@@ -221,7 +224,10 @@ The header is two rows and capped at six items:
 
 Rules:
 
-- Clock is hidden on micro, tiny, and small.
+- Clock is hidden on micro, tiny, and small. RANGE and TRACKS labels stay
+  visible on micro so counts never appear unlabelled.
+- On micro, the nearest readout shows the flight identity and bearing/distance
+  on two lines; the traffic button keeps its icon and count without the word.
 - Coordinates are not a header item. They live in Settings and quick readouts.
 - The fix age is not a permanent header item. It appears only when stale.
 - The header is a bar on phones and corner text on tablets and larger.
@@ -247,27 +253,35 @@ Rules:
 - Beam hits brighten a contact briefly.
 - Selected contact has a slow halo pulse. Nearest contact has a dashed ring.
 - Hover over a contact on desktop shows a dashed ring.
-- Track path is dashed, with fading fixes and an animated reveal.
-- Reduced motion disables pop, ping, pulse, and reveal.
+- The selected track path is a solid line with an animated reveal from the
+  aircraft. Reduced motion disables pop, ping, pulse, and reveal.
+- On bar tiers and tablet portrait the scope centers in the band above the
+  bottom console, not in the full height between the bars.
 
 ### 5.3 Traffic console
 
 - Bottom console on phones and tablet portrait. Three rows when there is
   room, one row on short screens, none when space is insufficient.
-- Right rail on phone landscape, tablet landscape, desktop, and wide.
-- 10 rows on desktop, 12 on wide.
+- Right rail on phone landscape, tablet landscape, laptop, desktop, and wide:
+  3, 3, 8, 10, and 14 rows. The scope reserves the rail width instead of
+  hiding the rail when the gutter is narrow. Phone-land drops the rail only
+  when the remaining scope band would fall under 280 px (400% zoom at
+  320x256).
 - Each row is a DOM option with a 44 px target, flight/type on the left, distance
-  and altitude on the right.
+  and altitude on the right. Tablet-land hides the row icon and squawk suffix
+  so flight, type, registration, distance, and altitude stay legible at 170 px.
 - Rows use roving tabindex. Arrow keys move, Enter selects, Escape clears.
 - Row order freezes while a row has focus. The focused row pauses its own live
   values. Other rows may update in place.
-- A selected aircraft replaces the console with the flight-strip card.
+- A selected aircraft replaces the console with the tabbed inspector.
 
 ### 5.4 Traffic dialog and wide table
 
 - Phones: full screen, filters, scrollable list, fixed footer.
 - Tablet: centered sheet.
-- Laptop and larger: wide table with filters and a preview sidebar.
+- Laptop and larger: wide table with filters and a preview sidebar. The preview
+  body scrolls inside its pane; `SELECT AIRCRAFT` stays visible at the bottom.
+  Short laptop heights tighten the preview spacing and shrink the bearing rose.
 
 Desktop table columns:
 
@@ -466,19 +480,24 @@ Responsive behavior:
     column holds tabs and panels. Footer spans both columns.
 - `sheet` mode: tablet 600-899. Bottom-anchored modal, width up to 680 px,
   height up to 88dvh and 900 px. Scrim, inert background, focus trap, focus
-  restoration. Situation grid becomes two columns at card width 520 px or more.
-- `dock` mode: tablet-land 400 px, laptop 420 px, desktop 480 px, wide 560 px.
+  restoration. Situation grid becomes two columns at container width 440 px or
+  more.
+- `dock` mode: tablet-land 400 px, laptop 420 px, desktop 540 px, wide 620 px.
   Non-modal fixed right inspector below header, capped at 920 px and never
   covering the bottom bar. No scrim or focus trap. Background stays
   interactive. Card is inert while a settings, traffic, or range dialog is
   open.
 - Widths adapt via container queries: identity logo hides below 300 px card
-  width; situation grid and panels stack below 520 px; engineering facts use
-  one column at 200% text.
+  width; situation grid and panels stack below 440 px; the radar widget caps
+  its stage at 132 px in narrow two-column cards and the airport widget wraps
+  its runway below the copy; engineering facts use one column at 200% text.
 - 200% text: docked card widens to 560 px, sheet to 760 px. Vitals, radar
-  widget, chart stats, and grids stack to one column, identity wraps, tabs wrap
-  to multiple rows, chart height grows to 170 px, chart margins follow measured
-  label widths, and no horizontal page or card scroll appears.
+  widget, chart stats, and grids stack to one column, identity wraps, tabs move
+  to the top of the scroll region and wrap to multiple rows, switching tabs
+  scrolls the active panel directly below them, chart height grows to 170 px,
+  chart margins follow measured label widths, and no horizontal page or card
+  scroll appears.
+- The scroll region fades its lower edge while more content remains below.
 - Entrance: 200 ms 8 px rise and .985 to 1 scale with opacity kept at 1, so a
   stalled animation frame never leaves the inspector invisible. Reduced motion
   removes radar pulse, airframe tilt, chevron transition, and card transform.
@@ -532,6 +551,10 @@ Behavior:
 - The mini scope shows range, sweep, tracks, and status. It rotates at the
   selected sweep speed and pauses when the sweep is paused. It is hidden at
   200% text, where the summary strip remains.
+- Laptop and larger dialogs fit their content height up to the viewport cap.
+  The footer keeps Cancel and Apply right-aligned at a compact width. Primary
+  buttons use a dark surface, a signal border, and a signal label instead of a
+  solid green fill. Help text uses sentence case.
 
 ### 5.7 Range sheet
 
@@ -753,11 +776,11 @@ Minimum layout checks for UI changes:
 | 390x844 | Phone header wrap, console, full-screen inspector, settings aside |
 | 768x1024 | Tablet tabs, two-column settings, bottom console, inspector sheet |
 | 844x390 | Phone landscape rail, two-column inspector, settings tabs |
-| 1024x768 | Tablet-land rail, settings sidebar, docked 400 px inspector |
-| 1366x768 | Laptop table, preview, short-height dialog, docked 420 px inspector |
-| 1920x1080 | Desktop rail, wide table, settings sidebar, preview, 480 px inspector |
-| 2560x1440 | Wide dialog caps, whitespace, table height, 560 px inspector |
-| 200% text | One-column settings and inspector, wrapped identity, scroll, no clip |
+| 1024x768 | Tablet-land rail (170 px), settings sidebar, docked 400 px inspector |
+| 1366x768 | Laptop rail (8 rows), table preview select visible, compact settings, docked 420 px inspector |
+| 1920x1080 | Desktop rail, two-column overview, sidebar settings, preview, 540 px inspector |
+| 2560x1440 | Wide rail (14 rows, 400 px), dialog caps, 620 px inspector |
+| 200% text | Tabs pinned and wrapped at top of inspector scroll, one-column settings and panels, no clip |
 | Reduced motion | No pop, ping, pulse, stagger, dialog transform |
 
 Functional checks:
