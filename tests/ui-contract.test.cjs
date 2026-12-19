@@ -147,7 +147,7 @@ test("Dockerfile copies every runtime asset in the page", () => {
   for (const asset of [
     "index.html", "data.js", "flags.js", "operator-logos.js", "aircraft-icons.js",
     "card-metrics.js", "card-icons.js", "engine-icons.js", "airframe-models.js",
-    "airframe-3d.js", "serve.py", "tz.js", "favicon.svg", "icons", "vendor", "models",
+    "airframe-3d.js", "serve.py", "tz.js", "favicon.svg", "logo.png", "icons", "vendor", "models",
   ]) {
     const copied = dockerfile.split(/\r?\n/)
       .filter(line => line.startsWith("COPY "))

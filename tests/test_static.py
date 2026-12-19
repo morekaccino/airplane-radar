@@ -98,6 +98,11 @@ class StaticServerTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("application/json", headers.get("content-type", ""))
 
+        status, headers, body = self.request("/logo.png")
+        self.assertEqual(status, 200)
+        self.assertEqual(headers.get("content-type"), "image/png")
+        self.assertTrue(body.startswith(b"\x89PNG"))
+
     def test_etag_revalidation_returns_304(self):
         status, headers, _ = self.request("/favicon.svg")
         self.assertEqual(status, 200)

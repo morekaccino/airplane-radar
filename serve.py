@@ -55,7 +55,7 @@ STATIC_FILES = frozenset({
     "index.html", "data.js", "flags.js", "operator-logos.js",
     "aircraft-icons.js", "card-metrics.js", "card-icons.js",
     "engine-icons.js", "airframe-models.js", "airframe-3d.js",
-    "tz.js", "favicon.svg",
+    "tz.js", "favicon.svg", "logo.png",
 })
 STATIC_DIRS = frozenset({"icons", "vendor", "models"})
 STATIC_TYPES = {

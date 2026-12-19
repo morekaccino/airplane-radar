@@ -15,7 +15,7 @@ RUN groupadd --gid 10001 radar \
     && useradd --uid 10001 --gid radar --create-home radar \
     && chmod 1777 /tmp
 
-COPY index.html data.js flags.js operator-logos.js aircraft-icons.js card-metrics.js card-icons.js engine-icons.js airframe-models.js airframe-3d.js serve.py tz.js favicon.svg ./
+COPY index.html data.js flags.js operator-logos.js aircraft-icons.js card-metrics.js card-icons.js engine-icons.js airframe-models.js airframe-3d.js serve.py tz.js favicon.svg logo.png ./
 COPY icons ./icons
 COPY vendor ./vendor
 COPY models ./models
