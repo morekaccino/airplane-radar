@@ -7,8 +7,9 @@ and every contribution.
 ## Product identity
 
 Airplane Radar is a live ADS-B radar in the browser. A small Python proxy
-fetches aircraft positions, airport runways, place names, and track history.
-The front end is a single page with no build step.
+fetches aircraft positions, airport runways, place names, callsign routes,
+network location, and track history. The front end is a single page with no
+build step.
 
 The vibe is a **professional aircraft radar console with retro CRT character
 and modern chrome**. Calm, precise, data-dense, and confident. It should feel
@@ -96,7 +97,8 @@ backgrounds, body copy, or every border. Never use color alone to carry state.
 - Constant flicker, chromatic aberration, VHS noise, and heavy vignettes.
 - More permanent header readouts.
 - Another permanent panel on phones.
-- Auto-playing motion that is not the sweep or the settings mini scope.
+- Auto-playing motion that is not the sweep, the settings mini scope, or the
+  Airframe model turntable.
 - Adding a dependency when native CSS or the Web Animations API is enough.
 
 ## Responsive model
@@ -206,13 +208,15 @@ line, tabs, tab content, footer.
     progress, remaining and total distance. Hide on 404. Show a pending line
     while loading and a limited note on 429. Label route data as callsign
     context, not a clearance.
-- AIRFRAME tab: 3D airframe stage with local models and SVG class silhouette
-  fallback, planform grid, corner ticks, restrained pointer tilt, class and
-  type-code caption. Turntable stops under reduced motion. Identity
-  block: full-width model row, then full-width operator row with 38 px logo or
-  glyph, operator name, and country with flag. Engineering grid: wake, engines
-  with two-tone icon, build year and age, category. Omit missing fields;
-  duplicate wake, engine, and registration rows are gone.
+- AIRFRAME tab: 3D airframe stage with local glTF models and SVG class
+  silhouette fallback, planform grid, corner ticks, and class and type-code
+  caption. Green wireframe mesh over dark fill on a transparent canvas. Drag
+  orbits yaw and pitch; double-click or double-tap resets. Auto-turntable runs
+  while the tab is visible and the stage is on screen, and stops under reduced
+  motion. Identity block: full-width model row, then full-width operator row
+  with 38 px logo or glyph, operator name, and country with flag. Engineering
+  grid: wake, engines with two-tone icon, build year and age, category. Omit
+  missing fields; duplicate wake, engine, and registration rows are gone.
 - SIGNAL tab: source and ADS-B version, accuracy verdict, signal strength with
   five-bar meter, position age, message age, message count. Plain accuracy
   sentence derives from RC or NIC. Accuracy chips omit missing values. Onboard
@@ -238,7 +242,8 @@ line, tabs, tab content, footer.
   situation column and scrolling tab content. Narrower landscape viewports,
   including 400% zoom at 320x256, use one full-screen column.
 - Reset card scroll, active tab, chart layer, table, technical disclosure, and
-  airframe tilt when the contact changes. Never clip the close button.
+  airframe 3D view and model when the contact changes. Never clip the close
+  button.
 - At 200% text, widen docked and sheet cards where space allows, stack vitals,
   radar, chart stats, and data grids to one column, move tabs to the top of the
   scroll region and wrap them, and wrap identity lines. No horizontal page or
@@ -303,8 +308,8 @@ Behavior:
 - Scrim: 200 ms opacity in.
 - Row entrance: 180 ms, 16 ms stagger, cap 6 delays and 24 animated rows.
 - Card reveal: 200 ms 8 px rise and .985 to 1 scale, keeping opacity at 1.
-  Radar pulse is subtle and removed under reduced motion. Airframe tilt is
-  pointer-only and disabled under reduced motion and coarse pointers.
+  Radar pulse is subtle and removed under reduced motion. Airframe turntable
+  stops under reduced motion; drag orbit remains available.
 - Hover: background, border, color. Press: scale .985, 80 ms.
 - Sweep paint: a contact stays hidden until the beam clears its whole icon
   footprint. It then fades in over 80 ms and decays until the next sweep.
@@ -313,8 +318,8 @@ Behavior:
 - Beam hit: 120 ms brightness emphasis.
 - Selected and nearest markers pulse slowly and subtly.
 - Settings mini scope rotates once per sweep period.
-- `prefers-reduced-motion` removes pop, ping, pulse, stagger, and dialog
-  transform. Keep opacity feedback under 100 ms.
+- `prefers-reduced-motion` removes pop, ping, pulse, stagger, dialog
+  transform, and airframe auto-turntable. Keep opacity feedback under 100 ms.
 
 ## Accessibility
 
@@ -395,14 +400,31 @@ Handle upstream limits gracefully:
 - `airframe-3d.js`: on-demand Three.js loader, wireframe mesh styling,
   turntable, drag orbit, WebGL fallback, and reduced-motion behavior.
 - `vendor/airframe-three.min.js`: local Three.js and glTF loader bundle.
-- `models/`: local open-license aircraft models and credits.
+- `models/`: local open-license aircraft models.
+- `models/CREDITS.md`: per-model sources, changes, and licenses.
+- `models/licenses/`: GPL license texts.
+- `flags.js`: Twemoji country flag sprites drawn through the green filter.
+- `operator-logos.js`: airline marks loaded on first selection.
 - `card-icons.js`: 40-symbol original card icon sprite.
 - `engine-icons.js`: four two-tone engine glyphs.
 - `icons/aircraft-shapes.js`: class and measured type planforms.
+- `aircraft-icons.js`: classifier, shape resolver, canvas renderer, and SVG
+  markup.
+- `tools/build-icons.cjs`, `tools/check-icons.cjs`: generate and validate
+  icon SVGs, manifest, contact sheets, sprite IDs, and engine glyphs.
+- `tools/fetch-models.mjs`: fetch upstream model reference copies into
+  `models/upstream/`.
 - `docs/ICONS.md`: icon system, research notes, and licensing.
 - `docs/AIRFRAMES.md`: planform library and optical tiers.
 - `tests/card-metrics.test.cjs`: unit tests for the metrics module.
 - `tests/airframe-models.test.cjs`: model catalog and class-override tests.
+- `tests/ui-contract.test.cjs`: UI source contract tests for reduced motion,
+  cookie persistence, location flow, inspector layout, and assets.
+- `tests/test_static.py`: static allowlist, security headers, compression, and
+  ETag tests.
+- `tests/test_locate.py`: network location parsing, airport snap, and cache
+  tests.
+- `tests/test_route.py`: callsign validation, route parsing, and cache tests.
 - `tz.js`: timezone lookup.
 - `serve.py`: static server and upstream proxy. Static responses are limited to
   an allowlist of front-end assets, deny source files, private paths, and
@@ -412,6 +434,10 @@ Handle upstream limits gracefully:
 - `docs/INSPECTOR.md`: inspector anatomy, widget contracts, state matrix,
   accessibility map, motion, teaching exercises, and Definition of Done.
 - `docs/screenshot.png`: desktop reference screenshot.
+- `docs/banner.svg`, `docs/logo.svg`, `logo.png`, `favicon.svg`: repository
+  and share image assets.
+- `.github/workflows/ci.yml`: Python compile and tests, Node tests, icon
+  contract check, `/health` smoke test, and Docker build.
 
 Useful IDs and functions:
 
@@ -432,7 +458,11 @@ Useful IDs and functions:
 
 Before claiming a UI change is complete:
 
-1. Run `node --check` on the extracted main script and on `data.js`.
+1. Run `node --check` on the extracted main script, `data.js`,
+   `card-metrics.js`, and `aircraft-icons.js`. Run
+   `python -m unittest discover -s tests -p "test_*.py"`,
+   `node --test tests/card-metrics.test.cjs tests/airframe-models.test.cjs tests/ui-contract.test.cjs`,
+   and `node tools/check-icons.cjs`.
 2. Run `git diff --check`. Keep `.html`, `.css`, and `.md` files LF.
 3. Test at 280x320, 320x568, 390x844, 768x1024, 844x390, 900x700,
    1024x768, 1366x768, 1600x900, 1920x1080, and 2560x1440 when the change

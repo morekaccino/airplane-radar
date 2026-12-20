@@ -217,10 +217,12 @@ controls only.
   with class left and `TYPE` code right. The canvas is transparent so the stage
   grid shows through. The SVG plate shows until the model is ready and stays
   as the fallback for plate-only classes, missing models, or WebGL errors.
-- Model resolution: exact ICAO type code, shape code or alias, class
-  representative, then SVG plate. The manifest covers 116 models and 275 type
-  codes, including Airbus, Boeing, Cirrus, Cessna 150/152/172, regional,
-  business, helicopter, military, and Russian types.
+- Model resolution: resolved planform shape code or alias (measured ICAO type
+  codes map directly), class representative when the contact resolves to a
+  class, raw ICAO type code only when no shape or kind is available, then SVG
+  plate. The manifest covers 116 models and 275 type codes, including Airbus,
+  Boeing, Cirrus, Cessna 150/152/172, regional, business, helicopter, military,
+  and Russian types.
 - Mesh styling: original textures and materials are replaced at load time
   with a shared translucent dark-green fill, faint triangle wireframe, and
   `#00e05a` crease edges matching the radar palette. No operator liveries or
@@ -230,7 +232,7 @@ controls only.
   only moves on user drag. Mouse, touch, and pen drags orbit yaw and pitch
   through all angles, pause spin while pressed, and resume on release.
   Double-click or double-tap resets the view. The canvas uses
-  `touch-action: none` so vertical finger drags tilt the model; panel scrolling
+  `touch-action: none` so vertical finger drags rotate the model; panel scrolling
   stays available outside the canvas. Loops pause only when the tab hides, the
   card closes, the stage leaves the viewport, or the page hides.
 - Reset: closing and reopening the detail panel, changing contact, or clearing
@@ -319,8 +321,8 @@ controls only.
   falls back to single-column full-screen scroll with phone-land typography.
 - Forced colors: borders CanvasText, surfaces Canvas, active states Highlight,
   chart/radar strokes CanvasText, series fill Highlight, focus Highlight.
-- Reduced motion: no radar pulse, tilt, tab/panel/card animations, or toast
-  animation. Opacity feedback stays short.
+- Reduced motion: no radar pulse, airframe auto-turntable, tab/panel/card
+  animations, or toast animation. Opacity feedback stays short.
 
 ## 8. Responsive modes
 
@@ -368,7 +370,7 @@ Container queries:
 | Chart layer | 120 ms | 0.85 to 1 opacity; hover preserved |
 | Toast | 140 ms | 4 px drop from above and fade |
 | Radar pulse | 3.2 s | live only, disabled under reduced motion |
-| Airframe tilt | 160 ms | pointer fine only, max 8/10 degrees |
+| Airframe turntable | continuous | 0.42 rad/s while visible; static under reduced motion; drag orbit stays available |
 | Disclosure chevron | 160 ms | rotate |
 
 Never animate opacity from 0 with unlimited fill on the card. A stalled first

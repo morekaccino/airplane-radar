@@ -18,7 +18,8 @@ redistributing the models.
   stripped when the model loads.
 - At runtime the browser renders every model as a green wireframe mesh over a
   dark green fill. Original textures and liveries are not displayed. No model
-  is downloaded at runtime.
+  is fetched from an external service at runtime; local files load on demand
+  from `models/`.
 
 License texts: `models/licenses/GPL-2.0.txt` and `models/licenses/GPL-3.0.txt`.
 

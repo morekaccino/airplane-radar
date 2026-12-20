@@ -24,10 +24,11 @@ fallback for plate-only classes, missing models, load errors, and WebGL context
 loss.
 
 - Rotation: 0.42 rad/s whenever the Airframe tab is visible and the stage is on
-  screen, including under `prefers-reduced-motion`. Mouse, touch, and pen drags
-  change yaw and pitch through all angles, pause spin while pressed, and resume
-  on release. Double-click or double-tap resets the view. The canvas uses
-  `touch-action: none`; panel scrolling stays available outside the canvas.
+  screen. Under `prefers-reduced-motion` the model holds a static view and only
+  moves on user drag. Mouse, touch, and pen drags change yaw and pitch through
+  all angles, pause spin while pressed, and resume on release. Double-click or
+  double-tap resets the view. The canvas uses `touch-action: none`; panel
+  scrolling stays available outside the canvas.
 - Pausing: rAF stops only when the tab hides, the card closes, the stage leaves
   the viewport, or the page hides.
 - Loading and reset: one model request per Airframe open. Closing or reopening

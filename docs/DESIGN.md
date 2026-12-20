@@ -365,7 +365,8 @@ Tabs:
 - ARIA tablist with roving tabindex. Arrow keys, Home, and End move focus and
   activate the tab. Tab panels use `aria-labelledby`.
 - A new contact resets the tab to OVERVIEW, chart layer to ALT, closes the data
-  table and technical disclosure, resets airframe tilt, and resets scroll.
+  table and technical disclosure, resets the airframe stage view and model, and
+  resets scroll.
 
 OVERVIEW tab:
 
@@ -422,14 +423,25 @@ OVERVIEW tab:
 
 AIRFRAME tab:
 
-- 2.5D airframe stage: bordered inset surface with planform grid, corner
-  ticks, class silhouette drawn from local shapes, and caption with class left
-  and type code right. Pointer parallax up to 8 degrees X and 10 degrees Y on
-  fine pointers; disabled for coarse pointers and reduced motion. No duplicate
-  wake or engine stage tags.
+- 3D airframe stage: bordered inset surface with planform grid, corner ticks,
+  rotating local glTF model rendered as a green wireframe mesh over a dark
+  green fill on a transparent canvas, and caption with class left and type code
+  right. The SVG plate shows until the model loads and remains the fallback for
+  plate-only classes, missing models, load errors, and WebGL context loss.
+- Motion: slow turntable at 0.42 rad/s while the Airframe tab is visible,
+  motion is allowed, and the stage is on screen. It stops under
+  `prefers-reduced-motion`, when the tab hides, when the stage leaves the
+  viewport, or when the page hides. Mouse, touch, and pen drags orbit yaw and
+  pitch through all angles, pause spin while pressed, and resume on release.
+  Double-click or double-tap resets the view. The canvas uses
+  `touch-action: none`; panel scrolling stays available outside the canvas.
+- Loading and reset: the Three.js bundle loads on first Airframe open and model
+  files fetch from `models/` on demand. Closing or reopening, changing contact,
+  or clearing selection discards the loaded model and view. WebGL context loss
+  restores the model and falls back to the plate while unavailable.
 - Unknown aircraft: when no type, category, or description matches local data,
-  show `CLASS UNKNOWN` and `TYPE UNKNOWN` with the generic silhouette. Never
-  label an unknown aircraft as a narrowbody twinjet.
+  show `CLASS UNKNOWN` and `TYPE UNKNOWN` with the neutral `unknown` plate.
+  Never label an unknown aircraft as a narrowbody twinjet.
 - Identity block: full-width model row, then full-width operator row with a
   38 px logo, monogram, or glyph tile; label, wrapping operator name in UI
   sans, and country line with flag. Missing operator shows neutral glyph and
@@ -439,7 +451,8 @@ AIRFRAME tab:
   category. Labels above values, left aligned. Two columns narrow, four at
   440 px and above, one at 200% text. Missing facts hide their tile; all
   missing hides the grid.
-- Footnote: local FAA reference tables and class silhouette.
+- Footnote: local FAA reference tables and the local open-license 3D model
+  library.
 
 SIGNAL tab:
 
@@ -500,7 +513,8 @@ Responsive behavior:
 - The scroll region fades its lower edge while more content remains below.
 - Entrance: 200 ms 8 px rise and .985 to 1 scale with opacity kept at 1, so a
   stalled animation frame never leaves the inspector invisible. Reduced motion
-  removes radar pulse, airframe tilt, chevron transition, and card transform.
+  removes radar pulse, airframe auto-turntable, chevron transition, and card
+  transform.
 
 ### 5.6 Settings dialog
 
@@ -577,23 +591,32 @@ Behavior:
 - Needle points to bearing. Track context is shown as text.
 - `aria-hidden`; the bearing is available as text.
 
-### 6.2 Altitude profile
+### 6.2 Vertical profile
 
-- Inline SVG, 240x44 viewBox.
-- Last 36 local samples, one per poll.
-- 10k-style horizontal grid lines, 1.25 px trace, 2.5 px current dot.
-- `BUILDING` until two samples exist.
-- Accessible label includes sample count and altitude range.
-- Samples are local to the session. No request is made.
+- Inline SVG sized to the measured element pixels; height 148 px, 132 px on
+  phone landscape, 184 px on wide, 170 px at 200% text.
+- Layers: altitude (OpenSky track when present, local samples otherwise),
+  ground speed and distance (local samples only, disabled until two samples
+  exist). Points cap at 96.
+- Grid lines, base line, area fill, trace, current dot, and crosshair sit on the
+  plot. Selected altitude uses a neutral dashed line with an `MCP` label and an
+  edge arrow when out of domain. The direct current label hides at 200% text.
+- Pointer or touch drag shows the crosshair and tooltip; Arrow keys, Home, and
+  End scrub; Escape hides hover; hover persists across polls.
+- Empty states and a visible note explain unavailable series. `DATA TABLE`
+  toggles a scrollable table with `aria-expanded`; unavailable profiles disable
+  it.
+- Accessible label summarizes the active series. Plot left margin adapts to the
+  measured axis label width.
 
 ### 6.3 Refresh ring
 
 - The refresh control is a 44 px icon button beside the close button. Both use
   the same 1 px border, hover surface, focus outline, and box size. The gap is
   4 px.
-- A 24 px, 1.25 px progress ring sits inside the button with the countdown
-  seconds centered in 9 px mono. Hover or keyboard focus swaps the number for
-  a 13 px refresh icon. The ring remains visible.
+- A 28 px, 1.25 px progress ring sits inside the button with the countdown
+  seconds centered in 0.625 rem mono. Hover or keyboard focus swaps the number
+  for an 18 px refresh icon. The ring remains visible.
 - The ring fills over the current poll delay. It reaches full and holds while
   the next feed request runs. The next response restarts it from empty.
 - Clicking polls the feed immediately with a cache bypass, restarts the
@@ -606,8 +629,7 @@ Behavior:
 - A scheduled refresh more than 5 seconds late uses the warning color.
 - The FIX statistic still shows position age. Color is not the only signal.
 - Reduced motion removes the ring fill animation and the icon spin.
-- At 200% text both header buttons cap at 56 px, the ring caps at 32 px, and
-  the countdown uses the scaled type size.
+- The countdown uses rem type; button and ring sizes stay fixed in pixels.
 
 ### 6.4 Chips
 
@@ -682,9 +704,15 @@ Rules:
 
 - `api/` from adsb.fi, polled every 10 seconds by default.
 - `track/` from OpenSky, cached 120 seconds.
-- `route/` from adsbdb, cached six hours for hits, ten minutes for misses.
-- `airports/` from OurAirports, cached by the server.
-- `place/` from Nominatim.
+- `route/` from adsbdb, cached six hours for hits, ten minutes for misses, and
+  one minute for 429.
+- `airports/` from OurAirports, cached by the server with a seven-day disk
+  cache.
+- `place/` from Nominatim, cached per coordinate for one day.
+- `locate` from ipwho.is, with ipapi.co as backup. Cache per IP for one day,
+  failures for 120 seconds, and snap the station to the nearest large airport
+  within 120 NM, then the nearest medium airport within 40 NM. No IP address is
+  stored on disk.
 
 ### Static `data.js`
 
@@ -693,6 +721,18 @@ Rules:
 - `COUNTRIES`: ISO code to country name.
 - `REG_PREFIXES`: longest-match registration prefix to ISO.
 - `CATEGORIES`: ADS-B emitter category to label.
+
+### Static assets
+
+- `flags.js`: Twemoji country flag sprites under CC-BY 4.0, drawn through the
+  two-tone green filter.
+- `operator-logos.js`: airline marks loaded on first selection and tinted to
+  the app palette; trademarks of their owners.
+- `airframe-models.js`, `models/`: 116 local glTF models mapped from 275 ICAO
+  type codes and 24 class fallbacks, with per-model credits in
+  `models/CREDITS.md` and license texts in `models/licenses/`.
+- `vendor/airframe-three.min.js`: local Three.js and glTF loader bundle under
+  the MIT license, loaded on first Airframe open.
 
 ### Static silhouettes
 
@@ -748,8 +788,12 @@ Licenses:
 
 ### State
 
-- Local storage: `airplane-radar-settings`.
-- Keys: unit, rangeNm, rpm, pollSec, cursor, display, labels, rangeByTier.
+- Settings cookie: `airplane-radar-settings`, with one-year Max-Age, `/` path,
+  SameSite Lax, and Secure on HTTPS.
+- Keys: `unit`, `rangeNm`, `rpm`, `pollSec`, `cursor`, `display`, `labels`,
+  `rangeByTier`, and optional `station` (`lat`, `lon`, `source`: `geo`, `ip`,
+  or `manual`). Legacy local storage migrates once and is removed.
+- Runtime station sources: `shared` (URL), `default`, `geo`, `ip`, `manual`.
 - Share URLs: `?lat=&lon=&hex=&r=`.
 - Selecting writes the current aircraft and station. Clearing removes `hex`
   and `r` but keeps the station.
@@ -804,8 +848,10 @@ Functional checks:
 
 - Verification is Chromium emulation. Physical iOS and Android, Safari,
   Firefox, and real screen readers remain manual gaps.
-- No aircraft photo or live route pair is shown. The available track endpoint
-  supplies positions only, and photo/route APIs would add keys or rate limits.
+- No aircraft photo is shown. Track history comes from the OpenSky track
+  endpoint, which supplies positions only; photo APIs would add keys or rate
+  limits. Route pairs come from adsbdb callsign lookup as context, not a live
+  clearance.
 - The static airline and type maps are a curated starter set. Unknown values
   degrade to the feed description or an em dash.
 - Canvas performance on very dense feeds is bounded by the static layer,

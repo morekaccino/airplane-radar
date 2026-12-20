@@ -56,7 +56,7 @@
     credit: NASA.credit, license: "Public domain", source: "https://airbornescience.nasa.gov/content/3D_Models_Gallery",
   });
 
-  // Measured ICAO type designators (the 98 shape codes) and extra GA, Russian,
+  // Measured ICAO type designators (the 99 shape codes) and extra GA, Russian,
   // military, and helicopter codes seen in live feeds.
   const TYPE_MODELS = {
     // Airbus

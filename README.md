@@ -8,7 +8,9 @@
   <img alt="License" src="https://img.shields.io/badge/license-MIT-00ff66?labelColor=000000">
 </p>
 
-A live ADS-B radar that runs in the browser. A small Python server fetches aircraft positions, airport runways, and track history. The front end draws a sweep scope on a canvas. No build step.
+A live ADS-B radar that runs in the browser. A small Python server fetches aircraft positions, airport runways, place names, callsign routes, network location, and track history. The front end draws a sweep scope on a canvas and renders local 3D airframe models. No build step.
+
+Live at <https://radar.mrkazemi.com/>.
 
 ![Airplane Radar scope](docs/screenshot.png)
 
@@ -44,7 +46,7 @@ http://127.0.0.1:8000/?lat=40.64130&lon=-73.77810&hex=abb007&r=25
 
 - Draws aircraft in range, with a fading sweep trail and labels.
 - Select a track from the scope, the nearest-contact console, or the full traffic list.
-- Search traffic by flight, type, registration, or hex. Filter by air or ground and by altitude band.
+- Search traffic by flight, type, registration, hex, or squawk. Filter by air or ground and by altitude band.
 - Laptops and desktops get a wide traffic table with a live preview pane, bearing rose, and a compact primary action at every dialog height.
 - The main screen keeps a right traffic rail from tablet landscape upward: 3 rows on landscape, 8 on laptops, 10 on desktop, and 14 on wide screens. The scope centers in the space beside the rail.
 - Selected aircraft open an adaptive inspector: identity and state, a plain-language situation sentence, three primary readouts, relative radar and nearest airport side by side on roomy cards, altitude profile, callsign route, and `OVERVIEW`, `AIRFRAME`, and `SIGNAL` tabs. Tabs wrap and pin to the top of the scroll region at 200% text.
@@ -69,7 +71,7 @@ The full silhouette set is documented in [`docs/AIRFRAMES.md`](docs/AIRFRAMES.md
 ```text
 Browser (canvas + HUD + traffic console)
         |
-        | /api /track /airports /place /locate
+        | /api /track /route /airports /place /locate
         v
 serve.py (standard library)
         |
@@ -79,6 +81,7 @@ serve.py (standard library)
         +-- OurAirports      airport and runway data
         +-- Nominatim        place name
         +-- ipwho.is         approximate network location
+        +-- ipapi.co         backup network location
 ```
 
 The server exists because the data sources do not allow direct browser calls. It also keeps upstream rate limits and CORS out of the front end. Static requests are limited to an explicit allowlist of front-end assets, directory listings are disabled, and every response carries security headers, gzip compression for text assets, and ETag revalidation.
@@ -102,11 +105,11 @@ The interface has ten width classes plus a landscape variant. Each class sets it
 
 A landscape phone (height 500 px or less) uses `phone-land`: the HUD moves into two side rails, the scope takes the full height, the traffic console sits in the right rail, and settings use horizontal section tabs with a two-column form.
 
-On touch screens, primary controls are at least 44 px tall. A tap selects a contact within 40 px. The nearest-contact console and the full traffic list give every aircraft a DOM row, keyboard access, and a reliable tap target. Row order freezes while a row has focus, and the focused row pauses its own live values. Phone labels are limited to the nearest and selected tracks. Hover cursor data is hidden. Settings open full screen on phones, as a compact sheet with horizontal section tabs on tablets, and with a left section sidebar on laptops and desktops. Full-screen settings include a section jump bar; the RANGE sheet is compact at every size.
+On touch screens, primary controls are at least 44 px tall. A tap selects a contact within 40 px. The nearest-contact console and the full traffic list give every aircraft a DOM row, keyboard access, and a reliable tap target. Row order freezes while a row has focus, and the focused row pauses its own live values. Phone labels are limited to the nearest and selected tracks. Hover cursor data is hidden. Settings open full screen on phones, as a compact sheet with horizontal section tabs on tablets, and with a left section sidebar on laptops and desktops. Full-screen settings use horizontal section tabs, with a compact live mini scope below the form on portrait phones 340 px and wider; the RANGE sheet is compact at every size.
 
 The large-screen settings pane includes a live mini scope with range, sweep, track count, and status; the dialog fits its content and keeps Cancel and Apply right-aligned and compact. The selected-aircraft card is a tabbed inspector: header identity and state, a plain-language situation sentence, three large readouts, a secondary telemetry line, then `OVERVIEW`, `AIRFRAME`, and `SIGNAL`. On docked and tablet cards the relative radar and nearest airport sit side by side. The refresh button sits beside the close button, polls the feed immediately, and restarts the countdown. Primary actions use an outlined signal treatment instead of a solid green fill.
 
-Text and line height use rem units, so the HUD and dialogs respond to the browser text size. At 200% text, the contact card widens where space allows, tabs move to the top of the scroll region and wrap, vitals stack, radar and data grids become one column, and the meta row wraps. Dialogs scroll rather than clip, and the scroll edge fades when more content is below. `prefers-reduced-motion` stops sweep, path, and panel animation.
+Text and line height use rem units, so the HUD and dialogs respond to the browser text size. At 200% text, the contact card widens where space allows, tabs move to the top of the scroll region and wrap, vitals stack, radar and data grids become one column, and the meta row wraps. Dialogs scroll rather than clip, and the scroll edge fades when more content is below. `prefers-reduced-motion` stops sweep, path, panel, and airframe turntable animation.
 
 The chrome uses a green-tinted neutral palette. Saturated green marks only live state, selection, and interaction; the scope keeps the full CRT treatment. The nearest card, traffic console, and error states use text and shape, not color alone.
 
@@ -125,7 +128,15 @@ The container runs as a non-root user with a read-only filesystem. `/tmp` is a n
 python serve.py
 ```
 
-Edit `index.html`, `data.js`, `serve.py`, or `tz.js`, then reload. The Docker build runs in CI on every push and pull request.
+Edit `index.html`, `serve.py`, the front-end modules (`card-metrics.js`, `aircraft-icons.js`, `airframe-models.js`, `airframe-3d.js`), or the static data files, then reload. With Python 3.12 and Node 22, run the checks from CI:
+
+```sh
+python -m unittest discover -s tests -p "test_*.py"
+node --test tests/card-metrics.test.cjs tests/airframe-models.test.cjs tests/ui-contract.test.cjs
+node tools/check-icons.cjs
+```
+
+CI runs these tests, the icon contract check, a `/health` smoke test, and the Docker build on every push and pull request.
 
 ## Design system
 
