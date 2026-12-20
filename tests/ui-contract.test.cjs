@@ -142,6 +142,23 @@ test("active scroll region fades its lower edge", () => {
   assert.match(html, /function updateCardScrollFade\(\)/);
 });
 
+test("settings and station persist in a cookie with legacy migration", () => {
+  assert.match(html, /function writeCookie\(name, value\)/);
+  assert.match(html, /Max-Age=\$\{COOKIE_MAX_AGE\}; Path=\/; SameSite=Lax/);
+  assert.match(html, /writeCookie\(SETTINGS_KEY, JSON\.stringify\(payload\)\)/);
+  assert.match(html, /localStorage\.removeItem\(SETTINGS_KEY\)/);
+  assert.match(html, /persistedStation = \{/);
+  assert.match(html, /source: stationSource/);
+  assert.match(html, /payload\.station = persistedStation/);
+});
+
+test("first open resolves device location then network fallback", () => {
+  assert.match(html, /if \(await geolocationPermission\(\) !== "granted"\) return;/);
+  assert.match(html, /if \(permission !== "denied"\)/);
+  assert.match(html, /const guess = await networkStation\(\);/);
+  assert.match(html, /initStation\(\);/);
+});
+
 test("Dockerfile copies every runtime asset in the page", () => {
   const dockerfile = fs.readFileSync(path.join(root, "Dockerfile"), "utf8");
   for (const asset of [

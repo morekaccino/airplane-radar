@@ -261,7 +261,8 @@ The settings panel follows operating-system settings patterns:
 - Pane header uses the section name and one-line description.
 - Radar pane includes live summary, range presets, range, sweep, pause.
 - Display pane includes airports, ground traffic, label density, airport state.
-- Station pane includes a live summary, latitude, longitude, geolocation.
+- Station pane includes a live summary, latitude, longitude, geolocation, and
+  a station source hint for network or shared-link stations.
 - Advanced pane includes polling, source chips, and data attribution.
 - Cursor pane includes the three pointer readouts. Hide it on touch.
 - Apply validates all sections and switches to the section that owns the first
@@ -342,6 +343,13 @@ Live data comes from the existing server routes:
   row.
 - `airports/` from OurAirports.
 - `place/` from Nominatim.
+- `locate` from ipwho.is, with ipapi.co as backup. Cache per IP for one day.
+  Center the station on the nearest large airport within 120 NM, then the
+  nearest medium airport within 40 NM.
+- First open asks for device location. Denied or unavailable location uses
+  `locate`. A saved device station refreshes silently while permission stays
+  granted. A saved network station refreshes from the current IP on each open.
+  URL coordinates win for the visit and stay out of the cookie.
 
 Static metadata is in `data.js`:
 
@@ -415,8 +423,9 @@ Useful IDs and functions:
   `updateConsoleLayout()`.
 - `renderTraffic()`, `renderList()`, `renderContactCard()`,
   `renderTrafficPreview()`, `renderRoute()`, `ensureRoute()`.
-- `showSettingsSection()`, `openPanel()`, `applySettings()`.
-- Local storage key: `airplane-radar-settings`.
+- `showSettingsSection()`, `openPanel()`, `applySettings()`, `initStation()`.
+- Settings cookie: `airplane-radar-settings` (all preferences plus station
+  source `geo`, `ip`, or `manual`). Legacy local storage migrates once.
 - Share URL params: `lat`, `lon`, `hex`, `r`.
 
 ## Required QA

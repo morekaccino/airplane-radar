@@ -8,6 +8,7 @@ import csv
 import gzip
 import http.server
 import io
+import ipaddress
 import json
 import math
 import os
@@ -32,8 +33,14 @@ AIRPORTS_CSV = "https://davidmegginson.github.io/ourairports-data/airports.csv"
 RUNWAYS_CSV = "https://davidmegginson.github.io/ourairports-data/runways.csv"
 AIRPORT_DATA = None
 AIRPORT_LOCK = threading.Lock()
-AIRPORT_CACHE = Path(tempfile.gettempdir()) / "airplane-radar-airports-v1.json"
+AIRPORT_CACHE = Path(tempfile.gettempdir()) / "airplane-radar-airports-v2.json"
 AIRPORT_CACHE_TTL = 7 * 86400.0
+
+LOCATE_TTL = 86400.0
+LOCATE_FAIL_TTL = 120.0
+LOCATE_LOCK = threading.Lock()
+LOCATE_CACHE = {}
+LOCATE_UA = "airplane-radar/1.0 (+https://github.com/morekaccino/airplane-radar)"
 
 PLACE_URL = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&addressdetails=1&lat={lat}&lon={lon}"
 PLACE_CACHE = {}
@@ -212,6 +219,8 @@ def load_airports():
             records.append({
                 "code": ap["icao_code"] or ap["ident"],
                 "name": ap["name"],
+                "city": ap.get("municipality") or "",
+                "type": ap["type"],
                 "lat": lat,
                 "lon": lon,
                 "runways": rws,
@@ -225,6 +234,135 @@ def load_airports():
 def validate_callsign(value):
     callsign = str(value or "").strip().upper()
     return callsign if CALLSIGN_RE.fullmatch(callsign) else ""
+
+
+def public_ip(value):
+    try:
+        addr = ipaddress.ip_address(str(value or "").strip())
+    except ValueError:
+        return ""
+    if (addr.is_private or addr.is_loopback or addr.is_reserved or
+            addr.is_link_local or addr.is_unspecified or addr.is_multicast):
+        return ""
+    return str(addr)
+
+
+def request_client_ip(handler):
+    peer = handler.client_address[0] if handler.client_address else ""
+    ip = public_ip(peer)
+    if ip:
+        return ip
+    for header in ("X-Forwarded-For", "X-Real-IP"):
+        for part in handler.headers.get(header, "").split(","):
+            ip = public_ip(part)
+            if ip:
+                return ip
+    return ""
+
+
+def normalize_ip_location(lat, lon, city="", region="", country="", country_code=""):
+    try:
+        lat, lon = float(lat), float(lon)
+    except (TypeError, ValueError):
+        return None
+    if not (math.isfinite(lat) and math.isfinite(lon)):
+        return None
+    if lat < -90 or lat > 90 or lon < -180 or lon > 180:
+        return None
+    return {
+        "lat": lat,
+        "lon": lon,
+        "city": str(city or "").strip(),
+        "region": str(region or "").strip(),
+        "country": str(country or "").strip(),
+        "countryCode": str(country_code or "").strip(),
+    }
+
+
+def parse_ipwhois(payload):
+    if not isinstance(payload, dict) or payload.get("success") is not True:
+        return None
+    return normalize_ip_location(
+        payload.get("latitude"), payload.get("longitude"),
+        payload.get("city"), payload.get("region"),
+        payload.get("country"), payload.get("country_code"),
+    )
+
+
+def parse_ipapi(payload):
+    if not isinstance(payload, dict) or payload.get("error"):
+        return None
+    return normalize_ip_location(
+        payload.get("latitude"), payload.get("longitude"),
+        payload.get("city"), payload.get("region"),
+        payload.get("country_name"), payload.get("country_code"),
+    )
+
+
+def fetch_ip_location(ip):
+    providers = (
+        (f"https://ipwho.is/{ip}" if ip else "https://ipwho.is/", parse_ipwhois),
+        (f"https://ipapi.co/{ip}/json/" if ip else "https://ipapi.co/json/", parse_ipapi),
+    )
+    for url, parser in providers:
+        req = urllib.request.Request(url, headers={"User-Agent": LOCATE_UA})
+        try:
+            with urllib.request.urlopen(req, timeout=8) as upstream:
+                payload = json.loads(upstream.read().decode("utf-8"))
+        except Exception:  # noqa: BLE001 - try the next keyless provider
+            continue
+        geo = parser(payload)
+        if geo:
+            return geo
+    return None
+
+
+def locate_ip_location(ip):
+    key = ip or "self"
+    now = time.time()
+    hit = LOCATE_CACHE.get(key)
+    if hit and hit[0] > now:
+        return hit[1]
+    with LOCATE_LOCK:
+        hit = LOCATE_CACHE.get(key)
+        if hit and hit[0] > now:
+            return hit[1]
+        geo = fetch_ip_location(ip)
+        ttl = LOCATE_TTL if geo else LOCATE_FAIL_TTL
+        if len(LOCATE_CACHE) > 500:
+            LOCATE_CACHE.clear()
+        LOCATE_CACHE[key] = (now + ttl, geo)
+        return geo
+
+
+def nearest_airport(records, lat, lon, types, max_nm):
+    best = None
+    for ap in records:
+        if ap.get("type") not in types:
+            continue
+        distance = haversine_nm(lat, lon, ap["lat"], ap["lon"])
+        if distance <= max_nm and (best is None or distance < best[0]):
+            best = (distance, ap)
+    return best
+
+
+def locate_airport(records, lat, lon):
+    hit = nearest_airport(records, lat, lon, ("large_airport",), 120.0)
+    if hit is None:
+        hit = nearest_airport(records, lat, lon, ("medium_airport",), 40.0)
+    if hit is None:
+        return None, None
+    distance, ap = hit
+    airport = {
+        "code": ap["code"],
+        "name": ap["name"],
+        "city": ap.get("city") or "",
+        "type": ap.get("type") or "",
+        "lat": ap["lat"],
+        "lon": ap["lon"],
+        "nm": round(distance, 1),
+    }
+    return airport, {"lat": ap["lat"], "lon": ap["lon"]}
 
 
 def compact_airport(obj):
@@ -343,6 +481,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/health":
             return self.reply(200, b'{"ok":true}')
+        if self.path == "/locate" or self.path.startswith("/locate?"):
+            return self.locate()
         if self.path.startswith("/route/"):
             callsign = validate_callsign(
                 urllib.parse.unquote(self.path[len("/route/"):].split("?")[0])
@@ -425,6 +565,34 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         if not head_only:
             self.wfile.write(body)
+
+    def locate(self):
+        geo = locate_ip_location(request_client_ip(self))
+        if not geo:
+            return self.reply(502, b'{"ok":false,"error":"location lookup failed"}')
+        station = {"lat": geo["lat"], "lon": geo["lon"]}
+        airport = None
+        try:
+            records = load_airports()
+        except Exception:  # noqa: BLE001 - keep the IP coordinates when airports fail
+            records = []
+        if records:
+            airport, snap = locate_airport(records, geo["lat"], geo["lon"])
+            if snap:
+                station = snap
+        body = json.dumps({
+            "ok": True,
+            "source": "ip",
+            "lat": geo["lat"],
+            "lon": geo["lon"],
+            "city": geo["city"],
+            "region": geo["region"],
+            "country": geo["country"],
+            "countryCode": geo["countryCode"],
+            "station": station,
+            "airport": airport,
+        }, separators=(",", ":")).encode()
+        self.reply(200, body)
 
     def airports(self):
         query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
@@ -555,7 +723,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
         self.send_header("X-Frame-Options", "DENY")
-        self.send_header("Permissions-Policy", "camera=(), microphone=(), payment=(), usb=()")
+        self.send_header("Permissions-Policy", "geolocation=(self), camera=(), microphone=(), payment=(), usb=()")
         self.send_header("Content-Security-Policy", CONTENT_SECURITY_POLICY)
         super().end_headers()
 

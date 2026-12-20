@@ -536,13 +536,16 @@ Sections:
 - Radar: live summary, range, presets, sweep RPM, pause sweep.
 - Display: airports, ground traffic, label density, airport status.
 - Station: live place/local/position summary, latitude, longitude, device
-  location.
+  location, and a network or shared-link source hint when applicable.
 - Advanced: poll seconds, source chips, attribution.
 - Cursor: coordinates, bearing, distance. Hidden on touch.
 
 Behavior:
 
 - Values persist when switching sections.
+- The `airplane-radar-settings` cookie stores preferences and station. First
+  open asks for device location, then falls back to a network guess near the
+  nearest major airport. Apply saves manual station changes.
 - Apply validates all sections. The first invalid field switches to its
   section, focuses the field, and marks `aria-invalid`.
 - Cancel discards.

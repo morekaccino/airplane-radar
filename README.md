@@ -28,7 +28,7 @@ python serve.py
 
 Python 3.10 or newer. No packages to install.
 
-The default view is JFK. Click SETTINGS to use the browser location, enter coordinates, change range, units, sweep speed, or poll interval. Click the place name to jump to station settings, or click RANGE to open the range sheet. You can also pass coordinates in the URL:
+On first open the app asks for device location. If permission is denied, the server estimates the city or country from the request IP and centers the station on the nearest major airport. JFK is the last-resort default. The app remembers the station and every settings change in the `airplane-radar-settings` cookie. Click SETTINGS to change range, units, sweep speed, poll interval, or station. Click the place name to jump to station settings, or click RANGE to open the range sheet. URL coordinates take priority for that visit and stay out of the cookie:
 
 ```text
 http://127.0.0.1:8000/?lat=51.4700&lon=-0.4543
@@ -58,6 +58,8 @@ The full silhouette set is documented in [`docs/AIRFRAMES.md`](docs/AIRFRAMES.md
 - Shows runway layouts for nearby airports and optional ground traffic.
 - Sets label density to AUTO, ALL, or OFF. Phones keep the nearest and selected labels.
 - Pinch the scope or use the RANGE sheet to zoom. Each screen class remembers its own range.
+- Asks for device location on first open. Denied or unavailable location falls back to an approximate network location near the nearest major airport. A saved device station refreshes silently when permission stays granted; a network station refreshes from the current IP on each open.
+- Keeps station, units, range, sweep, poll interval, layers, labels, and cursor readouts in an `airplane-radar-settings` cookie. Legacy local storage migrates once.
 - Caches the static scope layer and caps the canvas backing store near 8.3 megapixels.
 - Caches API responses for four seconds and airport data for seven days.
 - Serves a `/health` endpoint for container checks.
@@ -67,7 +69,7 @@ The full silhouette set is documented in [`docs/AIRFRAMES.md`](docs/AIRFRAMES.md
 ```text
 Browser (canvas + HUD + traffic console)
         |
-        | /api /track /airports /place
+        | /api /track /airports /place /locate
         v
 serve.py (standard library)
         |
@@ -76,6 +78,7 @@ serve.py (standard library)
         +-- adsbdb           callsign route
         +-- OurAirports      airport and runway data
         +-- Nominatim        place name
+        +-- ipwho.is         approximate network location
 ```
 
 The server exists because the data sources do not allow direct browser calls. It also keeps upstream rate limits and CORS out of the front end. Static requests are limited to an explicit allowlist of front-end assets, directory listings are disabled, and every response carries security headers, gzip compression for text assets, and ETag revalidation.
@@ -131,6 +134,8 @@ Read [`AGENTS.md`](AGENTS.md) before changing the interface. The full specificat
 ## Data
 
 Aircraft positions come from [adsb.fi](https://opendata.adsb.fi). Track history comes from the [OpenSky Network](https://opensky-network.org). Callsign routes come from [adsbdb](https://www.adsbdb.com). Airport and runway data comes from [OurAirports](https://ourairports.com/data/). Place names come from [OpenStreetMap](https://www.openstreetmap.org/copyright) through Nominatim.
+
+When device location is denied or unavailable, `/locate` estimates the approximate network location from the request IP through [ipwho.is](https://ipwho.is) with [ipapi.co](https://ipapi.co) as backup. Both are keyless. The server caches the result per IP for one day and snaps the station to the nearest large airport within 120 NM, then the nearest medium airport within 40 NM. No IP address is stored on disk.
 
 Callsign routes are callsign-level context, not a live clearance. They can be stale or wrong for a given day. The format is cached in memory for six hours and is not redistributed as a database. adsbdb credits the flight-route data to David Taylor, Edinburgh, and Jim Mason, Glasgow; it may not be copied or incorporated into another database without their permission.
 

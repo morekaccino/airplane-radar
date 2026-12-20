@@ -3150,6 +3150,11 @@
     lat: qValid ? qLat : 40.6413,
     lon: qValid ? qLon : -73.7781,
   };
+  // Station origin: geo/ip/manual persist in the settings cookie; shared (URL)
+  // and default (JFK before first resolution) keep any saved cookie station.
+  let stationSource = qValid ? "shared" : "default";
+  let persistedStation = null;
+  let stationEpoch = 0;
   const UNIT_PER_NM = { NM: 1, KM: 1.852, MI: 1.15078 };
   let unit = "NM";
   let rangeNm = 25;
@@ -3475,10 +3480,41 @@
   }
 
   const SETTINGS_KEY = "airplane-radar-settings";
+  const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+  function readCookie(name) {
+    const prefix = `${name}=`;
+    for (const part of document.cookie.split(";")) {
+      const entry = part.trim();
+      if (!entry.startsWith(prefix)) continue;
+      try { return decodeURIComponent(entry.slice(prefix.length)); }
+      catch (e) { return null; }
+    }
+    return null;
+  }
+  function writeCookie(name, value) {
+    const secure = location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `${name}=${encodeURIComponent(value)}; Max-Age=${COOKIE_MAX_AGE}; Path=/; SameSite=Lax${secure}`;
+  }
+  function readSavedSettings() {
+    const raw = readCookie(SETTINGS_KEY);
+    if (raw) {
+      try { return JSON.parse(raw); } catch (e) { /* corrupt cookie */ }
+    }
+    try {
+      const legacy = localStorage.getItem(SETTINGS_KEY);
+      if (!legacy) return null;
+      const saved = JSON.parse(legacy);
+      writeCookie(SETTINGS_KEY, legacy);
+      if (readCookie(SETTINGS_KEY) === legacy) localStorage.removeItem(SETTINGS_KEY);
+      return saved;
+    } catch (e) {
+      return null;
+    }
+  }
   let paused = false;
   function loadSettings() {
     try {
-      const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
+      const saved = readSavedSettings();
       if (!saved) return;
       if (saved.unit && UNIT_PER_NM[saved.unit]) unit = saved.unit;
       if (Number.isFinite(saved.rangeNm)) rangeNm = Math.min(150, Math.max(1, saved.rangeNm));
@@ -3504,11 +3540,31 @@
         const bootTier = document.documentElement.dataset.tier;
         if (Number.isFinite(rangeByTier[bootTier])) rangeNm = rangeByTier[bootTier];
       }
+      const station = saved.station;
+      const stLat = station ? Number(station.lat) : NaN;
+      const stLon = station ? Number(station.lon) : NaN;
+      const stationOk = Number.isFinite(stLat) && Number.isFinite(stLon) &&
+        stLat > -89.9 && stLat < 89.9 && stLon >= -180 && stLon <= 180;
+      const sourceOk = station && ["geo", "ip", "manual"].includes(station.source);
+      if (stationOk) {
+        persistedStation = {
+          lat: stLat,
+          lon: stLon,
+          source: sourceOk ? station.source : "manual",
+        };
+      }
+      if (stationOk && !qValid) {
+        HOME = { lat: stLat, lon: stLon };
+        stationSource = sourceOk ? station.source : "manual";
+      } else if (stationOk && qValid &&
+          Math.abs(stLat - HOME.lat) < 0.001 && Math.abs(stLon - HOME.lon) < 0.001) {
+        stationSource = sourceOk ? station.source : "manual";
+      }
     } catch (e) { /* ignore a corrupt or blocked store */ }
   }
   function saveSettings() {
     try {
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+      const payload = {
         unit,
         rangeNm,
         rpm: 60 / SWEEP_SEC,
@@ -3525,7 +3581,16 @@
         },
         labels: labelDensity,
         rangeByTier,
-      }));
+      };
+      if (["geo", "ip", "manual"].includes(stationSource)) {
+        persistedStation = {
+          lat: Number(HOME.lat.toFixed(6)),
+          lon: Number(HOME.lon.toFixed(6)),
+          source: stationSource,
+        };
+      }
+      if (persistedStation) payload.station = persistedStation;
+      writeCookie(SETTINGS_KEY, JSON.stringify(payload));
     } catch (e) { /* ignore a blocked store */ }
   }
 
@@ -7422,7 +7487,9 @@
     el.showAirports.checked = showAirports;
     el.pauseSweep.checked = paused;
     el.labelDensity.value = labelDensity;
-    el.geoMsg.textContent = "";
+    el.geoMsg.textContent = stationSource === "ip"
+      ? "APPROXIMATE STATION FROM NETWORK LOCATION"
+      : stationSource === "shared" ? "STATION FROM LINK" : "";
     clearSettingsErrors();
     buildSettingsRangePresets();
     syncSettingsSummary();
@@ -7492,7 +7559,7 @@
     }
   }
 
-  function locateMe(cb) {
+  function locateMe(cb, options = {}) {
     if (!navigator.geolocation) {
       cb("GEOLOCATION UNAVAILABLE");
       return;
@@ -7500,8 +7567,91 @@
     navigator.geolocation.getCurrentPosition(
       pos => cb(null, pos.coords.latitude, pos.coords.longitude),
       () => cb("LOCATION UNAVAILABLE OR DENIED"),
-      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
+      {
+        enableHighAccuracy: options.highAccuracy === true,
+        timeout: options.timeout || 8000,
+        maximumAge: options.maximumAge || 300000,
+      }
     );
+  }
+
+  function stationMoved(pos, toleranceNm = 2) {
+    return haversineNm(pos.lat, pos.lon, HOME.lat, HOME.lon) > toleranceNm;
+  }
+
+  function geolocationPermission() {
+    try {
+      if (navigator.permissions && navigator.permissions.query) {
+        return navigator.permissions.query({ name: "geolocation" })
+          .then(status => status.state || "prompt")
+          .catch(() => "prompt");
+      }
+    } catch (e) { /* unsupported */ }
+    return Promise.resolve("prompt");
+  }
+
+  function browserStation(options = {}) {
+    return new Promise(resolve => {
+      locateMe((err, lat, lon) => {
+        if (!err && Number.isFinite(lat) && Number.isFinite(lon)) resolve({ lat, lon });
+        else resolve(null);
+      }, options);
+    });
+  }
+
+  async function networkStation() {
+    try {
+      const r = await fetch("locate", { headers: { Accept: "application/json" }, cache: "no-store" });
+      if (!r.ok) return null;
+      const data = await r.json();
+      const lat = Number(data && data.station && data.station.lat);
+      const lon = Number(data && data.station && data.station.lon);
+      if (!data || data.ok !== true || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+      if (lat <= -90 || lat >= 90 || lon < -180 || lon > 180) return null;
+      return { lat, lon };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function applyResolvedStation(pos, source) {
+    stationEpoch += 1;
+    stationSource = source;
+    setHome(pos.lat, pos.lon, false);
+    saveSettings();
+  }
+
+  async function initStation() {
+    if (qValid || stationSource === "manual" || stationSource === "shared") return;
+    const epoch = stationEpoch;
+    if (stationSource === "ip") {
+      const guess = await networkStation();
+      if (!guess || epoch !== stationEpoch || stationSource !== "ip") return;
+      if (stationMoved(guess)) applyResolvedStation(guess, "ip");
+      return;
+    }
+    if (stationSource === "geo") {
+      if (await geolocationPermission() !== "granted") return;
+      if (epoch !== stationEpoch) return;
+      const pos = await browserStation();
+      if (!pos || epoch !== stationEpoch || stationSource !== "geo") return;
+      if (stationMoved(pos)) applyResolvedStation(pos, "geo");
+      return;
+    }
+    if (stationSource !== "default") return;
+    const permission = await geolocationPermission();
+    if (epoch !== stationEpoch || stationSource !== "default") return;
+    if (permission !== "denied") {
+      const pos = await browserStation({ timeout: 15000 });
+      if (epoch !== stationEpoch || stationSource !== "default") return;
+      if (pos) {
+        applyResolvedStation(pos, "geo");
+        return;
+      }
+    }
+    const guess = await networkStation();
+    if (!guess || epoch !== stationEpoch || stationSource !== "default") return;
+    applyResolvedStation(guess, "ip");
   }
 
   function applySettings() {
@@ -7597,14 +7747,19 @@
     showCursorCoords = el.showCoords.checked;
     showCursorBearing = el.showBearing.checked;
     showCursorDistance = el.showDistance.checked;
+    if (master && locChanged) {
+      stationEpoch += 1;
+      stationSource = "manual";
+      setHome(lat, lon);
+      saveSettings();
+      updateLabels();
+      closeDialog();
+      return;
+    }
     saveSettings();
     updateLabels();
     closeDialog();
 
-    if (master && locChanged) {
-      setHome(lat, lon);
-      return;
-    }
     if (master && rangeChanged && selected) setUrlHex(selected);
     if (master && rangeChanged) loadAirports();
     if (master && (rangeChanged || pollChanged || groundChanged)) {
@@ -7826,6 +7981,7 @@
     showServeBanner();
   }
   poll();
+  initStation();
   requestAnimationFrame(frame);
 })();
 
